@@ -47,6 +47,8 @@ class Request:
         self.populate_meta()
         self.populate_cookies()
 
+        self.GET.update(parse_qs(self.environ.get("QUERY_STRING") or ""))
+
         content_length = int(self.headers.get("content_length") or 0)
         if self.is_form_request():
             if self.method == "POST":
@@ -55,14 +57,10 @@ class Request:
                 for key, value in self.FILES.items():
                     if isinstance(value, MultipartPart):
                         self.FILES[key] = MediaFile(self.server, value)
-        else:
-            if content_length:
-                self.content = (
-                    self.environ["wsgi.input"]
-                    .read(content_length)
-                    .decode(DEFAULT_ENCODING)
-                )
-            self.GET.update(parse_qs(self.content))
+        elif content_length:
+            self.content = (
+                self.environ["wsgi.input"].read(content_length).decode(DEFAULT_ENCODING)
+            )
 
     def populate_headers(self) -> None:
         data = self.headers
