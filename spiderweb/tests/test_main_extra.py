@@ -334,3 +334,16 @@ def test_send_error_response_basic():
     result = app(environ, start_response)
     body = b"".join(result)
     assert b"Something went wrong" in body
+
+
+def test_library_does_not_configure_root_logger():
+    import logging
+
+    from spiderweb.main import console_logger
+
+    # the library logger has its own handler and level, so output still works
+    assert console_logger is not logging.getLogger()
+    assert console_logger.handlers
+    assert console_logger.level == logging.INFO
+    # the root logger is left at the stdlib default (basicConfig would set INFO)
+    assert logging.getLogger().level == logging.WARNING

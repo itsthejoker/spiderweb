@@ -50,7 +50,12 @@ from spiderweb.secrets import FernetMixin
 from spiderweb.utils import get_http_status_by_code, convert_url_to_regex
 
 console_logger = logging.getLogger(__name__)
-logging.basicConfig(level=logging.INFO)
+# Configure only our own logger — never call logging.basicConfig(), which
+# would mutate the root logger and affect the host application's logging.
+if not console_logger.handlers:
+    console_logger.addHandler(logging.StreamHandler())
+if console_logger.level == logging.NOTSET:
+    console_logger.setLevel(logging.INFO)
 
 
 class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixin):

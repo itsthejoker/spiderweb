@@ -16,3 +16,4 @@
 - [authentication](authentication.md)
 - [asgi](asgi.md)
 - [management](management.md)
+- [logging](logging.md)
