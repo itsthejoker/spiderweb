@@ -5,8 +5,9 @@ import sys
 import traceback
 
 from spiderweb.constants import DEFAULT_ENCODING, DEFAULT_ALLOWED_METHODS
-from spiderweb.exceptions import NotFound, SpiderwebNetworkException
+from spiderweb.exceptions import NotFound, PayloadTooLarge, SpiderwebNetworkException
 from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
+from spiderweb.utils import check_request_body_size
 
 
 def build_environ_from_asgi(scope: dict, body: bytes) -> dict:
@@ -84,15 +85,14 @@ class ASGIHandler:
 
     async def _handle_http(self, scope, receive, send) -> None:
         router = self._router
-        max_body = getattr(
-            router, "max_request_body_size", 10 * 1024 * 1024
-        )  # default 10 MB
         # 1. Buffer request body (enforcing size limit to prevent memory exhaustion)
         body = b""
         while True:
             msg = await receive()
             body += msg.get("body", b"")
-            if max_body is not None and len(body) > max_body:
+            try:
+                check_request_body_size(router, len(body))
+            except PayloadTooLarge:
                 await send(
                     {
                         "type": "http.response.start",

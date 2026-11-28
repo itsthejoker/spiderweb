@@ -6,6 +6,8 @@ import string
 from http import HTTPStatus
 from typing import Optional, TYPE_CHECKING
 
+from spiderweb.exceptions import PayloadTooLarge
+
 if TYPE_CHECKING:
     from spiderweb.request import Request
 
@@ -23,6 +25,20 @@ def import_by_string(name):
 def is_safe_path(path: str) -> bool:
     # this cannot possibly catch all issues
     return ".." not in str(path)
+
+
+def check_request_body_size(server, size: int) -> None:
+    """Raise PayloadTooLarge if size exceeds the server's max_request_body_size.
+
+    Single enforcement point shared by the WSGI (Request) and ASGI handlers.
+    A missing server or a limit of None disables the check.
+    """
+    max_body = getattr(server, "max_request_body_size", None)
+    if max_body is not None and size > max_body:
+        raise PayloadTooLarge(
+            f"Request body of {size} bytes exceeds the"
+            f" max_request_body_size limit of {max_body} bytes."
+        )
 
 
 def get_http_status_by_code(code: int) -> Optional[str]:

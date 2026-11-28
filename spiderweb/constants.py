@@ -2,6 +2,7 @@ import importlib.metadata
 
 DEFAULT_ALLOWED_METHODS = ["POST", "GET", "PUT", "PATCH", "DELETE"]
 DEFAULT_ENCODING = "UTF-8"
+DEFAULT_MAX_REQUEST_BODY_SIZE = 10 * 1024 * 1024  # 10 MB; None disables the limit
 
 try:
     __version__ = importlib.metadata.version("spiderweb-framework")

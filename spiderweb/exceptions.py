@@ -68,6 +68,13 @@ class CSRFError(SpiderwebNetworkException):
         self.desc = desc if desc else "CSRF token is invalid"
 
 
+class PayloadTooLarge(SpiderwebNetworkException):
+    def __init__(self, desc=None):
+        self.code = 413
+        self.msg = "Content Too Large"
+        self.desc = desc if desc else "The request body exceeds the allowed size limit"
+
+
 class ConfigError(SpiderwebException):
     pass
 

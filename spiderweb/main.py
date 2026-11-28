@@ -24,6 +24,7 @@ from spiderweb.constants import (
 from spiderweb.constants import (
     DEFAULT_ENCODING,
     DEFAULT_ALLOWED_METHODS,
+    DEFAULT_MAX_REQUEST_BODY_SIZE,
 )
 from spiderweb.db import Base, create_sqlite_engine, create_session_factory
 from spiderweb.default_views import (
@@ -92,9 +93,9 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         session_cookie_path: str = "/",
         on_startup: list[Callable] = None,
         on_shutdown: list[Callable] = None,
-        max_request_body_size: int | None = 10
-        * 1024
-        * 1024,  # 10 MB; None disables the limit
+        max_request_body_size: (
+            int | None
+        ) = DEFAULT_MAX_REQUEST_BODY_SIZE,  # None disables the limit
         log: Logger = None,
         **kwargs,
     ):
@@ -256,6 +257,21 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
 
         return ASGIHandler(self)
 
+    @property
+    def max_request_body_size(self) -> int | None:
+        return self._max_request_body_size
+
+    @max_request_body_size.setter
+    def max_request_body_size(self, value: int | None) -> None:
+        if value is not None and (
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+        ):
+            raise ConfigError(
+                "max_request_body_size must be a non-negative integer or None"
+                " (None disables the limit)."
+            )
+        self._max_request_body_size = value
+
     def fire_response(
         self, start_response, request: Request, resp: HttpResponse
     ) -> None | list[bytes]:
@@ -353,10 +369,14 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         return decorator
 
     def send_error_response(
-        self, start_response, request: Request, e: SpiderwebNetworkException
+        self, start_response, request: Request | None, e: SpiderwebNetworkException
     ):
         try:
-            status = get_http_status_by_code(500)
+            try:
+                status = get_http_status_by_code(e.code or 500)
+            except ValueError:
+                # e.code isn't a valid HTTP status (e.g. a custom message)
+                status = get_http_status_by_code(500)
             headers = [("Content-Type", "text/plain; charset=utf-8")]
 
             start_response(status, headers)
@@ -369,7 +389,10 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
 
             return resp
         except ConnectionAbortedError as e:
-            self.log.error(f"{request.method} {request.path} : {e}")
+            if request is not None:
+                self.log.error(f"{request.method} {request.path} : {e}")
+            else:
+                self.log.error(f"{e}")
             return HttpResponse(status_code=500)
 
     def prepare_and_fire_response(self, start_response, request, resp) -> list[bytes]:
@@ -406,7 +429,10 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
 
     def __call__(self, environ, start_response, *args, **kwargs):
         """Entry point for WSGI apps."""
-        request = self.get_request(environ)
+        try:
+            request = self.get_request(environ)
+        except SpiderwebNetworkException as e:
+            return self.send_error_response(start_response, None, e)
         try:
             handler, additional_args, allowed_methods = self.get_route(request.path)
         except NotFound:

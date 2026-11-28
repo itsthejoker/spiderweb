@@ -3,7 +3,7 @@ from urllib.parse import urlparse, parse_qs
 
 from spiderweb.constants import DEFAULT_ENCODING
 from spiderweb.files import MediaFile
-from spiderweb.utils import get_client_address, Headers
+from spiderweb.utils import check_request_body_size, get_client_address, Headers
 
 from multipart import (
     parse_form_data,
@@ -50,6 +50,7 @@ class Request:
         self.GET.update(parse_qs(self.environ.get("QUERY_STRING") or ""))
 
         content_length = int(self.headers.get("content_length") or 0)
+        check_request_body_size(self.server, content_length)
         if self.is_form_request():
             if self.method == "POST":
                 # this pulls from wsgi.input, so we don't have to do it ourselves
