@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="turbo-root" content="/spiderweb">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849220226914">
+
+    <!-- See retype.com -->
+    <meta name="generator" content="Retype 4.6.0">
+
+    <!-- Primary Meta Tags -->
+    <title>authentication</title>
+    <meta name="title" content="authentication">
+    <meta name="description" content="New in 2.5.0!">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://itsthejoker.github.io/spiderweb/authentication/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://itsthejoker.github.io/spiderweb/sitemap.xml">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://itsthejoker.github.io/spiderweb/authentication/">
+    <meta property="og:title" content="authentication">
+    <meta property="og:description" content="New in 2.5.0!">
+    <meta property="og:site_name" content="Spiderweb">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://itsthejoker.github.io/spiderweb/authentication/">
+    <meta name="twitter:title" content="authentication">
+    <meta name="twitter:description" content="New in 2.5.0!">
+
+    <!-- Alternate Markdown -->
+    <link rel="alternate" type="text/markdown" href="https://itsthejoker.github.io/spiderweb/authentication.md">
+
+    <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
+
+    <link href="../resources/css/retype.css?v=4.6.0.849220226914" rel="stylesheet">
+
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849220226914" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849220226914" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849220226914" defer></script>
+</head>
+<body>
+    <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
+    <div class="absolute bottom-0 left-0" style="top: 5rem; right: 50%"></div>
+
+    <header id="retype-header" class="sticky top-0 z-30 flex w-full h-16 bg-header-bg border-b border-header-border md:h-20">
+        <div class="container relative flex items-center justify-between pr-6 grow md:justify-start">
+            <!-- Mobile menu button skeleton -->
+            <button v-cloak class="skeleton retype-mobile-menu-button flex items-center justify-center shrink-0 overflow-hidden dark:text-white focus:outline-hidden rounded-full w-10 h-10 ml-3.5 md:hidden"><svg xmlns="http://www.w3.org/2000/svg" class="mb-px shrink-0" width="24" height="24" viewBox="0 0 24 24" role="presentation" style="margin-bottom: 0px;"><g fill="currentColor"><path d="M2 4h20v2H2zM2 11h20v2H2zM2 18h20v2H2z"></path></g></svg></button>
+            <div v-cloak id="retype-sidebar-left-toggle-button"></div>
+    
+            <!-- Logo -->
+            <div class="flex items-center justify-between h-full py-2 md:w-75">
+                <div class="flex items-center px-2 md:px-6">
+                    <a id="retype-branding-logo" href="https://itsthejoker.github.io/spiderweb/" class="flex items-center leading-snug text-2xl">
+                        <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Spiderweb</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">Docs</span>
+                </div>
+    
+                <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
+            </div>
+    
+            <div class="flex justify-between md:grow">
+                <!-- Top Nav -->
+                <nav id="retype-header-nav" class="hidden md:flex">
+                    <ul class="flex flex-col mb-4 md:pl-16 md:mb-0 md:flex-row md:items-center">
+                        <li class="mr-6">
+                            <a class="py-2 md:mb-0 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="/docs">Docs</a>
+                        </li>
+    
+                    </ul>
+                </nav>
+    
+                <div v-cloak class="flex justify-end grow">
+                    <div id="retype-mobile-search-button"></div>
+                    <doc-search-desktop></doc-search-desktop>
+    
+                    <doc-theme-switch class="lg:ml-2"></doc-theme-switch>
+                    <doc-history></doc-history>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div id="retype-container" class="container relative flex bg-white">
+        <!-- Sidebar Skeleton -->
+        <div v-cloak class="fixed flex flex-col shrink-0 duration-300 ease-in-out bg-sidebar-left-bg border-sidebar-left-border sidebar top-20 w-75 border-r h-screen md:sticky transition-transform skeleton">
+        
+            <div class="flex items-center h-16 px-6">
+                <input id="retype-filter-input-mock" class="w-full h-10 pl-8 px-3 py-2 transition-colors duration-200 ease-linear bg-filter-bg border border-filter-border rounded-lg shadow-none md:text-sm hover:border-filter-border-hover focus:outline-hidden focus:border-filter-border-focus placeholder-filter-placeholder" type="text">
+            </div>
+        
+            <div class="pl-6 mt-1 mb-4">
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            </div>
+        
+            <div class="shrink-0 mt-auto bg-transparent dark:border-base-border">
+                <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                    <span class="text-xs whitespace-nowrap">Powered by</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Sidebar component -->
+        <doc-sidebar v-cloak>
+            <template #sidebar-footer>
+                <div class="shrink-0 mt-auto border-t md:bg-transparent md:border-none dark:border-base-border">
+        
+                    <div class="py-3 px-6 md:hidden border-b dark:border-base-border">
+                        <nav>
+                            <ul class="flex flex-wrap justify-center items-center">
+                                <li class="mr-6">
+                                    <a class="block py-1 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="/docs">Docs</a>
+                                </li>
+        
+                            </ul>
+                        </nav>
+                    </div>
+        
+                    <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                        <span class="text-xs whitespace-nowrap">Powered by</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                    </a>
+                </div>
+            </template>
+        </doc-sidebar>
+
+        <div class="grow min-w-0 bg-body-bg">
+            <!-- Render "toolbar" template here on api pages --><!-- Render page content -->
+<div class="flex">
+    <div id="retype-main" class="min-w-0 p-4 grow md:px-16">
+        <main class="relative pb-12 lg:pt-2">
+            <div class="relative retype-markdown" id="retype-content">
+                <!-- Rendered if sidebar right is enabled -->
+                <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../" class="pr-4">
+                                spiderweb
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../authentication/" class="pr-4">
+                                authentication
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
+                <doc-page-actions></doc-page-actions>
+
+                <!-- Page content  -->
+<h1 id="authentication">authentication</h1>
+<p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
+    <span>New in 2.5.0!</span>
+</span></p>
+<p>Spiderweb ships with a small built-in authentication system: a <code translate="no" v-pre>User</code> model, a <code translate="no" v-pre>Permission</code> model, and three helper functions — <code translate="no" v-pre>authenticate()</code>, <code translate="no" v-pre>login()</code>, and <code translate="no" v-pre>logout()</code>. It&#x27;s deliberately minimal, but it covers the common case of &quot;let visitors log in and stay logged in.&quot;</p>
+<p>Authentication relies on sessions, so make sure the sessions middleware is enabled:</p>
+<div id="authentication-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+
+app = SpiderwebRouter(
+    middleware=[&quot;spiderweb.middleware.sessions.SessionMiddleware&quot;],
+)</code></pre>
+</doc-codeblock></div>
+<blockquote>
+<p>Read more <a href="../middleware/sessions/">about the sessions middleware here</a>.</p>
+</blockquote>
+<h2 id="the-user-model">The User model</h2>
+<p>The <code translate="no" v-pre>User</code> model lives in <code translate="no" v-pre>spiderweb.models</code> and is stored in your app&#x27;s database (the same one configured via the <code translate="no" v-pre>db</code> argument):</p>
+<div id="the-user-model-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.models import User</code></pre>
+</doc-codeblock></div>
+<p>It has the fields you&#x27;d expect: <code translate="no" v-pre>username</code> (unique), <code translate="no" v-pre>email</code>, <code translate="no" v-pre>first_name</code>, <code translate="no" v-pre>last_name</code>, <code translate="no" v-pre>password</code>, <code translate="no" v-pre>is_active</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, <code translate="no" v-pre>last_login</code>, and <code translate="no" v-pre>date_joined</code>. Passwords are never stored in plain text — <code translate="no" v-pre>set_password()</code> hashes them with PBKDF2-SHA256, and <code translate="no" v-pre>check_password()</code> verifies them:</p>
+<div id="the-user-model-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">db = app.get_db_session()
+user = User(username=&quot;testuser&quot;, email=&quot;test@example.com&quot;)
+user.set_password(&quot;password&quot;)
+db.add(user)
+db.commit()
+db.close()</code></pre>
+</doc-codeblock></div>
+<p>A few useful helpers on the model:</p>
+<ul>
+<li><code translate="no" v-pre>user.check_password(&quot;password&quot;)</code> — returns <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code></li>
+<li><code translate="no" v-pre>user.has_usable_password()</code> — <code translate="no" v-pre>False</code> if the password was set to unusable</li>
+<li><code translate="no" v-pre>user.is_authenticated</code> / <code translate="no" v-pre>user.is_anonymous</code> — always <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code> for a real user</li>
+<li><code translate="no" v-pre>user.get_full_name()</code> / <code translate="no" v-pre>user.get_short_name()</code> / <code translate="no" v-pre>user.get_username()</code></li>
+</ul>
+<h2 id="logging-users-in-and-out">Logging users in and out</h2>
+<p>The <code translate="no" v-pre>spiderweb.authentication</code> module gives you three functions:</p>
+<div id="logging-users-in-and-out-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.authentication import authenticate, login, logout</code></pre>
+</doc-codeblock></div>
+<ul>
+<li><code translate="no" v-pre>authenticate(request, username=..., password=...)</code> — looks up the user and checks the password. Returns the <code translate="no" v-pre>User</code> on success, <code translate="no" v-pre>None</code> on failure.</li>
+<li><code translate="no" v-pre>login(request, user)</code> — stores the user&#x27;s id in the session, so they stay logged in on subsequent requests.</li>
+<li><code translate="no" v-pre>logout(request)</code> — clears the session and resets <code translate="no" v-pre>request.user</code> to an anonymous user.</li>
+</ul>
+<p>Here&#x27;s a typical login/logout pair of views:</p>
+<div id="logging-users-in-and-out-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.authentication import authenticate, login, logout
+from spiderweb.response import RedirectResponse
+
+@app.route(&quot;/login&quot;, allowed_methods=[&quot;POST&quot;])
+def do_login(request):
+    user = authenticate(
+        request,
+        username=request.POST.get(&quot;username&quot;),
+        password=request.POST.get(&quot;password&quot;),
+    )
+    if user:
+        login(request, user)
+    return RedirectResponse(&quot;/&quot;)
+
+@app.route(&quot;/logout&quot;, allowed_methods=[&quot;POST&quot;])
+def do_logout(request):
+    logout(request)
+    return RedirectResponse(&quot;/&quot;)</code></pre>
+</doc-codeblock></div>
+<blockquote>
+<p>If your login form posts with CSRF protection enabled, either include the CSRF token in the form or mark the view <code translate="no" v-pre>csrf_exempt</code>. See <a href="../middleware/csrf/">the CSRF middleware</a>.</p>
+</blockquote>
+<h2 id="requestuser">request.user</h2>
+<p>Once the sessions middleware is active, every request gets a <code translate="no" v-pre>user</code> attribute. If the visitor is logged in, it&#x27;s their <code translate="no" v-pre>User</code> object; otherwise it&#x27;s an <code translate="no" v-pre>AnonymousUser</code> with <code translate="no" v-pre>is_authenticated == False</code>. Checking whether someone is logged in is therefore just:</p>
+<div id="requestuser-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/&quot;)
+def index(request):
+    if request.user.is_authenticated:
+        return HttpResponse(f&quot;Hello, {request.user.username}!&quot;)
+    return HttpResponse(&quot;Hello, stranger!&quot;)</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>AnonymousUser</code> mirrors the same interface (<code translate="no" v-pre>username</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, etc.), so you usually don&#x27;t need to branch on the type — just check <code translate="no" v-pre>is_authenticated</code>.</p>
+<h2 id="permissions">Permissions</h2>
+<p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
+    <span>New in 2.6.0!</span>
+</span></p>
+<p>Users have a many-to-many relationship with the <code translate="no" v-pre>Permission</code> model, available as <code translate="no" v-pre>user.permissions</code>:</p>
+<div id="permissions-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.models import Permission
+
+db = app.get_db_session()
+perm = Permission(name=&quot;Can publish posts&quot;, codename=&quot;publish_post&quot;)
+db.add(perm)
+db.commit()
+
+user.permissions.append(perm)
+db.commit()
+db.close()</code></pre>
+</doc-codeblock></div>
+<p>Each <code translate="no" v-pre>Permission</code> has a human-readable <code translate="no" v-pre>name</code> and a unique <code translate="no" v-pre>codename</code> you can check against in your views:</p>
+<div id="permissions-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/publish&quot;, allowed_methods=[&quot;POST&quot;])
+def publish(request):
+    if not request.user.is_authenticated:
+        return RedirectResponse(&quot;/login&quot;)
+    if not any(p.codename == &quot;publish_post&quot; for p in request.user.permissions):
+        return HttpResponse(&quot;Forbidden&quot;, status_code=403)
+    ...</code></pre>
+</doc-codeblock></div>
+<h2 id="full-example">Full example</h2>
+<p>There&#x27;s a complete, runnable version of all of this in the repo at <code translate="no" v-pre>example_auth.py</code> — spin it up with <code translate="no" v-pre>python example_auth.py</code> and log in with <code translate="no" v-pre>testuser</code> / <code translate="no" v-pre>password</code>.</p>
+
+                
+                <!-- Required only on API pages -->
+                <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>
+            </div>
+            <footer id="retype-content-footer" class="clear-both">
+            
+                <nav id="retype-nextprev" class="print:hidden flex mt-14">
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 h-full flex items-center break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-l-lg transition-colors duration-150 relative hover:z-5" href="../db/">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mr-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19 11H7.41l5.29-5.29a.996.996 0 10-1.41-1.41l-7 7a1 1 0 000 1.42l7 7a1.024 1.024 0 001.42-.01.996.996 0 000-1.41L7.41 13H19c.55 0 1-.45 1-1s-.45-1-1-1z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                            <span>
+                                <span class="block text-xs font-normal text-base-text-muted">Previous</span>
+                                <span class="block mt-1">databases</span>
+                            </span>
+                        </a>
+                    </div>
+            
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 -mx-px h-full flex items-center justify-end break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-r-lg transition-colors duration-150 relative hover:z-5" href="../routes/">
+                            <span>
+                                <span class="block text-xs font-normal text-right text-base-text-muted">Next</span>
+                                <span class="block mt-1">routes</span>
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="ml-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19.92 12.38a1 1 0 00-.22-1.09l-7-7a.996.996 0 10-1.41 1.41l5.3 5.3H5c-.55 0-1 .45-1 1s.45 1 1 1h11.59l-5.29 5.29a.996.996 0 000 1.41c.19.2.44.3.7.3s.51-.1.71-.29l7-7c.09-.09.16-.21.21-.33z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                        </a>
+                    </div>
+                </nav>
+            </footer>
+        </main>
+
+        <div id="retype-page-footer" class="print:border-none border-t border-base-border pt-6 mb-8">
+            <footer class="flex flex-wrap items-center justify-between print:justify-center">
+                <div id="retype-footer-links" class="print:hidden">
+                    <ul class="flex flex-wrap items-center text-sm">
+                    </ul>
+                </div>
+                <div id="retype-copyright" class="print:justify-center py-2 text-footer-text font-footer-link text-sm leading-relaxed"><p>Made with <span class="docs-emoji">&#x1F32F;</span> and love. MIT license.</p></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Rendered if sidebar right is enabled -->
+    <!-- Sidebar right skeleton-->
+    <div v-cloak class="fixed top-0 bottom-0 right-0 translate-x-full bg-sidebar-right-bg border-sidebar-right-border lg:sticky lg:border-l lg:shrink-0 lg:pt-6 lg:translate-x-0 sm:w-1/2 lg:w-64 lg:z-0 md:w-104 sidebar-right skeleton">
+        <div class="pl-5">
+            <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+        </div>
+    </div>
+
+    <!-- User should be able to hide sidebar right -->
+    <doc-sidebar-right v-cloak></doc-sidebar-right>
+</div>
+
+        </div>
+    </div>
+
+    <doc-search-mobile></doc-search-mobile>
+    <doc-back-to-top></doc-back-to-top>
+</div>
+
+
+    <div id="retype-overlay-target"></div>
+
+        <script data-cfasync="false">window.__DOCS__ = { "title": "authentication", level: 1, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/authentication.md" }</script>
+</body>
+</html>

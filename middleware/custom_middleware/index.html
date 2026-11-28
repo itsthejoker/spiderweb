@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849210304046">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849220226914">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849210304046" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.849220226914" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849210304046" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849220226914" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849210304046" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849210304046" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849220226914" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849220226914" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -217,7 +217,7 @@ class TestMiddleware(SpiderwebMiddleware):
 <p>This function is called after the view has run and returned a response. You will receive the request object and the response object; like with the request object, the response is also a single instantiation of a class, so any changes you make will stick automatically.</p>
 <p>Unlike <code translate="no" v-pre>process_request</code>, returning a value here doesn&#x27;t change anything. We&#x27;re already processing a request, and there are opportunities to turn away requests / change the response at both the <code translate="no" v-pre>process_request</code> layer and the view layer, so Spiderweb assumes that whatever it is working on here is what you mean to return to the user. The response object that you receive in the middleware is still prerendered, so any changes you make to it will take effect after it finishes the middleware and renders the response.</p>
 <h2 id="on_errorself-request-request-triggered_exception-exception---optionalhttpresponse">on_error(self, request: Request, triggered_exception: Exception) -&gt; Optional[HttpResponse]:</h2>
-<p>This is a helper function that is available for you to override; it&#x27;s not often used by middleware, but there are some (<a href="middleware/pydantic.md">like the pydantic middleware</a>) that call <code translate="no" v-pre>on_error</code> when there is a validation failure.</p>
+<p>This is a helper function that is available for you to override; it&#x27;s not often used by middleware, but there are some (<a href="../pydantic/">like the pydantic middleware</a>) that call <code translate="no" v-pre>on_error</code> when there is a validation failure.</p>
 <h2 id="post_processself-request-request-response-httpresponse-rendered_response-str---str--bytes">post_process(self, request: Request, response: HttpResponse, rendered_response: str) -&gt; str | bytes:</h2>
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
     <span>New in 1.3.0!</span>
