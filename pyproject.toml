@@ -1,6 +1,6 @@
 [project]
 name = "spiderweb-framework"
-version = "2.7.0"
+version = "2.8.0"
 description = "A small web framework, just big enough for a spider."
 authors = [{name="Joe Kaufeld", email="opensource@joekaufeld.com"}]
 readme = "README.md"
@@ -75,6 +75,7 @@ Repository = "https://git.joekaufeld.com/jkaufeld/spiderweb"
 minversion = "6.0"
 addopts = ["--maxfail=2", "-rf"]
 asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true
