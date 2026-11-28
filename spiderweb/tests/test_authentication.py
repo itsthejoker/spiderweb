@@ -68,6 +68,22 @@ def test_login():
     db.close()
 
 
+def test_login_rotates_session_key():
+    app, environ, start_response = setup()
+    from spiderweb.request import Request
+
+    req = Request(environ=environ, server=app)
+    req._session["id"] = "old-fixed-session-id"
+    req._session["new_session"] = False
+
+    user = User(id=1234)
+    login(req, user)
+
+    assert req.SESSION["_auth_user_id"] == "1234"
+    assert req._session["new_session"] is True
+    assert req._session["id"] != "old-fixed-session-id"
+
+
 def test_logout():
     app, environ, start_response = setup()
     from spiderweb.request import Request

@@ -25,6 +25,12 @@ def login(request: Request, user: User) -> None:
     if not hasattr(request, "SESSION"):
         request.SESSION = {}
 
+    # Rotate the session key on login to prevent session fixation: a session
+    # ID known before authentication must not become authenticated.
+    if hasattr(request, "_session"):
+        request._session["new_session"] = True
+        request._session["id"] = generate_key()
+
     request.SESSION["_auth_user_id"] = str(user.id)
     if hasattr(request, "user"):
         request.user = user

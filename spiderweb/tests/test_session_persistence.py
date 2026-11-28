@@ -106,3 +106,61 @@ def test_session_persistence_login_logout():
     # Let's just assert `anonymous` on `new_session_cookie`.
 
     db.close()
+
+
+def test_login_invalidates_pre_login_session_cookie():
+    """Session fixation: a cookie known before login must not authenticate after."""
+    app, environ, start_response = setup()
+    app.middleware = [SessionMiddleware(app)]
+    db = app.get_db_session()
+
+    user = User(username="fixation", email="fix@example.com")
+    user.set_password("pass")
+    db.add(user)
+    db.commit()
+
+    @app.route("/login")
+    def login_view(request):
+        login(request, user)
+        return HttpResponse("logged in")
+
+    @app.route("/check")
+    def check_view(request):
+        if request.user.is_authenticated:
+            return HttpResponse(f"user: {request.user.username}")
+        return HttpResponse("anonymous")
+
+    def do_request(path, cookie=None):
+        environ["PATH_INFO"] = path
+        environ["REQUEST_METHOD"] = "GET"
+        environ["HTTP_USER_AGENT"] = "pytest"
+        if cookie:
+            environ["HTTP_COOKIE"] = cookie
+        else:
+            environ.pop("HTTP_COOKIE", None)
+        start_response.status = ""
+        start_response.headers = []
+        body = b"".join(app(environ, start_response))
+        set_cookie = next(
+            (v for k, v in start_response.headers if k.lower() == "set-cookie"), ""
+        )
+        return body, set_cookie.split(";")[0] if set_cookie else None
+
+    # Request 1: anonymous visit establishes session cookie K1 (the "fixed" ID)
+    _, fixed_cookie = do_request("/check")
+    assert fixed_cookie
+
+    # Request 2: login with the fixed cookie — must rotate to a new key
+    _, login_cookie = do_request("/login", cookie=fixed_cookie)
+    assert login_cookie
+    assert login_cookie != fixed_cookie
+
+    # Request 3: the new cookie authenticates
+    body, _ = do_request("/check", cookie=login_cookie)
+    assert body == b"user: fixation"
+
+    # Request 4: the pre-login cookie must NOT authenticate (fixation blocked)
+    body, _ = do_request("/check", cookie=fixed_cookie)
+    assert body == b"anonymous"
+
+    db.close()
