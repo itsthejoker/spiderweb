@@ -170,3 +170,33 @@ def test_class_based_view_routes_list() -> None:
     body_iter = app(environ, start_response)
     assert start_response.status.startswith("200")
     assert b"".join(body_iter) == b"GET from routes list"
+
+
+def test_405_response_includes_allow_header() -> None:
+    app, environ, start_response = setup()
+
+    @app.route("/post-only", allowed_methods=["POST"])
+    def post_only(request):
+        return HttpResponse("ok")
+
+    environ["PATH_INFO"] = "/post-only"
+    environ["REQUEST_METHOD"] = "GET"
+    app(environ, start_response)
+    assert start_response.status.startswith("405")
+    headers = dict(start_response.headers)
+    assert headers["allow"] == "POST"
+
+
+def test_405_allow_header_lists_all_route_methods() -> None:
+    app, environ, start_response = setup()
+
+    @app.route("/multi", allowed_methods=["GET", "PATCH"])
+    def multi(request):
+        return HttpResponse("ok")
+
+    environ["PATH_INFO"] = "/multi"
+    environ["REQUEST_METHOD"] = "DELETE"
+    app(environ, start_response)
+    assert start_response.status.startswith("405")
+    headers = dict(start_response.headers)
+    assert set(headers["allow"].split(", ")) == {"GET", "PATCH"}

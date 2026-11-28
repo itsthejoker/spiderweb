@@ -445,7 +445,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             handler = self.get_error_route(403)
         elif request.method not in allowed_methods:
             # replace the potentially valid handler with the error route
-            handler = self.get_error_route(405)
+            handler = self.get_405_handler(allowed_methods)
 
         try:
             if handler:

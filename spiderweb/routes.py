@@ -208,6 +208,21 @@ class RoutesMixin:
             return http500  # noqa: F405
         return view
 
+    def get_405_handler(self, allowed_methods: list[str]) -> Callable:
+        """Return the 405 error view wrapped to set the RFC 7231 Allow header.
+
+        Shared by the WSGI and ASGI dispatch paths so the header is always set.
+        """
+        base = self.get_error_route(405)
+
+        def handler(request):
+            resp = base(request)
+            if isinstance(resp, HttpResponse):
+                resp.headers["allow"] = ", ".join(m.upper() for m in allowed_methods)
+            return resp
+
+        return handler
+
     def check_for_route_duplicates(self, path: str):
         if self.convert_path(path) in self._routes:
             raise ConfigError(f"Route '{path}' already exists.")

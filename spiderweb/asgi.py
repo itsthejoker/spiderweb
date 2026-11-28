@@ -133,7 +133,7 @@ class ASGIHandler:
             handler = router.get_error_route(403)
         elif request.method not in allowed_methods:
             # RFC 7230: 405 takes priority when the path resolves but the method is wrong.
-            handler = router.get_error_route(405)
+            handler = router.get_405_handler(allowed_methods)
 
         # 4. Pre-request middleware (async-aware)
         abort = await router.process_request_middleware_async(request)

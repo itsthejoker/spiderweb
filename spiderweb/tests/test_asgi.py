@@ -93,6 +93,7 @@ async def test_asgi_405_wrong_method():
     async with _client(app.asgi_app) as client:
         resp = await client.get("/post-only")
     assert resp.status_code == 405
+    assert resp.headers["allow"] == "POST"
 
 
 @pytest.mark.asyncio
