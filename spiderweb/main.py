@@ -80,6 +80,10 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         debug: bool = False,
         gzip_compression_level: int = 6,
         gzip_minimum_response_length: int = 500,
+        x_frame_options: str | None = "DENY",
+        referrer_policy: str | None = "strict-origin-when-cross-origin",
+        content_security_policy: str | None = None,
+        strict_transport_security: str | None = None,
         templates_dirs: Sequence[str] = None,
         middleware: Sequence[str] = None,
         append_slash: bool = False,
@@ -143,6 +147,11 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
 
         self.gzip_compression_level = gzip_compression_level
         self.gzip_minimum_response_length = gzip_minimum_response_length
+
+        self.x_frame_options = x_frame_options
+        self.referrer_policy = referrer_policy
+        self.content_security_policy = content_security_policy
+        self.strict_transport_security = strict_transport_security
 
         self.debug = debug
 

@@ -11,6 +11,7 @@
   - [cors](middleware/cors.md)
   - [pydantic](middleware/pydantic.md)
   - [gzip](middleware/gzip.md)
+  - [security headers](middleware/security_headers.md)
   - [writing your own](middleware/custom_middleware.md)
 - [databases](db.md)
 - [authentication](authentication.md)
