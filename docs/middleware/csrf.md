@@ -85,7 +85,7 @@ def form(request):
 </html>
 ```
 
-With this complete app, it will serve and accept the form. Note towards the bottom of `form.html` the line `{{ csrf_token }}` — this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed. 
+With this complete app, it will serve and accept the form. Note towards the bottom of `form.html` the line `{{ csrf_token }}` -- this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed. 
 
 ## Marking views as CSRF-Exempt
 

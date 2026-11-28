@@ -1,8 +1,12 @@
 ---
 icon: shield
+nav:
+  badge: NEW|info
 ---
 
 # security headers middleware
+
+[!badge New in 2.8.0!]
 
 ```python
 from spiderweb import SpiderwebRouter

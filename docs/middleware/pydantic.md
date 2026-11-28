@@ -61,4 +61,4 @@ The Pydantic middleware will automatically detect that the model that you want t
 
 If the validation fails, the middleware will call `on_error`, which by default will return a 400 with a list of the broken fields. You may not want this behavior, so the easiest way to address it is to subclass PydanticMiddleware with your own version and override `on_error` to do whatever you'd like.
 
-If validation succeeds, the data from the validator will appear on the request object under `request.validated_data` — to access it, just call `.dict()` on the validated data.
+If validation succeeds, the data from the validator will appear on the request object under `request.validated_data` -- to access it, just call `.dict()` on the validated data.

@@ -25,7 +25,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-The `@app.route()` decorator takes two arguments — one required, one optional. The first is the path that your view will be found under; all paths start from the server root (`"/"`). The second is `allowed_methods`, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in `GET` and `POST` requests:
+The `@app.route()` decorator takes two arguments -- one required, one optional. The first is the path that your view will be found under; all paths start from the server root (`"/"`). The second is `allowed_methods`, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in `GET` and `POST` requests:
 
 ```python
 @app.route("/myform", allowed_methods=["GET", "POST"])
@@ -217,7 +217,7 @@ This works exactly like `app.reverse()` and will insert the correct path for the
 
 [!badge New in 2.4.0!]
 
-As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together — with a shared URL prefix — and then mount them onto your app in one shot.
+As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together -- with a shared URL prefix -- and then mount them onto your app in one shot.
 
 ```python
 from spiderweb import SpiderwebRouter, RouteGroup
@@ -240,7 +240,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-The two routes above are registered as `/api/users` and `/api/users/<int:id>`. Everything else works exactly as it would if you had written `@app.route("/api/users")` yourself — URL parameter conversion, `allowed_methods`, all of it.
+The two routes above are registered as `/api/users` and `/api/users/<int:id>`. Everything else works exactly as it would if you had written `@app.route("/api/users")` yourself -- URL parameter conversion, `allowed_methods`, all of it.
 
 You can also use `add_route()` on a group directly, without the decorator:
 
@@ -282,12 +282,12 @@ Without a namespace, route names pass through unchanged, so existing apps that d
 
 [!badge New in 2.4.0!]
 
-The built-in converters (`str`, `int`, `float`, `path`) cover the common cases, but sometimes you need a custom pattern — a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with `register_converter()`.
+The built-in converters (`str`, `int`, `float`, `path`) cover the common cases, but sometimes you need a custom pattern -- a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with `register_converter()`.
 
 A converter is any class with two things:
 
-- a `regex` class attribute — the pattern that must match the URL segment
-- a `to_python()` method — converts the matched string to whatever Python type you want
+- a `regex` class attribute -- the pattern that must match the URL segment
+- a `to_python()` method -- converts the matched string to whatever Python type you want
 
 ```python
 from spiderweb import SpiderwebRouter
@@ -308,7 +308,7 @@ def get_post(request, post_slug):
     return HttpResponse(f"post: {post_slug}")
 ```
 
-The `name` attribute controls what you write in the route path — `<slug:...>` in this case. If you leave `name` off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing `"converter"` (so `SlugConverter` becomes `"slug"` either way).
+The `name` attribute controls what you write in the route path -- `<slug:...>` in this case. If you leave `name` off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing `"converter"` (so `SlugConverter` becomes `"slug"` either way).
 
 ### A more complete example
 
@@ -332,7 +332,7 @@ def get_record(request, record_id):
     return HttpResponse(str(record_id))
 ```
 
-Custom converters work inside route groups too — just register them on the app before calling `include_routegroup()`:
+Custom converters work inside route groups too -- just register them on the app before calling `include_routegroup()`:
 
 ```python
 app.register_converter(SlugConverter)

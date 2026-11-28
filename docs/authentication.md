@@ -1,13 +1,15 @@
 ---
 icon: person
+nav:
+  badge: NEW|info
 order: 700
 ---
 
 # authentication
 
-[!badge New in 2.5.0!]
+[!badge New in 2.8.0!]
 
-Spiderweb ships with a small built-in authentication system: a `User` model, a `Permission` model, and three helper functions — `authenticate()`, `login()`, and `logout()`. It's deliberately minimal, but it covers the common case of "let visitors log in and stay logged in."
+Spiderweb ships with a small built-in authentication system: a `User` model, a `Permission` model, and three helper functions -- `authenticate()`, `login()`, and `logout()`. It's deliberately minimal, but it covers the common case of "let visitors log in and stay logged in."
 
 Authentication relies on sessions, so make sure the sessions middleware is enabled:
 
@@ -29,7 +31,7 @@ The `User` model lives in `spiderweb.models` and is stored in your app's databas
 from spiderweb.models import User
 ```
 
-It has the fields you'd expect: `username` (unique), `email`, `first_name`, `last_name`, `password`, `is_active`, `is_staff`, `is_superuser`, `last_login`, and `date_joined`. Passwords are never stored in plain text — `set_password()` hashes them with PBKDF2-SHA256, and `check_password()` verifies them:
+It has the fields you'd expect: `username` (unique), `email`, `first_name`, `last_name`, `password`, `is_active`, `is_staff`, `is_superuser`, `last_login`, and `date_joined`. Passwords are never stored in plain text -- `set_password()` hashes them with PBKDF2-SHA256, and `check_password()` verifies them:
 
 ```python
 db = app.get_db_session()
@@ -42,9 +44,9 @@ db.close()
 
 A few useful helpers on the model:
 
-- `user.check_password("password")` — returns `True`/`False`
-- `user.has_usable_password()` — `False` if the password was set to unusable
-- `user.is_authenticated` / `user.is_anonymous` — always `True`/`False` for a real user
+- `user.check_password("password")` -- returns `True`/`False`
+- `user.has_usable_password()` -- `False` if the password was set to unusable
+- `user.is_authenticated` / `user.is_anonymous` -- always `True`/`False` for a real user
 - `user.get_full_name()` / `user.get_short_name()` / `user.get_username()`
 
 ## Logging users in and out
@@ -55,9 +57,9 @@ The `spiderweb.authentication` module gives you three functions:
 from spiderweb.authentication import authenticate, login, logout
 ```
 
-- `authenticate(request, username=..., password=...)` — looks up the user and checks the password. Returns the `User` on success, `None` on failure.
-- `login(request, user)` — stores the user's id in the session, so they stay logged in on subsequent requests.
-- `logout(request)` — clears the session and resets `request.user` to an anonymous user.
+- `authenticate(request, username=..., password=...)` -- looks up the user and checks the password. Returns the `User` on success, `None` on failure.
+- `login(request, user)` -- stores the user's id in the session, so they stay logged in on subsequent requests.
+- `logout(request)` -- clears the session and resets `request.user` to an anonymous user.
 
 Here's a typical login/logout pair of views:
 
@@ -96,7 +98,7 @@ def index(request):
     return HttpResponse("Hello, stranger!")
 ```
 
-`AnonymousUser` mirrors the same interface (`username`, `is_staff`, `is_superuser`, etc.), so you usually don't need to branch on the type — just check `is_authenticated`.
+`AnonymousUser` mirrors the same interface (`username`, `is_staff`, `is_superuser`, etc.), so you usually don't need to branch on the type -- just check `is_authenticated`.
 
 ## Permissions
 
@@ -131,4 +133,4 @@ def publish(request):
 
 ## Full example
 
-There's a complete, runnable version of all of this in the repo at `example_auth.py` — spin it up with `python example_auth.py` and log in with `testuser` / `password`.
+There's a complete, runnable version of all of this in the repo at `example_auth.py` -- spin it up with `python example_auth.py` and log in with `testuser` / `password`.
