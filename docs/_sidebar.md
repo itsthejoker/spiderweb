@@ -13,5 +13,6 @@
   - [gzip](middleware/gzip.md)
   - [writing your own](middleware/custom_middleware.md)
 - [databases](db.md)
+- [authentication](authentication.md)
 - [asgi](asgi.md)
 - [management](management.md)
