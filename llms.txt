@@ -4,6 +4,7 @@
 
 - [spiderweb](https://itsthejoker.github.io/spiderweb/readme.md): spiderweb
 - [quickstart](https://itsthejoker.github.io/spiderweb/quickstart.md): Start by installing the package with your favorite package manager:
+- [logging](https://itsthejoker.github.io/spiderweb/logging.md): Spiderweb uses the standard library's logging module. Every SpiderwebRouter has a log attribute you can use for your own messages, and the framework logs its own events (startup checks, server start/stop, unhandled exceptions) through it.
 - [management](https://itsthejoker.github.io/spiderweb/management.md): New in 2.4.0!
 - [databases](https://itsthejoker.github.io/spiderweb/db.md): Spiderweb is intentionally ORM-agnostic. Internally, it now uses Advanced Alchemy (built on SQLAlchemy) to persist first‑party data like sessions. You can
 - [authentication](https://itsthejoker.github.io/spiderweb/authentication.md): New in 2.5.0!
