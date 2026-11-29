@@ -312,12 +312,11 @@ def test_requesting_nonexistent_static_file():
 
     environ["PATH_INFO"] = "/static/does_not_exist.txt"
 
-    assert app(environ, start_response) == [
-        b"Something went wrong.\n\n"
-        b"Code: 404\n\n"
-        b"Msg: Not Found\n\n"
-        b"Desc: The requested resource could not be found"
-    ]
+    # debug mode: a raised NotFound renders the debug error page with its own 404 code
+    body = b"".join(app(environ, start_response)).decode()
+    assert start_response.status.startswith("404")
+    assert "NotFound" in body
+    assert "Traceback" in body
 
 
 def test_static_file_with_unsafe_path():
@@ -327,9 +326,7 @@ def test_static_file_with_unsafe_path():
 
     environ["PATH_INFO"] = "/static/../__init__.py"
 
-    assert app(environ, start_response) == [
-        b"Something went wrong.\n\n"
-        b"Code: 404\n\n"
-        b"Msg: Not Found\n\n"
-        b"Desc: The requested resource could not be found"
-    ]
+    body = b"".join(app(environ, start_response)).decode()
+    assert start_response.status.startswith("404")
+    assert "NotFound" in body
+    assert "Traceback" in body

@@ -5,7 +5,13 @@ import sys
 import traceback
 
 from spiderweb.constants import DEFAULT_ENCODING, DEFAULT_ALLOWED_METHODS
-from spiderweb.exceptions import NotFound, PayloadTooLarge, SpiderwebNetworkException
+from spiderweb.debug import debug_error_response
+from spiderweb.exceptions import (
+    NotFound,
+    PayloadTooLarge,
+    SpiderwebException,
+    SpiderwebNetworkException,
+)
 from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
 from spiderweb.utils import check_request_body_size
 
@@ -149,7 +155,24 @@ class ASGIHandler:
             else:
                 resp = await asyncio.to_thread(handler, request, **url_kwargs)
         except SpiderwebNetworkException as e:
-            await self._send_error(send, request, e)
+            if router.debug:
+                router.log.error(traceback.format_exc())
+                await self._send_response(
+                    send, request, debug_error_response(request, e)
+                )
+            else:
+                await self._send_error(send, request, e)
+            return
+        except SpiderwebException:
+            # framework control-flow exceptions keep propagating, as in WSGI mode
+            raise
+        except Exception as e:
+            router.log.error(traceback.format_exc())
+            if router.debug:
+                resp = debug_error_response(request, e)
+            else:
+                resp = router.get_error_route(500)(request)
+            await self._send_response(send, request, resp)
             return
 
         if resp is None:

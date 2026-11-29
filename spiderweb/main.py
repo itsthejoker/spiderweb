@@ -26,6 +26,7 @@ from spiderweb.constants import (
     DEFAULT_ALLOWED_METHODS,
     DEFAULT_MAX_REQUEST_BODY_SIZE,
 )
+from spiderweb.debug import debug_error_response
 from spiderweb.db import Base, create_sqlite_engine, create_session_factory
 from spiderweb.default_views import (
     http403,  # noqa: F401
@@ -39,6 +40,7 @@ from spiderweb.exceptions import (
     NotFound,
     APIError,
     NoResponseError,
+    SpiderwebException,
     SpiderwebNetworkException,
 )
 from spiderweb.jinja_core import SpiderwebEnvironment
@@ -478,4 +480,20 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             else:
                 raise SpiderwebNetworkException(404)
         except SpiderwebNetworkException as e:
+            if self.debug:
+                self.log.error(traceback.format_exc())
+                return self.prepare_and_fire_response(
+                    start_response, request, debug_error_response(request, e)
+                )
             return self.send_error_response(start_response, request, e)
+        except SpiderwebException:
+            # framework control-flow exceptions (e.g. GeneralException) keep
+            # their existing behavior of propagating to the caller
+            raise
+        except Exception as e:
+            self.log.error(traceback.format_exc())
+            if self.debug:
+                resp = debug_error_response(request, e)
+            else:
+                resp = self.get_error_route(500)(request)
+            return self.prepare_and_fire_response(start_response, request, resp)
