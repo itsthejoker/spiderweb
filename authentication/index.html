@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849222139240">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849227714570">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -13,7 +13,7 @@
     <!-- Primary Meta Tags -->
     <title>authentication</title>
     <meta name="title" content="authentication">
-    <meta name="description" content="New in 2.5.0!">
+    <meta name="description" content="New in 2.8.0!">
 
     <!-- Canonical -->
     <link rel="canonical" href="https://itsthejoker.github.io/spiderweb/authentication/">
@@ -23,7 +23,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://itsthejoker.github.io/spiderweb/authentication/">
     <meta property="og:title" content="authentication">
-    <meta property="og:description" content="New in 2.5.0!">
+    <meta property="og:description" content="New in 2.8.0!">
     <meta property="og:site_name" content="Spiderweb">
     <meta property="og:locale" content="en_US">
 
@@ -31,19 +31,19 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://itsthejoker.github.io/spiderweb/authentication/">
     <meta name="twitter:title" content="authentication">
-    <meta name="twitter:description" content="New in 2.5.0!">
+    <meta name="twitter:description" content="New in 2.8.0!">
 
     <!-- Alternate Markdown -->
     <link rel="alternate" type="text/markdown" href="https://itsthejoker.github.io/spiderweb/authentication.md">
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849222139240" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849227714570" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849222139240" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849227714570" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -169,9 +169,9 @@
                 <!-- Page content  -->
 <h1 id="authentication">authentication</h1>
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
-    <span>New in 2.5.0!</span>
+    <span>New in 2.8.0!</span>
 </span></p>
-<p>Spiderweb ships with a small built-in authentication system: a <code translate="no" v-pre>User</code> model, a <code translate="no" v-pre>Permission</code> model, and three helper functions — <code translate="no" v-pre>authenticate()</code>, <code translate="no" v-pre>login()</code>, and <code translate="no" v-pre>logout()</code>. It&#x27;s deliberately minimal, but it covers the common case of &quot;let visitors log in and stay logged in.&quot;</p>
+<p>Spiderweb ships with a small built-in authentication system: a <code translate="no" v-pre>User</code> model, a <code translate="no" v-pre>Permission</code> model, and three helper functions -- <code translate="no" v-pre>authenticate()</code>, <code translate="no" v-pre>login()</code>, and <code translate="no" v-pre>logout()</code>. It&#x27;s deliberately minimal, but it covers the common case of &quot;let visitors log in and stay logged in.&quot;</p>
 <p>Authentication relies on sessions, so make sure the sessions middleware is enabled:</p>
 <div id="authentication-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
@@ -188,7 +188,7 @@ app = SpiderwebRouter(
 <div id="the-user-model-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.models import User</code></pre>
 </doc-codeblock></div>
-<p>It has the fields you&#x27;d expect: <code translate="no" v-pre>username</code> (unique), <code translate="no" v-pre>email</code>, <code translate="no" v-pre>first_name</code>, <code translate="no" v-pre>last_name</code>, <code translate="no" v-pre>password</code>, <code translate="no" v-pre>is_active</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, <code translate="no" v-pre>last_login</code>, and <code translate="no" v-pre>date_joined</code>. Passwords are never stored in plain text — <code translate="no" v-pre>set_password()</code> hashes them with PBKDF2-SHA256, and <code translate="no" v-pre>check_password()</code> verifies them:</p>
+<p>It has the fields you&#x27;d expect: <code translate="no" v-pre>username</code> (unique), <code translate="no" v-pre>email</code>, <code translate="no" v-pre>first_name</code>, <code translate="no" v-pre>last_name</code>, <code translate="no" v-pre>password</code>, <code translate="no" v-pre>is_active</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, <code translate="no" v-pre>last_login</code>, and <code translate="no" v-pre>date_joined</code>. Passwords are never stored in plain text -- <code translate="no" v-pre>set_password()</code> hashes them with PBKDF2-SHA256, and <code translate="no" v-pre>check_password()</code> verifies them:</p>
 <div id="the-user-model-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">db = app.get_db_session()
 user = User(username=&quot;testuser&quot;, email=&quot;test@example.com&quot;)
@@ -199,9 +199,9 @@ db.close()</code></pre>
 </doc-codeblock></div>
 <p>A few useful helpers on the model:</p>
 <ul>
-<li><code translate="no" v-pre>user.check_password(&quot;password&quot;)</code> — returns <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code></li>
-<li><code translate="no" v-pre>user.has_usable_password()</code> — <code translate="no" v-pre>False</code> if the password was set to unusable</li>
-<li><code translate="no" v-pre>user.is_authenticated</code> / <code translate="no" v-pre>user.is_anonymous</code> — always <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code> for a real user</li>
+<li><code translate="no" v-pre>user.check_password(&quot;password&quot;)</code> -- returns <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code></li>
+<li><code translate="no" v-pre>user.has_usable_password()</code> -- <code translate="no" v-pre>False</code> if the password was set to unusable</li>
+<li><code translate="no" v-pre>user.is_authenticated</code> / <code translate="no" v-pre>user.is_anonymous</code> -- always <code translate="no" v-pre>True</code>/<code translate="no" v-pre>False</code> for a real user</li>
 <li><code translate="no" v-pre>user.get_full_name()</code> / <code translate="no" v-pre>user.get_short_name()</code> / <code translate="no" v-pre>user.get_username()</code></li>
 </ul>
 <h2 id="logging-users-in-and-out">Logging users in and out</h2>
@@ -210,9 +210,9 @@ db.close()</code></pre>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.authentication import authenticate, login, logout</code></pre>
 </doc-codeblock></div>
 <ul>
-<li><code translate="no" v-pre>authenticate(request, username=..., password=...)</code> — looks up the user and checks the password. Returns the <code translate="no" v-pre>User</code> on success, <code translate="no" v-pre>None</code> on failure.</li>
-<li><code translate="no" v-pre>login(request, user)</code> — stores the user&#x27;s id in the session, so they stay logged in on subsequent requests.</li>
-<li><code translate="no" v-pre>logout(request)</code> — clears the session and resets <code translate="no" v-pre>request.user</code> to an anonymous user.</li>
+<li><code translate="no" v-pre>authenticate(request, username=..., password=...)</code> -- looks up the user and checks the password. Returns the <code translate="no" v-pre>User</code> on success, <code translate="no" v-pre>None</code> on failure.</li>
+<li><code translate="no" v-pre>login(request, user)</code> -- stores the user&#x27;s id in the session, so they stay logged in on subsequent requests.</li>
+<li><code translate="no" v-pre>logout(request)</code> -- clears the session and resets <code translate="no" v-pre>request.user</code> to an anonymous user.</li>
 </ul>
 <p>Here&#x27;s a typical login/logout pair of views:</p>
 <div id="logging-users-in-and-out-code-2" class="codeblock-wrapper"><doc-codeblock>
@@ -247,7 +247,7 @@ def index(request):
         return HttpResponse(f&quot;Hello, {request.user.username}!&quot;)
     return HttpResponse(&quot;Hello, stranger!&quot;)</code></pre>
 </doc-codeblock></div>
-<p><code translate="no" v-pre>AnonymousUser</code> mirrors the same interface (<code translate="no" v-pre>username</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, etc.), so you usually don&#x27;t need to branch on the type — just check <code translate="no" v-pre>is_authenticated</code>.</p>
+<p><code translate="no" v-pre>AnonymousUser</code> mirrors the same interface (<code translate="no" v-pre>username</code>, <code translate="no" v-pre>is_staff</code>, <code translate="no" v-pre>is_superuser</code>, etc.), so you usually don&#x27;t need to branch on the type -- just check <code translate="no" v-pre>is_authenticated</code>.</p>
 <h2 id="permissions">Permissions</h2>
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
     <span>New in 2.6.0!</span>
@@ -276,7 +276,7 @@ def publish(request):
     ...</code></pre>
 </doc-codeblock></div>
 <h2 id="full-example">Full example</h2>
-<p>There&#x27;s a complete, runnable version of all of this in the repo at <code translate="no" v-pre>example_auth.py</code> — spin it up with <code translate="no" v-pre>python example_auth.py</code> and log in with <code translate="no" v-pre>testuser</code> / <code translate="no" v-pre>password</code>.</p>
+<p>There&#x27;s a complete, runnable version of all of this in the repo at <code translate="no" v-pre>example_auth.py</code> -- spin it up with <code translate="no" v-pre>python example_auth.py</code> and log in with <code translate="no" v-pre>testuser</code> / <code translate="no" v-pre>password</code>.</p>
 
                 
                 <!-- Required only on API pages -->

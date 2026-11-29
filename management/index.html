@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849222139240">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849227714570">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849222139240" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849227714570" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849222139240" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849227714570" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -171,7 +171,7 @@
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
     <span>New in 2.4.0!</span>
 </span></p>
-<p>Spiderweb ships with a built-in management CLI — a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you&#x27;ve ever used Django&#x27;s <code translate="no" v-pre>manage.py</code>, this will feel familiar.</p>
+<p>Spiderweb ships with a built-in management CLI -- a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you&#x27;ve ever used Django&#x27;s <code translate="no" v-pre>manage.py</code>, this will feel familiar.</p>
 <p>After installing the package, the <code translate="no" v-pre>web</code> command is available in your environment:</p>
 <div id="management-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">web --help</code></pre>
@@ -251,7 +251,7 @@ spiderweb-framework 2.4.0</code></pre>
 app = &quot;myapp:app&quot;
 asgi = true</code></pre>
 </doc-codeblock></div>
-<p>You can still override it on the command line in either direction — <code translate="no" v-pre>--asgi</code> forces ASGI, <code translate="no" v-pre>--wsgi</code> forces WSGI regardless of what <code translate="no" v-pre>pyproject.toml</code> says.</p>
+<p>You can still override it on the command line in either direction -- <code translate="no" v-pre>--asgi</code> forces ASGI, <code translate="no" v-pre>--wsgi</code> forces WSGI regardless of what <code translate="no" v-pre>pyproject.toml</code> says.</p>
 <div class="flex mb-6">
     <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
     <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
@@ -285,7 +285,7 @@ Type &quot;exit()&quot; or Ctrl-D to quit.
 </doc-codeblock></div>
 <p>If <a href="https://ipython.org/" class="outbound" target="_blank"><span>IPython</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a> is installed in your environment, the shell will use it automatically. Otherwise, it falls back to the standard library <code translate="no" v-pre>code.interact</code>.</p>
 <h3 id="routes">routes</h3>
-<p>Prints a table of every URL route your app has registered — path, allowed methods, optional name, and the view function.</p>
+<p>Prints a table of every URL route your app has registered -- path, allowed methods, optional name, and the view function.</p>
 <div id="routes-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">$ web routes
 path            methods                              name   view
@@ -301,7 +301,7 @@ path            methods                              name   view
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">$ web check
 System check passed.</code></pre>
 </doc-codeblock></div>
-<p>If any check fails, a <code translate="no" v-pre>StartupErrors</code> exception group is raised — you&#x27;ll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.</p>
+<p>If any check fails, a <code translate="no" v-pre>StartupErrors</code> exception group is raised -- you&#x27;ll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.</p>
 <h3 id="makemigrations">makemigrations</h3>
 <p>Generates a new Alembic migration by comparing your current models against the database schema.</p>
 <div id="makemigrations-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -363,7 +363,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 <retype-table copy-text="| Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). |
-| `--fake` | Stamp the database at the target revision without executing any SQL — useful for marking existing schemas as migrated. |">
+| `--fake` | Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated. |">
 <div class="table-wrapper scrollbar overflow-hidden">
 <table class="comfortable">
 <thead>
@@ -379,7 +379,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 </tr>
 <tr>
 <td><code translate="no" v-pre>--fake</code></td>
-<td>Stamp the database at the target revision without executing any SQL — useful for marking existing schemas as migrated.</td>
+<td>Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated.</td>
 </tr>
 </tbody>
 </table>
@@ -409,9 +409,9 @@ migrations_dir = &quot;db/migrations&quot;</code></pre>
 <h2 id="custom-commands">custom commands</h2>
 <p>You can register your own management commands on the router using the <code translate="no" v-pre>@app.command()</code> decorator. Every custom command receives three arguments:</p>
 <ul>
-<li><code translate="no" v-pre>app</code> — the <code translate="no" v-pre>SpiderwebRouter</code> instance, so you can access the database, routes, config, etc.</li>
-<li><code translate="no" v-pre>args</code> — an <code translate="no" v-pre>argparse.Namespace</code> containing only <code translate="no" v-pre>.app</code> and <code translate="no" v-pre>.command</code> (the values the CLI&#x27;s own pre-parser resolved). It does <strong>not</strong> contain any flags you pass after the command name.</li>
-<li><code translate="no" v-pre>extra</code> — a plain <code translate="no" v-pre>list[str]</code> of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.</li>
+<li><code translate="no" v-pre>app</code> -- the <code translate="no" v-pre>SpiderwebRouter</code> instance, so you can access the database, routes, config, etc.</li>
+<li><code translate="no" v-pre>args</code> -- an <code translate="no" v-pre>argparse.Namespace</code> containing only <code translate="no" v-pre>.app</code> and <code translate="no" v-pre>.command</code> (the values the CLI&#x27;s own pre-parser resolved). It does <strong>not</strong> contain any flags you pass after the command name.</li>
+<li><code translate="no" v-pre>extra</code> -- a plain <code translate="no" v-pre>list[str]</code> of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.</li>
 </ul>
 <p>A command with no extra flags:</p>
 <div id="custom-commands-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -435,7 +435,7 @@ def seed_database(app, args, extra):
 if __name__ == &quot;__main__&quot;:
     app.start()</code></pre>
 </doc-codeblock></div>
-<p>A command that accepts its own flags — parse <code translate="no" v-pre>extra</code> with argparse:</p>
+<p>A command that accepts its own flags -- parse <code translate="no" v-pre>extra</code> with argparse:</p>
 <div id="custom-commands-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">import argparse
 
@@ -446,7 +446,7 @@ def seed_database(app, args, extra):
     opts = p.parse_args(extra)
 
     if opts.dry_run:
-        print(&quot;Dry run — no changes written.&quot;)
+        print(&quot;Dry run -- no changes written.&quot;)
         return
 
     with app.get_db_session() as session:
@@ -478,7 +478,7 @@ def seed_database(app, args, extra):
         </div>
         <div class="pr-5 ml-3 w-full">
             <h5>Note</h5>
-<p>The decorated function is still a regular Python function. Applying <code translate="no" v-pre>@app.command()</code> doesn&#x27;t change it in any way — you can still call it directly in your own code.</p>
+<p>The decorated function is still a regular Python function. Applying <code translate="no" v-pre>@app.command()</code> doesn&#x27;t change it in any way -- you can still call it directly in your own code.</p>
         </div>
     </div>
 </div>

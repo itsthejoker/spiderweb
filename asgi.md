@@ -57,7 +57,7 @@ hypercorn myapp:app.asgi_app
 
 ## Async Views
 
-Views can be defined as `async def` and they will be awaited natively in ASGI mode. Sync views continue to work too — they're dispatched via `asyncio.to_thread` so they don't block the event loop.
+Views can be defined as `async def` and they will be awaited natively in ASGI mode. Sync views continue to work too -- they're dispatched via `asyncio.to_thread` so they don't block the event loop.
 
 ```python
 @app.route("/sync")
@@ -73,7 +73,7 @@ Both of the above work under both WSGI and ASGI. There's no need to pick one or 
 
 ## Lifespan Callbacks
 
-You can register startup and shutdown callbacks when creating the router. These are called by the ASGI server during the lifespan protocol — startup before the first request, shutdown after the last.
+You can register startup and shutdown callbacks when creating the router. These are called by the ASGI server during the lifespan protocol -- startup before the first request, shutdown after the last.
 
 ```python
 def on_start():
@@ -145,10 +145,10 @@ You can use both protocols at the same time from the same `SpiderwebRouter` inst
 ```python
 app = SpiderwebRouter()
 
-# WSGI — pass to gunicorn, wsgiref, etc.
+# WSGI -- pass to gunicorn, wsgiref, etc.
 wsgi_app = app
 
-# ASGI — pass to uvicorn, hypercorn, etc.
+# ASGI -- pass to uvicorn, hypercorn, etc.
 asgi_app = app.asgi_app
 ```
 

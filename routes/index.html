@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849222139240">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849227714570">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849222139240" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849227714570" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849222139240" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849222139240" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849227714570" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -184,7 +184,7 @@ def index(request):
 if __name__ == &quot;__main__&quot;:
     app.start()</code></pre>
 </doc-codeblock></div>
-<p>The <code translate="no" v-pre>@app.route()</code> decorator takes two arguments — one required, one optional. The first is the path that your view will be found under; all paths start from the server root (<code translate="no" v-pre>&quot;/&quot;</code>). The second is <code translate="no" v-pre>allowed_methods</code>, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in <code translate="no" v-pre>GET</code> and <code translate="no" v-pre>POST</code> requests:</p>
+<p>The <code translate="no" v-pre>@app.route()</code> decorator takes two arguments -- one required, one optional. The first is the path that your view will be found under; all paths start from the server root (<code translate="no" v-pre>&quot;/&quot;</code>). The second is <code translate="no" v-pre>allowed_methods</code>, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in <code translate="no" v-pre>GET</code> and <code translate="no" v-pre>POST</code> requests:</p>
 <div id="route-decorator-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/myform&quot;, allowed_methods=[&quot;GET&quot;, &quot;POST&quot;])
 def form_view(request):
@@ -338,7 +338,7 @@ print(path)  # -&gt; &quot;/example/3?name=james&quot;</code></pre>
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
     <span>New in 2.4.0!</span>
 </span></p>
-<p>As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together — with a shared URL prefix — and then mount them onto your app in one shot.</p>
+<p>As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together -- with a shared URL prefix -- and then mount them onto your app in one shot.</p>
 <div id="route-groups-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter, RouteGroup
 from spiderweb.response import HttpResponse, JsonResponse
@@ -359,7 +359,7 @@ app.include_routegroup(api)
 if __name__ == &quot;__main__&quot;:
     app.start()</code></pre>
 </doc-codeblock></div>
-<p>The two routes above are registered as <code translate="no" v-pre>/api/users</code> and <code translate="no" v-pre>/api/users/&lt;int:id&gt;</code>. Everything else works exactly as it would if you had written <code translate="no" v-pre>@app.route(&quot;/api/users&quot;)</code> yourself — URL parameter conversion, <code translate="no" v-pre>allowed_methods</code>, all of it.</p>
+<p>The two routes above are registered as <code translate="no" v-pre>/api/users</code> and <code translate="no" v-pre>/api/users/&lt;int:id&gt;</code>. Everything else works exactly as it would if you had written <code translate="no" v-pre>@app.route(&quot;/api/users&quot;)</code> yourself -- URL parameter conversion, <code translate="no" v-pre>allowed_methods</code>, all of it.</p>
 <p>You can also use <code translate="no" v-pre>add_route()</code> on a group directly, without the decorator:</p>
 <div id="route-groups-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">api = RouteGroup(prefix=&quot;/api&quot;)
@@ -407,11 +407,11 @@ app.reverse(&quot;v2:ping&quot;)  # -&gt; &quot;/v2/ping&quot;</code></pre>
 <p><span class="no-link inline-flex align-middle items-center justify-center font-medium leading-none whitespace-nowrap text-badge-primary-text bg-badge-primary border border-badge-primary-border h-6 px-2 text-xs rounded-md">
     <span>New in 2.4.0!</span>
 </span></p>
-<p>The built-in converters (<code translate="no" v-pre>str</code>, <code translate="no" v-pre>int</code>, <code translate="no" v-pre>float</code>, <code translate="no" v-pre>path</code>) cover the common cases, but sometimes you need a custom pattern — a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with <code translate="no" v-pre>register_converter()</code>.</p>
+<p>The built-in converters (<code translate="no" v-pre>str</code>, <code translate="no" v-pre>int</code>, <code translate="no" v-pre>float</code>, <code translate="no" v-pre>path</code>) cover the common cases, but sometimes you need a custom pattern -- a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with <code translate="no" v-pre>register_converter()</code>.</p>
 <p>A converter is any class with two things:</p>
 <ul>
-<li>a <code translate="no" v-pre>regex</code> class attribute — the pattern that must match the URL segment</li>
-<li>a <code translate="no" v-pre>to_python()</code> method — converts the matched string to whatever Python type you want</li>
+<li>a <code translate="no" v-pre>regex</code> class attribute -- the pattern that must match the URL segment</li>
+<li>a <code translate="no" v-pre>to_python()</code> method -- converts the matched string to whatever Python type you want</li>
 </ul>
 <div id="custom-path-parameter-converters-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
@@ -431,7 +431,7 @@ app.register_converter(SlugConverter)
 def get_post(request, post_slug):
     return HttpResponse(f&quot;post: {post_slug}&quot;)</code></pre>
 </doc-codeblock></div>
-<p>The <code translate="no" v-pre>name</code> attribute controls what you write in the route path — <code translate="no" v-pre>&lt;slug:...&gt;</code> in this case. If you leave <code translate="no" v-pre>name</code> off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing <code translate="no" v-pre>&quot;converter&quot;</code> (so <code translate="no" v-pre>SlugConverter</code> becomes <code translate="no" v-pre>&quot;slug&quot;</code> either way).</p>
+<p>The <code translate="no" v-pre>name</code> attribute controls what you write in the route path -- <code translate="no" v-pre>&lt;slug:...&gt;</code> in this case. If you leave <code translate="no" v-pre>name</code> off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing <code translate="no" v-pre>&quot;converter&quot;</code> (so <code translate="no" v-pre>SlugConverter</code> becomes <code translate="no" v-pre>&quot;slug&quot;</code> either way).</p>
 <h3 id="a-more-complete-example">A more complete example</h3>
 <p>Here&#x27;s a UUID converter that hands you a proper <code translate="no" v-pre>uuid.UUID</code> object in your view:</p>
 <div id="a-more-complete-example-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -451,7 +451,7 @@ def get_record(request, record_id):
     # record_id is a uuid.UUID instance here
     return HttpResponse(str(record_id))</code></pre>
 </doc-codeblock></div>
-<p>Custom converters work inside route groups too — just register them on the app before calling <code translate="no" v-pre>include_routegroup()</code>:</p>
+<p>Custom converters work inside route groups too -- just register them on the app before calling <code translate="no" v-pre>include_routegroup()</code>:</p>
 <div id="a-more-complete-example-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">app.register_converter(SlugConverter)
 

@@ -88,3 +88,16 @@ Once you finish setting up your app, it's time to start it! You can start the de
 > The dev server is just that: for development. Do not use for production.
 
 Now that your app is done, you can also run it with Gunicorn by running `gunicorn --workers=2 {yourfile}:app` in your terminal. This will start a Gunicorn server on `localhost:8000` that you can access in your browser and is a bit more robust than the dev server.
+
+## debug mode
+
+Pass `debug=True` when creating your app to get more information when something goes wrong:
+
+```python
+app = SpiderwebRouter(debug=True)
+```
+
+With debug mode on, any exception raised while handling a request returns a plain HTML page showing the exception type, message, and full traceback, instead of a bare error body. This includes Spiderweb's own HTTP exceptions (like `ServerError` or `NotFound` raised from a view) -- the page keeps the exception's status code (a raised `NotFound` shows as 404, not 500). Requests that match no route at all still use your error routes, so a plain 404 page is unaffected. This works in both WSGI and ASGI mode.
+
+> [!WARNING]
+> The traceback page exposes your code and local paths. Never enable `debug=True` in production; the default is `False`, and with it off, unhandled exceptions return the normal 500 error response with no details.

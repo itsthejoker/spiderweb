@@ -175,6 +175,7 @@ Here's a non-exhaustive list of things this can do:
   - [cors](https://itsthejoker.github.io/spiderweb/middleware/cors.md)
   - [pydantic](https://itsthejoker.github.io/spiderweb/middleware/pydantic.md)
   - [gzip](https://itsthejoker.github.io/spiderweb/middleware/gzip.md)
+  - [security headers](https://itsthejoker.github.io/spiderweb/middleware/security_headers.md)
   - [writing your own](https://itsthejoker.github.io/spiderweb/middleware/custom_middleware.md)
 - [databases](https://itsthejoker.github.io/spiderweb/db.md)
 - [authentication](https://itsthejoker.github.io/spiderweb/authentication.md)
@@ -259,7 +260,7 @@ hypercorn myapp:app.asgi_app
 
 ## Async Views
 
-Views can be defined as `async def` and they will be awaited natively in ASGI mode. Sync views continue to work too — they're dispatched via `asyncio.to_thread` so they don't block the event loop.
+Views can be defined as `async def` and they will be awaited natively in ASGI mode. Sync views continue to work too -- they're dispatched via `asyncio.to_thread` so they don't block the event loop.
 
 ```python
 @app.route("/sync")
@@ -275,7 +276,7 @@ Both of the above work under both WSGI and ASGI. There's no need to pick one or 
 
 ## Lifespan Callbacks
 
-You can register startup and shutdown callbacks when creating the router. These are called by the ASGI server during the lifespan protocol — startup before the first request, shutdown after the last.
+You can register startup and shutdown callbacks when creating the router. These are called by the ASGI server during the lifespan protocol -- startup before the first request, shutdown after the last.
 
 ```python
 def on_start():
@@ -347,10 +348,10 @@ You can use both protocols at the same time from the same `SpiderwebRouter` inst
 ```python
 app = SpiderwebRouter()
 
-# WSGI — pass to gunicorn, wsgiref, etc.
+# WSGI -- pass to gunicorn, wsgiref, etc.
 wsgi_app = app
 
-# ASGI — pass to uvicorn, hypercorn, etc.
+# ASGI -- pass to uvicorn, hypercorn, etc.
 asgi_app = app.asgi_app
 ```
 
@@ -374,9 +375,9 @@ These `SpiderwebRouter` parameters are specific to ASGI support:
 
 # authentication
 
-[!badge New in 2.5.0!]
+[!badge New in 2.8.0!]
 
-Spiderweb ships with a small built-in authentication system: a `User` model, a `Permission` model, and three helper functions — `authenticate()`, `login()`, and `logout()`. It's deliberately minimal, but it covers the common case of "let visitors log in and stay logged in."
+Spiderweb ships with a small built-in authentication system: a `User` model, a `Permission` model, and three helper functions -- `authenticate()`, `login()`, and `logout()`. It's deliberately minimal, but it covers the common case of "let visitors log in and stay logged in."
 
 Authentication relies on sessions, so make sure the sessions middleware is enabled:
 
@@ -398,7 +399,7 @@ The `User` model lives in `spiderweb.models` and is stored in your app's databas
 from spiderweb.models import User
 ```
 
-It has the fields you'd expect: `username` (unique), `email`, `first_name`, `last_name`, `password`, `is_active`, `is_staff`, `is_superuser`, `last_login`, and `date_joined`. Passwords are never stored in plain text — `set_password()` hashes them with PBKDF2-SHA256, and `check_password()` verifies them:
+It has the fields you'd expect: `username` (unique), `email`, `first_name`, `last_name`, `password`, `is_active`, `is_staff`, `is_superuser`, `last_login`, and `date_joined`. Passwords are never stored in plain text -- `set_password()` hashes them with PBKDF2-SHA256, and `check_password()` verifies them:
 
 ```python
 db = app.get_db_session()
@@ -411,9 +412,9 @@ db.close()
 
 A few useful helpers on the model:
 
-- `user.check_password("password")` — returns `True`/`False`
-- `user.has_usable_password()` — `False` if the password was set to unusable
-- `user.is_authenticated` / `user.is_anonymous` — always `True`/`False` for a real user
+- `user.check_password("password")` -- returns `True`/`False`
+- `user.has_usable_password()` -- `False` if the password was set to unusable
+- `user.is_authenticated` / `user.is_anonymous` -- always `True`/`False` for a real user
 - `user.get_full_name()` / `user.get_short_name()` / `user.get_username()`
 
 ## Logging users in and out
@@ -424,9 +425,9 @@ The `spiderweb.authentication` module gives you three functions:
 from spiderweb.authentication import authenticate, login, logout
 ```
 
-- `authenticate(request, username=..., password=...)` — looks up the user and checks the password. Returns the `User` on success, `None` on failure.
-- `login(request, user)` — stores the user's id in the session, so they stay logged in on subsequent requests.
-- `logout(request)` — clears the session and resets `request.user` to an anonymous user.
+- `authenticate(request, username=..., password=...)` -- looks up the user and checks the password. Returns the `User` on success, `None` on failure.
+- `login(request, user)` -- stores the user's id in the session, so they stay logged in on subsequent requests.
+- `logout(request)` -- clears the session and resets `request.user` to an anonymous user.
 
 Here's a typical login/logout pair of views:
 
@@ -465,7 +466,7 @@ def index(request):
     return HttpResponse("Hello, stranger!")
 ```
 
-`AnonymousUser` mirrors the same interface (`username`, `is_staff`, `is_superuser`, etc.), so you usually don't need to branch on the type — just check `is_authenticated`.
+`AnonymousUser` mirrors the same interface (`username`, `is_staff`, `is_superuser`, etc.), so you usually don't need to branch on the type -- just check `is_authenticated`.
 
 ## Permissions
 
@@ -500,7 +501,7 @@ def publish(request):
 
 ## Full example
 
-There's a complete, runnable version of all of this in the repo at `example_auth.py` — spin it up with `python example_auth.py` and log in with `testuser` / `password`.
+There's a complete, runnable version of all of this in the repo at `example_auth.py` -- spin it up with `python example_auth.py` and log in with `testuser` / `password`.
 
 </content>
 </document>
@@ -828,7 +829,7 @@ app = SpiderwebRouter(log=my_logger)
 
 [!badge New in 2.4.0!]
 
-Spiderweb ships with a built-in management CLI — a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you've ever used Django's `manage.py`, this will feel familiar.
+Spiderweb ships with a built-in management CLI -- a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you've ever used Django's `manage.py`, this will feel familiar.
 
 After installing the package, the `web` command is available in your environment:
 
@@ -930,7 +931,7 @@ app = "myapp:app"
 asgi = true
 ```
 
-You can still override it on the command line in either direction — `--asgi` forces ASGI, `--wsgi` forces WSGI regardless of what `pyproject.toml` says.
+You can still override it on the command line in either direction -- `--asgi` forces ASGI, `--wsgi` forces WSGI regardless of what `pyproject.toml` says.
 
 > [!WARNING]
 > The dev server is just that: for development. Do not use for production.
@@ -956,7 +957,7 @@ If [IPython](https://ipython.org/) is installed in your environment, the shell w
 
 ### routes
 
-Prints a table of every URL route your app has registered — path, allowed methods, optional name, and the view function.
+Prints a table of every URL route your app has registered -- path, allowed methods, optional name, and the view function.
 
 ```shell
 $ web routes
@@ -978,7 +979,7 @@ $ web check
 System check passed.
 ```
 
-If any check fails, a `StartupErrors` exception group is raised — you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
+If any check fails, a `StartupErrors` exception group is raised -- you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
 
 ### makemigrations
 
@@ -1035,7 +1036,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). |
-| `--fake` | Stamp the database at the target revision without executing any SQL — useful for marking existing schemas as migrated. |
+| `--fake` | Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated. |
 
 > [!TIP]
 > You can configure where the migrations directory lives by setting `migrations_dir` in `[tool.spiderweb]`:
@@ -1050,9 +1051,9 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 
 You can register your own management commands on the router using the `@app.command()` decorator. Every custom command receives three arguments:
 
-- `app` — the `SpiderwebRouter` instance, so you can access the database, routes, config, etc.
-- `args` — an `argparse.Namespace` containing only `.app` and `.command` (the values the CLI's own pre-parser resolved). It does **not** contain any flags you pass after the command name.
-- `extra` — a plain `list[str]` of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.
+- `app` -- the `SpiderwebRouter` instance, so you can access the database, routes, config, etc.
+- `args` -- an `argparse.Namespace` containing only `.app` and `.command` (the values the CLI's own pre-parser resolved). It does **not** contain any flags you pass after the command name.
+- `extra` -- a plain `list[str]` of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.
 
 A command with no extra flags:
 
@@ -1078,7 +1079,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-A command that accepts its own flags — parse `extra` with argparse:
+A command that accepts its own flags -- parse `extra` with argparse:
 
 ```python
 import argparse
@@ -1090,7 +1091,7 @@ def seed_database(app, args, extra):
     opts = p.parse_args(extra)
 
     if opts.dry_run:
-        print("Dry run — no changes written.")
+        print("Dry run -- no changes written.")
         return
 
     with app.get_db_session() as session:
@@ -1115,7 +1116,7 @@ web seed
 ```
 
 > [!NOTE]
-> The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way — you can still call it directly in your own code.
+> The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way -- you can still call it directly in your own code.
 
 You can register as many custom commands as you like. Pick meaningful names; they'll show up in the error message if someone types an unrecognised command, so short and descriptive is best.
 
@@ -1429,7 +1430,7 @@ def form(request):
 </html>
 ```
 
-With this complete app, it will serve and accept the form. Note towards the bottom of `form.html` the line `{{ csrf_token }}` — this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed. 
+With this complete app, it will serve and accept the form. Note towards the bottom of `form.html` the line `{{ csrf_token }}` -- this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed. 
 
 ## Marking views as CSRF-Exempt
 
@@ -1793,7 +1794,86 @@ The Pydantic middleware will automatically detect that the model that you want t
 
 If the validation fails, the middleware will call `on_error`, which by default will return a 400 with a list of the broken fields. You may not want this behavior, so the easiest way to address it is to subclass PydanticMiddleware with your own version and override `on_error` to do whatever you'd like.
 
-If validation succeeds, the data from the validator will appear on the request object under `request.validated_data` — to access it, just call `.dict()` on the validated data.
+If validation succeeds, the data from the validator will appear on the request object under `request.validated_data` -- to access it, just call `.dict()` on the validated data.
+
+</content>
+</document>
+
+<document>
+<title>Security_Headers</title>
+<url>https://itsthejoker.github.io/spiderweb/middleware/security_headers/</url>
+<content>
+
+# security headers middleware
+
+[!badge New in 2.8.0!]
+
+```python
+from spiderweb import SpiderwebRouter
+
+app = SpiderwebRouter(
+    middleware=["spiderweb.middleware.security_headers.SecurityHeadersMiddleware"],
+)
+```
+
+Most production apps should send a baseline set of security headers on every response. `SecurityHeadersMiddleware` does that for you: it sets each configured header on the response in `process_response`, without overriding any header your view already set. It has no ordering requirements and works the same in WSGI and ASGI mode.
+
+The headers sent by default:
+
+| Header | Default value |
+|--------|---------------|
+| `X-Content-Type-Options` | `nosniff` (always sent) |
+| `X-Frame-Options` | `DENY` |
+| `Referrer-Policy` | `strict-origin-when-cross-origin` |
+
+`Content-Security-Policy` and `Strict-Transport-Security` are not sent unless you configure them, since there is no safe universal default for either.
+
+## x_frame_options
+
+Defaults to `"DENY"`. Valid values are `"DENY"` and `"SAMEORIGIN"`; pass `None` to disable the header. An invalid value raises a `ConfigError` at startup.
+
+```python
+app = SpiderwebRouter(
+    middleware=["spiderweb.middleware.security_headers.SecurityHeadersMiddleware"],
+    x_frame_options="SAMEORIGIN",
+)
+```
+
+## referrer_policy
+
+Defaults to `"strict-origin-when-cross-origin"`. Valid values are `no-referrer`, `no-referrer-when-downgrade`, `origin`, `origin-when-cross-origin`, `same-origin`, `strict-origin`, `strict-origin-when-cross-origin`, and `unsafe-url`; pass `None` to disable the header. An invalid value raises a `ConfigError` at startup.
+
+```python
+app = SpiderwebRouter(
+    middleware=["spiderweb.middleware.security_headers.SecurityHeadersMiddleware"],
+    referrer_policy="no-referrer",
+)
+```
+
+## content_security_policy
+
+Defaults to `None` (header not sent). Set it to your CSP string:
+
+```python
+app = SpiderwebRouter(
+    middleware=["spiderweb.middleware.security_headers.SecurityHeadersMiddleware"],
+    content_security_policy="default-src 'self'; img-src 'self' https:",
+)
+```
+
+## strict_transport_security
+
+Defaults to `None` (header not sent). Only enable this when serving over HTTPS -- the built-in dev server is plain HTTP, so sending HSTS there is not useful:
+
+```python
+app = SpiderwebRouter(
+    middleware=["spiderweb.middleware.security_headers.SecurityHeadersMiddleware"],
+    strict_transport_security="max-age=31536000; includeSubDomains",
+)
+```
+
+> [!NOTE]
+> Headers set directly by a view always win over the middleware defaults. For example, a view returning `HttpResponse(..., headers={"X-Frame-Options": "SAMEORIGIN"})` keeps its own value.
 
 </content>
 </document>
@@ -1989,6 +2069,19 @@ Once you finish setting up your app, it's time to start it! You can start the de
 
 Now that your app is done, you can also run it with Gunicorn by running `gunicorn --workers=2 {yourfile}:app` in your terminal. This will start a Gunicorn server on `localhost:8000` that you can access in your browser and is a bit more robust than the dev server.
 
+## debug mode
+
+Pass `debug=True` when creating your app to get more information when something goes wrong:
+
+```python
+app = SpiderwebRouter(debug=True)
+```
+
+With debug mode on, any exception raised while handling a request returns a plain HTML page showing the exception type, message, and full traceback, instead of a bare error body. This includes Spiderweb's own HTTP exceptions (like `ServerError` or `NotFound` raised from a view) -- the page keeps the exception's status code (a raised `NotFound` shows as 404, not 500). Requests that match no route at all still use your error routes, so a plain 404 page is unaffected. This works in both WSGI and ASGI mode.
+
+> [!WARNING]
+> The traceback page exposes your code and local paths. Never enable `debug=True` in production; the default is `False`, and with it off, unhandled exceptions return the normal 500 error response with no details.
+
 </content>
 </document>
 
@@ -2179,7 +2272,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-The `@app.route()` decorator takes two arguments — one required, one optional. The first is the path that your view will be found under; all paths start from the server root (`"/"`). The second is `allowed_methods`, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in `GET` and `POST` requests:
+The `@app.route()` decorator takes two arguments -- one required, one optional. The first is the path that your view will be found under; all paths start from the server root (`"/"`). The second is `allowed_methods`, which allows you to limit (or expand) the HTTP methods used for calling your view. For example, you may want to specify that a form view takes in `GET` and `POST` requests:
 
 ```python
 @app.route("/myform", allowed_methods=["GET", "POST"])
@@ -2371,7 +2464,7 @@ This works exactly like `app.reverse()` and will insert the correct path for the
 
 [!badge New in 2.4.0!]
 
-As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together — with a shared URL prefix — and then mount them onto your app in one shot.
+As your application grows, keeping all of its routes in one file becomes unwieldy. Route groups let you define a set of related routes together -- with a shared URL prefix -- and then mount them onto your app in one shot.
 
 ```python
 from spiderweb import SpiderwebRouter, RouteGroup
@@ -2394,7 +2487,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-The two routes above are registered as `/api/users` and `/api/users/<int:id>`. Everything else works exactly as it would if you had written `@app.route("/api/users")` yourself — URL parameter conversion, `allowed_methods`, all of it.
+The two routes above are registered as `/api/users` and `/api/users/<int:id>`. Everything else works exactly as it would if you had written `@app.route("/api/users")` yourself -- URL parameter conversion, `allowed_methods`, all of it.
 
 You can also use `add_route()` on a group directly, without the decorator:
 
@@ -2436,12 +2529,12 @@ Without a namespace, route names pass through unchanged, so existing apps that d
 
 [!badge New in 2.4.0!]
 
-The built-in converters (`str`, `int`, `float`, `path`) cover the common cases, but sometimes you need a custom pattern — a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with `register_converter()`.
+The built-in converters (`str`, `int`, `float`, `path`) cover the common cases, but sometimes you need a custom pattern -- a UUID, a slug, a date string, and so on. You can teach Spiderweb new converters with `register_converter()`.
 
 A converter is any class with two things:
 
-- a `regex` class attribute — the pattern that must match the URL segment
-- a `to_python()` method — converts the matched string to whatever Python type you want
+- a `regex` class attribute -- the pattern that must match the URL segment
+- a `to_python()` method -- converts the matched string to whatever Python type you want
 
 ```python
 from spiderweb import SpiderwebRouter
@@ -2462,7 +2555,7 @@ def get_post(request, post_slug):
     return HttpResponse(f"post: {post_slug}")
 ```
 
-The `name` attribute controls what you write in the route path — `<slug:...>` in this case. If you leave `name` off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing `"converter"` (so `SlugConverter` becomes `"slug"` either way).
+The `name` attribute controls what you write in the route path -- `<slug:...>` in this case. If you leave `name` off the class, Spiderweb derives it automatically by lower-casing the class name and stripping a trailing `"converter"` (so `SlugConverter` becomes `"slug"` either way).
 
 ### A more complete example
 
@@ -2486,7 +2579,7 @@ def get_record(request, record_id):
     return HttpResponse(str(record_id))
 ```
 
-Custom converters work inside route groups too — just register them on the app before calling `include_routegroup()`:
+Custom converters work inside route groups too -- just register them on the app before calling `include_routegroup()`:
 
 ```python
 app.register_converter(SlugConverter)

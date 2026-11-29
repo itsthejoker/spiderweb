@@ -2,7 +2,7 @@
 
 [!badge New in 2.4.0!]
 
-Spiderweb ships with a built-in management CLI — a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you've ever used Django's `manage.py`, this will feel familiar.
+Spiderweb ships with a built-in management CLI -- a single command you can use to start the dev server, explore your routes, open an interactive shell, and run startup checks. If you've ever used Django's `manage.py`, this will feel familiar.
 
 After installing the package, the `web` command is available in your environment:
 
@@ -104,7 +104,7 @@ app = "myapp:app"
 asgi = true
 ```
 
-You can still override it on the command line in either direction — `--asgi` forces ASGI, `--wsgi` forces WSGI regardless of what `pyproject.toml` says.
+You can still override it on the command line in either direction -- `--asgi` forces ASGI, `--wsgi` forces WSGI regardless of what `pyproject.toml` says.
 
 > [!WARNING]
 > The dev server is just that: for development. Do not use for production.
@@ -130,7 +130,7 @@ If [IPython](https://ipython.org/) is installed in your environment, the shell w
 
 ### routes
 
-Prints a table of every URL route your app has registered — path, allowed methods, optional name, and the view function.
+Prints a table of every URL route your app has registered -- path, allowed methods, optional name, and the view function.
 
 ```shell
 $ web routes
@@ -152,7 +152,7 @@ $ web check
 System check passed.
 ```
 
-If any check fails, a `StartupErrors` exception group is raised — you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
+If any check fails, a `StartupErrors` exception group is raised -- you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
 
 ### makemigrations
 
@@ -209,7 +209,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). |
-| `--fake` | Stamp the database at the target revision without executing any SQL — useful for marking existing schemas as migrated. |
+| `--fake` | Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated. |
 
 > [!TIP]
 > You can configure where the migrations directory lives by setting `migrations_dir` in `[tool.spiderweb]`:
@@ -224,9 +224,9 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 
 You can register your own management commands on the router using the `@app.command()` decorator. Every custom command receives three arguments:
 
-- `app` — the `SpiderwebRouter` instance, so you can access the database, routes, config, etc.
-- `args` — an `argparse.Namespace` containing only `.app` and `.command` (the values the CLI's own pre-parser resolved). It does **not** contain any flags you pass after the command name.
-- `extra` — a plain `list[str]` of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.
+- `app` -- the `SpiderwebRouter` instance, so you can access the database, routes, config, etc.
+- `args` -- an `argparse.Namespace` containing only `.app` and `.command` (the values the CLI's own pre-parser resolved). It does **not** contain any flags you pass after the command name.
+- `extra` -- a plain `list[str]` of every token that appeared after the command name on the command line. Parse this yourself if your command accepts flags.
 
 A command with no extra flags:
 
@@ -252,7 +252,7 @@ if __name__ == "__main__":
     app.start()
 ```
 
-A command that accepts its own flags — parse `extra` with argparse:
+A command that accepts its own flags -- parse `extra` with argparse:
 
 ```python
 import argparse
@@ -264,7 +264,7 @@ def seed_database(app, args, extra):
     opts = p.parse_args(extra)
 
     if opts.dry_run:
-        print("Dry run — no changes written.")
+        print("Dry run -- no changes written.")
         return
 
     with app.get_db_session() as session:
@@ -289,7 +289,7 @@ web seed
 ```
 
 > [!NOTE]
-> The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way — you can still call it directly in your own code.
+> The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way -- you can still call it directly in your own code.
 
 You can register as many custom commands as you like. Pick meaningful names; they'll show up in the error message if someone types an unrecognised command, so short and descriptive is best.
 
