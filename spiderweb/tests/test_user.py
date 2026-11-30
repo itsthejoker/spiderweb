@@ -5,7 +5,7 @@ from spiderweb.tests.helpers import setup
 
 
 def test_user_creation():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
     db = app.get_db_session()
     user = User(
         username="testuser",
@@ -84,7 +84,7 @@ def test_invalid_hash():
 
 
 def test_user_permissions():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
     db = app.get_db_session()
 
     from spiderweb.models.permission import Permission
@@ -106,7 +106,7 @@ def test_user_permissions():
 
 
 def test_add_permission_to_existing_user():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
     db = app.get_db_session()
 
     from spiderweb.models.permission import Permission
@@ -129,7 +129,7 @@ def test_add_permission_to_existing_user():
 
 
 def test_remove_permission_from_existing_user():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
     db = app.get_db_session()
 
     from spiderweb.models.permission import Permission

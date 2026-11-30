@@ -141,7 +141,7 @@ class TestRouteGroupPrefix:
         def dup(request):
             return HttpResponse("dup")
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
 
         @app.route("/api/dup")
         def existing(request):
@@ -164,7 +164,7 @@ class TestRouteGroupNamespace:
         def list_users(request):
             return HttpResponse("users")
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
         app.include_routegroup(rg)
 
         assert app.reverse("api:list") == "/api/users"
@@ -176,7 +176,7 @@ class TestRouteGroupNamespace:
         def user_detail(request, id):
             return HttpResponse(str(id))
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
         app.include_routegroup(rg)
 
         assert app.reverse("api:detail", {"id": 7}) == "/api/users/7"
@@ -188,7 +188,7 @@ class TestRouteGroupNamespace:
         def status(request):
             return HttpResponse("ok")
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
         app.include_routegroup(rg)
 
         assert app.reverse("status") == "/api/status"
@@ -200,7 +200,7 @@ class TestRouteGroupNamespace:
         def data(request):
             return HttpResponse("data")
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
         app.include_routegroup(rg)
 
         with pytest.raises(ReverseNotFound):
@@ -235,7 +235,7 @@ class TestRouteGroupNamespace:
         def ping_v2(request):
             return HttpResponse("v2")
 
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
         app.include_routegroup(rg1)
         app.include_routegroup(rg2)
 
@@ -333,7 +333,7 @@ class TestCustomConverters:
         assert result == [b"uuid:550e8400-e29b-41d4-a716-446655440000"]
 
     def test_custom_converter_unknown_still_raises_parse_error(self):
-        app, environ, start_response = make_app()
+        app, _environ, _start_response = make_app()
 
         with pytest.raises(ParseError):
 

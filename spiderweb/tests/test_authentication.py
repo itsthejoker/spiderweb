@@ -1,10 +1,10 @@
 from spiderweb.authentication import authenticate, login, logout
-from spiderweb.models.user import User, AnonymousUser
+from spiderweb.models.user import AnonymousUser, User
 from spiderweb.tests.helpers import setup
 
 
 def test_authenticate():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     db = app.get_db_session()
     user = User(
         username="testuser_auth",
@@ -43,7 +43,7 @@ def test_authenticate():
 
 
 def test_login():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     db = app.get_db_session()
     user = User(
         username="loginuser",
@@ -69,7 +69,7 @@ def test_login():
 
 
 def test_login_rotates_session_key():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     from spiderweb.request import Request
 
     req = Request(environ=environ, server=app)
@@ -85,7 +85,7 @@ def test_login_rotates_session_key():
 
 
 def test_logout():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     from spiderweb.request import Request
 
     req = Request(environ=environ, server=app)
@@ -103,7 +103,7 @@ def test_logout():
 
 
 def test_login_missing_attributes():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     from spiderweb.request import Request
 
     req = Request(environ=environ, server=app)
@@ -118,7 +118,7 @@ def test_login_missing_attributes():
 
 
 def test_logout_missing_attributes():
-    app, environ, start_response = setup()
+    app, environ, _start_response = setup()
     from spiderweb.request import Request
 
     req = Request(environ=environ, server=app)

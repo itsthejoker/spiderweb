@@ -4,7 +4,7 @@ import re
 import secrets
 import string
 from http import HTTPStatus
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
 from spiderweb.exceptions import PayloadTooLarge
 
@@ -41,7 +41,7 @@ def check_request_body_size(server, size: int) -> None:
         )
 
 
-def get_http_status_by_code(code: int) -> Optional[str]:
+def get_http_status_by_code(code: int) -> str | None:
     """
     Get the full HTTP status code required by WSGI by code.
 

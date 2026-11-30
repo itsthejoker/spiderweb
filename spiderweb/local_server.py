@@ -5,7 +5,7 @@ import time
 from logging import Logger
 from threading import Thread
 from typing import NoReturn
-from wsgiref.simple_server import WSGIServer, WSGIRequestHandler
+from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 from spiderweb.constants import __version__
 from spiderweb.exceptions import ConfigError

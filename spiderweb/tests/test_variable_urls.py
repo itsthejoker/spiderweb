@@ -1,13 +1,12 @@
 import pytest
+from hypothesis import assume, given
+from hypothesis import strategies as st
 
 from spiderweb.constants import DEFAULT_ENCODING
-from spiderweb.exceptions import ParseError, ConfigError
+from spiderweb.exceptions import ConfigError, ParseError
 from spiderweb.response import (
     HttpResponse,
 )
-from hypothesis import given, strategies as st, assume
-
-
 from spiderweb.tests.helpers import setup
 
 
@@ -40,7 +39,7 @@ def test_default_str_converter(text):
 
 
 def test_unknown_converter():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
 
     with pytest.raises(ParseError):
 
@@ -50,7 +49,7 @@ def test_unknown_converter():
 
 
 def test_duplicate_route():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
 
     @app.route("/")
     def index(request): ...
@@ -62,7 +61,7 @@ def test_duplicate_route():
 
 
 def test_url_with_double_underscore():
-    app, environ, start_response = setup()
+    app, _environ, _start_response = setup()
 
     with pytest.raises(ConfigError):
 

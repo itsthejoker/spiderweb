@@ -1,9 +1,8 @@
 import re
-from re import Pattern
 from datetime import datetime, timedelta
-from typing import Optional
+from re import Pattern
 
-from spiderweb.exceptions import CSRFError, ConfigError
+from spiderweb.exceptions import ConfigError, CSRFError
 from spiderweb.middleware import SpiderwebMiddleware
 from spiderweb.request import Request
 from spiderweb.response import HttpResponse
@@ -18,7 +17,7 @@ class CheckForSessionMiddleware(ServerCheck):
         " `middleware` list."
     )
 
-    def check(self) -> Optional[Exception]:
+    def check(self) -> Exception | None:
         if (
             "spiderweb.middleware.sessions.SessionMiddleware"
             not in self.server._middleware
@@ -32,7 +31,7 @@ class VerifyCorrectMiddlewarePlacement(ServerCheck):
         " CSRFMiddleware in the middleware list."
     )
 
-    def check(self) -> Optional[Exception]:
+    def check(self) -> Exception | None:
         if (
             "spiderweb.middleware.sessions.SessionMiddleware"
             not in self.server._middleware
@@ -51,7 +50,7 @@ class VerifyCorrectFormatForTrustedOrigins(ServerCheck):
         "The csrf_trusted_origins setting must be a list of strings."
     )
 
-    def check(self) -> Optional[Exception]:
+    def check(self) -> Exception | None:
         if not isinstance(self.server.csrf_trusted_origins, list):
             return ConfigError(self.CSRF_TRUSTED_ORIGINS_IS_LIST_OF_STR)
 
@@ -64,7 +63,7 @@ class VerifyCorrectFormatForTrustedOrigins(ServerCheck):
 
 class CSRFMiddleware(SpiderwebMiddleware):
 
-    checks = [
+    checks = [  # noqa: RUF012
         CheckForSessionMiddleware,
         VerifyCorrectMiddlewarePlacement,
         VerifyCorrectFormatForTrustedOrigins,
@@ -79,7 +78,7 @@ class CSRFMiddleware(SpiderwebMiddleware):
         )
         host = request.headers.get("http_host")
 
-        if not origin and not (host == referrer):
+        if not origin and host != referrer:
             return False
 
         if not origin and (host == referrer):
@@ -92,7 +91,7 @@ class CSRFMiddleware(SpiderwebMiddleware):
 
     def process_request(self, request: Request) -> HttpResponse | None:
         if request.method == "POST":
-            if hasattr(request.handler, "csrf_exempt"):
+            if hasattr(request.handler, "csrf_exempt"):  # noqa: SIM102
                 if request.handler.csrf_exempt is True:
                     return
 
@@ -122,7 +121,7 @@ class CSRFMiddleware(SpiderwebMiddleware):
         # the session key should be here because we've processed the session first
         session_key = request._session["id"]
         return self.server.encrypt(
-            f"{str(datetime.now().isoformat())}::{session_key}"
+            f"{datetime.now().isoformat()!s}::{session_key}"
         ).decode(self.server.DEFAULT_ENCODING)
 
     def is_csrf_valid(self, request, key):
@@ -131,10 +130,8 @@ class CSRFMiddleware(SpiderwebMiddleware):
             timestamp, session_key = decoded.split("::")
             if session_key != request._session["id"]:
                 return False
-            if datetime.now() - timedelta(
+            return not datetime.now() - timedelta(
                 seconds=self.CSRF_EXPIRY
-            ) > datetime.fromisoformat(timestamp):
-                return False
-            return True
-        except Exception:
+            ) > datetime.fromisoformat(timestamp)
+        except Exception:  # noqa: BLE001
             return False

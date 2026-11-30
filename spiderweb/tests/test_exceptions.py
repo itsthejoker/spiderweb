@@ -1,14 +1,15 @@
-from hypothesis import given, strategies as st
+from hypothesis import given
+from hypothesis import strategies as st
 
 from spiderweb.exceptions import (
-    SpiderwebException,
     APIError,
-    NotFound,
     BadRequest,
-    Unauthorized,
-    Forbidden,
-    ServerError,
     CSRFError,
+    Forbidden,
+    NotFound,
+    ServerError,
+    SpiderwebException,
+    Unauthorized,
 )
 
 

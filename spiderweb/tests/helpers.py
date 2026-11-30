@@ -32,7 +32,6 @@ def setup(**kwargs):
 class TestClient:
     def __init__(self, **kwargs):
         self.app, self.environ, self.start_response = setup(**kwargs)
-        ...
 
 
 class RequestFactory:

@@ -5,7 +5,7 @@ from io import BytesIO
 import httpx
 import pytest
 
-from spiderweb.tests.helpers import setup, RequestFactory
+from spiderweb.tests.helpers import RequestFactory, setup
 
 # ---------------------------------------------------------------------------
 # middleware/base.py line 51: SpiderwebMiddleware.on_error default returns None
@@ -28,8 +28,8 @@ def test_middleware_base_on_error_returns_none():
 
 def test_gzip_check_int_out_of_range():
     """CheckValidGzipCompressionLevel raises when level is int but out of 1-9."""
-    from spiderweb.middleware.gzip import CheckValidGzipCompressionLevel
     from spiderweb.exceptions import ConfigError
+    from spiderweb.middleware.gzip import CheckValidGzipCompressionLevel
 
     class _Server:
         gzip_compression_level = 0  # valid int, but outside 1-9
@@ -45,8 +45,8 @@ def test_gzip_check_int_out_of_range():
 
 def test_csrf_verify_trusted_origins_not_a_list():
     """VerifyCorrectFormatForTrustedOrigins.check() errors when origins is not a list."""
-    from spiderweb.middleware.csrf import VerifyCorrectFormatForTrustedOrigins
     from spiderweb.exceptions import ConfigError
+    from spiderweb.middleware.csrf import VerifyCorrectFormatForTrustedOrigins
 
     class _Server:
         csrf_trusted_origins = "not-a-list"
@@ -63,11 +63,11 @@ def test_csrf_verify_trusted_origins_not_a_list():
 
 def test_csrf_verify_trusted_origins_item_not_pattern():
     """VerifyCorrectFormatForTrustedOrigins.check() errors when item is a plain string."""
-    from spiderweb.middleware.csrf import VerifyCorrectFormatForTrustedOrigins
     from spiderweb.exceptions import ConfigError
+    from spiderweb.middleware.csrf import VerifyCorrectFormatForTrustedOrigins
 
     class _Server:
-        csrf_trusted_origins = ["plain-string-not-a-pattern"]
+        csrf_trusted_origins = ["plain-string-not-a-pattern"]  # noqa: RUF012
 
     check = VerifyCorrectFormatForTrustedOrigins(server=_Server)
     result = check.check()

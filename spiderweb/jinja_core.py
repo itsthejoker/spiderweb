@@ -19,7 +19,7 @@ class SpiderwebEnvironment(Environment):
     # information.
     def __init__(self, server=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.server: "SpiderwebRouter" = server
+        self.server: SpiderwebRouter = server
 
 
 def create_template_environment(

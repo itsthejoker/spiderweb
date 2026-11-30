@@ -1,6 +1,6 @@
 from spiderweb import HttpResponse
 from spiderweb.decorators import csrf_exempt
-from spiderweb.response import JsonResponse, TemplateResponse, FileResponse
+from spiderweb.response import FileResponse, JsonResponse, TemplateResponse
 
 EXAMPLE_HTML_FORM = """
 <form action="" method="post">

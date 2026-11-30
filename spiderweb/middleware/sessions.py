@@ -1,14 +1,14 @@
-from datetime import datetime, timedelta
 import json
+from datetime import datetime, timedelta
 
-from sqlalchemy import Column, Integer, String, Text, DateTime
+from sqlalchemy import Column, DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped
 
+from spiderweb.db import Base
 from spiderweb.middleware import SpiderwebMiddleware
+from spiderweb.models import AnonymousUser, User
 from spiderweb.request import Request
 from spiderweb.response import HttpResponse
-from spiderweb.db import Base
-from spiderweb.models import User, AnonymousUser
 from spiderweb.utils import generate_key, is_jsonable
 
 

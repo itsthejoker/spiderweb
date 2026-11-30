@@ -279,7 +279,7 @@ class TestCLIErrors:
         assert exc.value.code == 0
 
     def test_missing_app_for_serve_exits(self, capsys, monkeypatch):
-        monkeypatch.setattr("spiderweb.cli._read_pyproject_config", lambda: {})
+        monkeypatch.setattr("spiderweb.cli._read_pyproject_config", dict)
         with pytest.raises(SystemExit) as exc:
             main(["serve"])
         assert exc.value.code == 1

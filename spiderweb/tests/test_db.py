@@ -1,4 +1,5 @@
-from hypothesis import given, strategies as st, settings, HealthCheck
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from spiderweb.db import create_sqlite_engine
 

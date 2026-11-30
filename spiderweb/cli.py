@@ -229,7 +229,7 @@ def _read_pyproject_config() -> dict:
                 with candidate.open("rb") as fh:
                     data = tomllib.load(fh)
                 return data.get("tool", {}).get("spiderweb", {})
-            except Exception:
+            except Exception:  # noqa: BLE001
                 return {}
         parent = directory.parent
         if parent == directory:
@@ -385,7 +385,7 @@ def _cmd_routes(app, _args, _extra):
         return
 
     rows = []
-    for _pattern, data in routes.items():
+    for data in routes.values():
         path = data.get("reverse", "")
         methods = ", ".join(data.get("allowed_methods") or [])
         name = data.get("name") or ""

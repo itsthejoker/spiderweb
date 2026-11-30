@@ -1,5 +1,5 @@
-from datetime import datetime
 import json as _json
+from datetime import datetime
 
 import pytest
 

@@ -1,14 +1,15 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
+
+from spiderweb.exceptions import ServerError
 
 # from spiderweb.decorators import csrf_exempt
 # from spiderweb.example_validator import CommentForm
 from spiderweb.main import SpiderwebRouter
-from spiderweb.exceptions import ServerError
 from spiderweb.response import (
     HttpResponse,
     JsonResponse,
-    TemplateResponse,
     RedirectResponse,
+    TemplateResponse,
 )
 
 app = SpiderwebRouter(
@@ -124,7 +125,7 @@ def cookies(request):
         name="nom3",
         value="yumyum",
         partitioned=True,
-        expires=datetime.utcnow() + timedelta(seconds=10),
+        expires=datetime.now(tz=UTC) + timedelta(seconds=10),
         max_age=15,
     )
     return resp

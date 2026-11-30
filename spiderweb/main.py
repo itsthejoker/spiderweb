@@ -1,33 +1,31 @@
+import atexit
 import functools
 import inspect
 import logging
-import pathlib
 import os
+import pathlib
 import re
 import traceback
-import atexit
+from collections.abc import Callable, Sequence
 from logging import Logger
 from pathlib import Path
 from threading import Thread
-from typing import Optional, Callable, Sequence, Literal
+from typing import Literal
 from wsgiref.simple_server import WSGIServer
 
 from jinja2 import BaseLoader
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 
-from spiderweb.middleware import MiddlewareMixin
 from spiderweb.constants import (
-    DEFAULT_CORS_ALLOW_METHODS,
-    DEFAULT_CORS_ALLOW_HEADERS,
-)
-from spiderweb.constants import (
-    DEFAULT_ENCODING,
     DEFAULT_ALLOWED_METHODS,
+    DEFAULT_CORS_ALLOW_HEADERS,
+    DEFAULT_CORS_ALLOW_METHODS,
+    DEFAULT_ENCODING,
     DEFAULT_MAX_REQUEST_BODY_SIZE,
 )
+from spiderweb.db import Base, create_session_factory, create_sqlite_engine
 from spiderweb.debug import debug_error_response
-from spiderweb.db import Base, create_sqlite_engine, create_session_factory
 from spiderweb.default_views import (
     http403,  # noqa: F401
     http404,  # noqa: F401
@@ -36,20 +34,21 @@ from spiderweb.default_views import (
     send_file,
 )
 from spiderweb.exceptions import (
-    ConfigError,
-    NotFound,
     APIError,
+    ConfigError,
     NoResponseError,
+    NotFound,
     SpiderwebException,
     SpiderwebNetworkException,
 )
 from spiderweb.jinja_core import SpiderwebEnvironment, create_template_environment
 from spiderweb.local_server import LocalServerMixin
+from spiderweb.middleware import MiddlewareMixin
 from spiderweb.request import Request
-from spiderweb.response import HttpResponse, TemplateResponse, JsonResponse
+from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
 from spiderweb.routes import RoutesMixin
 from spiderweb.secrets import FernetMixin
-from spiderweb.utils import get_http_status_by_code, convert_url_to_regex
+from spiderweb.utils import convert_url_to_regex, get_http_status_by_code
 
 console_logger = logging.getLogger(__name__)
 # Configure only our own logger — never call logging.basicConfig(), which
@@ -64,21 +63,21 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
     def __init__(
         self,
         *,
-        addr: str = None,
-        port: int = None,
-        allowed_hosts: Sequence[str | re.Pattern] = None,
-        cors_allowed_origins: Sequence[str] = None,
-        cors_allowed_origin_regexes: Sequence[str] = None,
+        addr: str | None = None,
+        port: int | None = None,
+        allowed_hosts: Sequence[str | re.Pattern] | None = None,
+        cors_allowed_origins: Sequence[str] | None = None,
+        cors_allowed_origin_regexes: Sequence[str] | None = None,
         cors_allow_all_origins: bool = False,
         cors_urls_regex: str | re.Pattern[str] = r"^.*$",
-        cors_allow_methods: Sequence[str] = None,
-        cors_allow_headers: Sequence[str] = None,
-        cors_expose_headers: Sequence[str] = None,
+        cors_allow_methods: Sequence[str] | None = None,
+        cors_allow_headers: Sequence[str] | None = None,
+        cors_expose_headers: Sequence[str] | None = None,
         cors_preflight_max_age: int = 86400,
         cors_allow_credentials: bool = False,
         cors_allow_private_network: bool = False,
-        csrf_trusted_origins: Sequence[str] = None,
-        db: Optional[Engine | str] = None,
+        csrf_trusted_origins: Sequence[str] | None = None,
+        db: Engine | str | None = None,
         debug: bool = False,
         gzip_compression_level: int = 6,
         gzip_minimum_response_length: int = 500,
@@ -86,28 +85,30 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         referrer_policy: str | None = "strict-origin-when-cross-origin",
         content_security_policy: str | None = None,
         strict_transport_security: str | None = None,
-        templates_dirs: Sequence[str] = None,
-        middleware: Sequence[str] = None,
+        templates_dirs: Sequence[str] | None = None,
+        middleware: Sequence[str] | None = None,
         append_slash: bool = False,
-        staticfiles_dirs: Sequence[str | Path] = None,
+        staticfiles_dirs: Sequence[str | Path] | None = None,
         static_url: str = "static",
-        media_dir: str | Path = None,
+        media_dir: str | Path | None = None,
         media_url: str = "media",
-        routes: Sequence[tuple[str, Callable] | tuple[str, Callable, dict]] = None,
-        error_routes: dict[int, Callable] = None,
-        secret_key: str = None,
+        routes: (
+            Sequence[tuple[str, Callable] | tuple[str, Callable, dict]] | None
+        ) = None,
+        error_routes: dict[int, Callable] | None = None,
+        secret_key: str | None = None,
         session_max_age: int = 60 * 60 * 24 * 14,  # 2 weeks
         session_cookie_name: str = "swsession",
         session_cookie_secure: bool = False,  # should be true if serving over HTTPS
         session_cookie_http_only: bool = True,
         session_cookie_same_site: Literal["strict", "lax", "none"] = "lax",
         session_cookie_path: str = "/",
-        on_startup: list[Callable] = None,
-        on_shutdown: list[Callable] = None,
+        on_startup: list[Callable] | None = None,
+        on_shutdown: list[Callable] | None = None,
         max_request_body_size: (
             int | None
         ) = DEFAULT_MAX_REQUEST_BODY_SIZE,  # None disables the limit
-        log: Logger = None,
+        log: Logger | None = None,
         **kwargs,
     ):
         self._routes = {}
@@ -177,8 +178,8 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         self._management_commands: dict[str, Callable] = {}
 
         # for using .start() and .stop()
-        self._thread: Optional[Thread] = None
-        self._server: Optional[WSGIServer] = None
+        self._thread: Thread | None = None
+        self._server: WSGIServer | None = None
         self.BASE_DIR = self.get_caller_filepath()
 
         self.init_fernet()
@@ -232,14 +233,12 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
                 static_dir = pathlib.Path(static_dir)
                 if not pathlib.Path(self.BASE_DIR / static_dir).exists():
                     self.log.error(
-                        f"Static files directory '{str(static_dir)}' does not exist."
+                        f"Static files directory '{static_dir!s}' does not exist."
                     )
                     raise ConfigError
             if self.debug:
                 # We don't need a log message here because this is the expected behavior
-                self.add_route(
-                    rf"/{self.static_url}/<path:filename>", send_file
-                )  # noqa: F405
+                self.add_route(rf"/{self.static_url}/<path:filename>", send_file)
             else:
                 self.log.warning(
                     "`staticfiles_dirs` is set, but `debug` is set to FALSE. Static"
@@ -250,7 +249,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             self.media_dir = pathlib.Path(self.media_dir)
             if not pathlib.Path(self.BASE_DIR / self.media_dir).exists():
                 self.log.error(
-                    f"Media directory '{str(self.media_dir)}' does not exist. Creating."
+                    f"Media directory '{self.media_dir!s}' does not exist. Creating."
                 )
                 os.makedirs(self.BASE_DIR / self.media_dir)
             if self.debug:
@@ -295,7 +294,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
                 final_output: str | bytes = self.post_process_middleware(
                     request, resp, rendered_output
                 )
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self.log.error("Fatal error!")
                 self.log.error(e)
                 self.log.error(traceback.format_exc())
@@ -333,7 +332,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             raise
         except ConnectionAbortedError as e:
             self.log.error(f"GET {request.path} : {e}")
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.log.error(traceback.format_exc())
             return self.fire_response(
                 start_response, request, self.get_error_route(500)(request)
@@ -402,11 +401,11 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             ]
 
             return resp
-        except ConnectionAbortedError as e:
+        except ConnectionAbortedError as err:
             if request is not None:
-                self.log.error(f"{request.method} {request.path} : {e}")
+                self.log.error(f"{request.method} {request.path} : {err}")
             else:
-                self.log.error(f"{e}")
+                self.log.error(f"{err}")
             return HttpResponse(status_code=500)
 
     def prepare_and_fire_response(self, start_response, request, resp) -> list[bytes]:
@@ -426,7 +425,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         except APIError:
             raise
 
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.log.error(traceback.format_exc())
             return self.fire_response(
                 start_response, request, self.get_error_route(500)(request)
@@ -488,7 +487,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             # framework control-flow exceptions (e.g. GeneralException) keep
             # their existing behavior of propagating to the caller
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             self.log.error(traceback.format_exc())
             if self.debug:
                 resp = debug_error_response(request, e)

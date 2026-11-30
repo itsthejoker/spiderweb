@@ -6,7 +6,7 @@ from jinja2.ext import Extension
 
 class StaticFilesExtension(Extension):
     # Take things that look like `{% static "file" %}` and replace them with `/static/file`
-    tags = {"static"}
+    tags = {"static"}  # noqa: RUF012
 
     def parse(self, parser):
         token = next(parser.stream)
@@ -21,7 +21,7 @@ class StaticFilesExtension(Extension):
 
 class UrlExtension(Extension):
     # Take things that look like `{% url "route_name" %}` and replace them with the actual URL
-    tags = {"url"}
+    tags = {"url"}  # noqa: RUF012
 
     def parse(self, parser):
         token = next(parser.stream)

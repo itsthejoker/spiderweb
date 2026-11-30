@@ -260,7 +260,7 @@ def test_wsgi_view_returns_none_raises():
 
     @app.route("/")
     def index(request):
-        return None  # noqa: RET501  intentional
+        return None
 
     with pytest.raises(NoResponseError):
         app(environ, start_response)

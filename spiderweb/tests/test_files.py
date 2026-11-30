@@ -2,7 +2,8 @@ import string
 from io import BytesIO
 from pathlib import Path
 
-from hypothesis import given, strategies as st, settings, HealthCheck
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from spiderweb.files import MediaFile
 

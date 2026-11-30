@@ -1,10 +1,10 @@
 import re
-from urllib.parse import urlsplit, SplitResult
+from urllib.parse import SplitResult, urlsplit
 
 from spiderweb.exceptions import ConfigError
+from spiderweb.middleware import SpiderwebMiddleware
 from spiderweb.request import Request
 from spiderweb.response import HttpResponse
-from spiderweb.middleware import SpiderwebMiddleware
 from spiderweb.server_checks import ServerCheck
 
 ACCESS_CONTROL_ALLOW_ORIGIN = "access-control-allow-origin"
@@ -19,9 +19,11 @@ ACCESS_CONTROL_ALLOW_PRIVATE_NETWORK = "access-control-allow-private-network"
 
 class VerifyValidCorsSetting(ServerCheck):
     INVALID_BASE_CONFIG = (
-        "To enable CORS, one of the three primary configurations must be set:"
-        " `cors_allowed_origins`, `cors_allowed_origin_regexes`, or"
-        " `cors_allow_all_origins`.",
+        (
+            "To enable CORS, one of the three primary configurations must be set:"
+            " `cors_allowed_origins`, `cors_allowed_origin_regexes`, or"
+            " `cors_allow_all_origins`."
+        ),
     )
 
     def check(self):
@@ -40,7 +42,7 @@ class CorsMiddleware(SpiderwebMiddleware):
     # around for a long time and it works well. Shoutouts to Otto, Adam, and
     # crew for helping make this a complete non-issue in Django for a very long
     # time.
-    checks = [VerifyValidCorsSetting]
+    checks = [VerifyValidCorsSetting]  # noqa: RUF012
 
     def is_enabled(self, request: Request):
         return bool(re.match(self.server.cors_urls_regex, request.path))

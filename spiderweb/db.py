@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Union
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import declarative_base, sessionmaker, Session as SASession
+from sqlalchemy.orm import Session as SASession
+from sqlalchemy.orm import declarative_base, sessionmaker
 from sqlalchemy.pool import NullPool
 
 # Base class for SQLAlchemy models used internally by Spiderweb
@@ -15,7 +15,7 @@ Base = declarative_base()
 DBSession = SASession
 
 
-def create_sqlite_engine(db_path: Union[str, Path]) -> Engine:
+def create_sqlite_engine(db_path: str | Path) -> Engine:
     """Create a SQLite engine from a file path.
 
     Use NullPool so that connections are not held open between tests.

@@ -1,5 +1,6 @@
-from hypothesis import given, strategies as st
 from cryptography.fernet import Fernet
+from hypothesis import given
+from hypothesis import strategies as st
 
 from spiderweb.secrets import FernetMixin
 

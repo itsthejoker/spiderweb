@@ -1,7 +1,7 @@
+from spiderweb.authentication import authenticate, login, logout
 from spiderweb.main import SpiderwebRouter
-from spiderweb.response import RedirectResponse, TemplateResponse
-from spiderweb.authentication import login, logout, authenticate
 from spiderweb.models import User
+from spiderweb.response import RedirectResponse, TemplateResponse
 
 app = SpiderwebRouter(
     middleware=[

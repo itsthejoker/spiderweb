@@ -6,12 +6,12 @@ try:  # pragma: no cover - import guard
     from pydantic_core._pydantic_core import ValidationError  # type: ignore
 
     PYDANTIC_AVAILABLE = True
-except Exception:  # pragma: no cover - executed only when pydantic isn't installed
+except ImportError:  # pragma: no cover - executed only when pydantic isn't installed
     PYDANTIC_AVAILABLE = False
 
     class BaseModel:  # minimal stub to allow module import without pydantic
         @classmethod
-        def model_validate(cls, *args, **kwargs):  # noqa: D401 - simple shim
+        def model_validate(cls, *args, **kwargs):
             raise RuntimeError(
                 "Pydantic is not installed. Install with 'pip install"
                 " spiderweb-framework[pydantic]' or 'pip install pydantic'"
@@ -42,7 +42,7 @@ class CheckPydanticInstalled(ServerCheck):
             from pydantic import BaseModel as _BM  # noqa: F401
 
             return None
-        except Exception:
+        except ImportError:
             return RuntimeError(
                 "Pydantic is not installed. Install with 'pip install"
                 " spiderweb-framework[pydantic]' or 'pip install pydantic'"
@@ -51,10 +51,10 @@ class CheckPydanticInstalled(ServerCheck):
 
 
 class PydanticMiddleware(SpiderwebMiddleware):
-    checks = [CheckPydanticInstalled]
+    checks = [CheckPydanticInstalled]  # noqa: RUF012
 
     def process_request(self, request):
-        if not request.method == "POST":
+        if request.method != "POST":
             return
         types = get_type_hints(request.handler)
         # we don't know what the user named the request object, but

@@ -1,4 +1,4 @@
-from typing import Callable
+from collections.abc import Callable
 
 
 class RouteGroup:
@@ -20,13 +20,16 @@ class RouteGroup:
         # Reverse lookup: app.reverse("api:list") -> "/api/users"
     """
 
-    def __init__(self, prefix: str = "", namespace: str = None):
+    def __init__(self, prefix: str = "", namespace: str | None = None):
         self.prefix = prefix.rstrip("/")
         self.namespace = namespace
         self._pending_routes: list[tuple] = []
 
     def route(
-        self, path: str, allowed_methods: list[str] = None, name: str = None
+        self,
+        path: str,
+        allowed_methods: list[str] | None = None,
+        name: str | None = None,
     ) -> Callable:
         def outer(func):
             self.add_route(path, func, allowed_methods, name)
@@ -38,7 +41,7 @@ class RouteGroup:
         self,
         path: str,
         func: Callable,
-        allowed_methods: list[str] = None,
-        name: str = None,
+        allowed_methods: list[str] | None = None,
+        name: str | None = None,
     ):
         self._pending_routes.append((path, func, allowed_methods, name))

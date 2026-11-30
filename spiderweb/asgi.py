@@ -1,10 +1,10 @@
 import asyncio
-import io
 import inspect
+import io
 import sys
 import traceback
 
-from spiderweb.constants import DEFAULT_ENCODING, DEFAULT_ALLOWED_METHODS
+from spiderweb.constants import DEFAULT_ALLOWED_METHODS, DEFAULT_ENCODING
 from spiderweb.debug import debug_error_response
 from spiderweb.exceptions import (
     NotFound,
@@ -74,7 +74,7 @@ class ASGIHandler:
                         else:
                             await asyncio.to_thread(cb)
                     await send({"type": "lifespan.startup.complete"})
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     await send({"type": "lifespan.startup.failed", "message": str(e)})
                     return
             elif message["type"] == "lifespan.shutdown":
@@ -85,7 +85,7 @@ class ASGIHandler:
                         else:
                             await asyncio.to_thread(cb)
                     await send({"type": "lifespan.shutdown.complete"})
-                except Exception as e:
+                except Exception as e:  # noqa: BLE001
                     await send({"type": "lifespan.shutdown.failed", "message": str(e)})
                 return
 
@@ -166,7 +166,7 @@ class ASGIHandler:
         except SpiderwebException:
             # framework control-flow exceptions keep propagating, as in WSGI mode
             raise
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             router.log.error(traceback.format_exc())
             if router.debug:
                 resp = debug_error_response(request, e)
@@ -214,7 +214,7 @@ class ASGIHandler:
             rendered = await router.post_process_middleware_async(
                 request, resp, rendered
             )
-        except Exception:
+        except Exception:  # noqa: BLE001
             router.log.error(traceback.format_exc())
             await send(
                 {

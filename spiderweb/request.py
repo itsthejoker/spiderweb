@@ -1,16 +1,18 @@
 import json
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import parse_qs, urlparse
+
+from multipart import (
+    MultiDict,
+    MultipartPart,
+    parse_form_data,
+)
+from multipart import (
+    is_form_request as m_is_form_request,
+)
 
 from spiderweb.constants import DEFAULT_ENCODING
 from spiderweb.files import MediaFile
-from spiderweb.utils import check_request_body_size, get_client_address, Headers
-
-from multipart import (
-    parse_form_data,
-    is_form_request as m_is_form_request,
-    MultiDict,
-    MultipartPart,
-)
+from spiderweb.utils import Headers, check_request_body_size, get_client_address
 
 
 class Request:
@@ -93,7 +95,7 @@ class Request:
         ]
         for f in fields:
             self.META[f] = self.environ.get(f)
-        for f in self.environ.keys():
+        for f in self.environ:
             if f.startswith("HTTP_"):
                 self.META[f] = self.environ[f]
         self.META["client_address"] = get_client_address(self.environ)

@@ -128,7 +128,7 @@ async def test_asgi_handler_returns_none():
 
     @app.route("/none-view")
     def none_view(request):
-        return None  # noqa: RET501  intentional for testing
+        return None
 
     async with _client(app.asgi_app) as client:
         resp = await client.get("/none-view")

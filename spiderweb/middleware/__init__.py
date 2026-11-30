@@ -1,13 +1,14 @@
 import asyncio
 import inspect
-from typing import Callable, ClassVar
 import sys
+from collections.abc import Callable
+from typing import ClassVar
 
-from .base import SpiderwebMiddleware as SpiderwebMiddleware
-from ..exceptions import ConfigError, UnusedMiddleware, StartupErrors
+from ..exceptions import ConfigError, StartupErrors, UnusedMiddleware
 from ..request import Request
 from ..response import HttpResponse
 from ..utils import import_by_string
+from .base import SpiderwebMiddleware as SpiderwebMiddleware
 
 
 class MiddlewareMixin:

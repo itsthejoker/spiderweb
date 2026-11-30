@@ -1,4 +1,4 @@
 from .permission import Permission
-from .user import User, AnonymousUser
+from .user import AnonymousUser, User
 
-__all__ = ["Permission", "User", "AnonymousUser"]
+__all__ = ["AnonymousUser", "Permission", "User"]

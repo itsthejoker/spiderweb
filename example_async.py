@@ -13,7 +13,7 @@ Or as a plain WSGI server (sync handlers still work):
 
 import asyncio
 import sys
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from spiderweb.decorators import csrf_exempt
 from spiderweb.exceptions import ServerError
@@ -21,8 +21,8 @@ from spiderweb.main import SpiderwebRouter
 from spiderweb.response import (
     HttpResponse,
     JsonResponse,
-    TemplateResponse,
     RedirectResponse,
+    TemplateResponse,
 )
 
 # ---------------------------------------------------------------------------
@@ -95,7 +95,7 @@ def cookies(request):
     resp.set_cookie(
         name="nomtimed",
         value="expires-soon",
-        expires=datetime.utcnow() + timedelta(seconds=30),
+        expires=datetime.now(tz=UTC) + timedelta(seconds=30),
         max_age=30,
     )
     return resp
@@ -139,7 +139,7 @@ async def async_json(request):
     return JsonResponse(
         data={
             "handler": "async",
-            "timestamp": datetime.utcnow().isoformat(),
+            "timestamp": datetime.now(tz=UTC).isoformat(),
             "path": request.path,
         }
     )
@@ -154,7 +154,7 @@ async def async_echo(request):
     """
     try:
         payload = request.json()
-    except Exception:
+    except Exception:  # noqa: BLE001
         payload = {"raw": request.content}
 
     return JsonResponse(
@@ -190,7 +190,7 @@ async def async_delay(request, ms):
     ms = min(ms, 5000)  # cap at 5 s for safety
     await asyncio.sleep(ms / 1000)
     return JsonResponse(
-        data={"slept_ms": ms, "timestamp": datetime.utcnow().isoformat()}
+        data={"slept_ms": ms, "timestamp": datetime.now(tz=UTC).isoformat()}
     )
 
 

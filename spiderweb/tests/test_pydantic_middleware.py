@@ -153,6 +153,7 @@ def test_pydantic_server_check_passes_when_installed():
 def test_pydantic_server_check_fails_when_not_installed(monkeypatch):
     """CheckPydanticInstalled.check() returns RuntimeError when pydantic is absent."""
     import builtins
+
     from spiderweb.middleware.pydantic import CheckPydanticInstalled
 
     real_import = builtins.__import__

@@ -1,4 +1,4 @@
-from spiderweb import SpiderwebMiddleware, Request, HttpResponse, UnusedMiddleware
+from spiderweb import HttpResponse, Request, SpiderwebMiddleware, UnusedMiddleware
 
 
 class ExplodingRequestMiddleware(SpiderwebMiddleware):

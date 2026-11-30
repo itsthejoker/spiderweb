@@ -1,33 +1,33 @@
-from io import BytesIO, BufferedReader
 from datetime import timedelta
+from io import BufferedReader, BytesIO
 
 import pytest
 
-from spiderweb import SpiderwebRouter, HttpResponse, StartupErrors, ConfigError
+from spiderweb import ConfigError, HttpResponse, SpiderwebRouter, StartupErrors
 from spiderweb.constants import DEFAULT_ENCODING
+from spiderweb.middleware import csrf
 from spiderweb.middleware.cors import (
-    ACCESS_CONTROL_ALLOW_ORIGIN,
+    ACCESS_CONTROL_ALLOW_CREDENTIALS,
     ACCESS_CONTROL_ALLOW_HEADERS,
     ACCESS_CONTROL_ALLOW_METHODS,
-    ACCESS_CONTROL_EXPOSE_HEADERS,
-    ACCESS_CONTROL_ALLOW_CREDENTIALS,
-    ACCESS_CONTROL_MAX_AGE,
+    ACCESS_CONTROL_ALLOW_ORIGIN,
     ACCESS_CONTROL_ALLOW_PRIVATE_NETWORK,
+    ACCESS_CONTROL_EXPOSE_HEADERS,
+    ACCESS_CONTROL_MAX_AGE,
+)
+from spiderweb.middleware.gzip import (
+    CheckValidGzipCompressionLevel,
+    CheckValidGzipMinimumLength,
 )
 from spiderweb.middleware.sessions import Session
-from spiderweb.middleware import csrf
 from spiderweb.tests.helpers import setup
 from spiderweb.tests.views_for_tests import (
-    form_view_with_csrf,
+    file_view,
     form_csrf_exempt,
+    form_view_with_csrf,
     form_view_without_csrf,
     text_view,
     unauthorized_view,
-    file_view,
-)
-from spiderweb.middleware.gzip import (
-    CheckValidGzipMinimumLength,
-    CheckValidGzipCompressionLevel,
 )
 
 
@@ -132,7 +132,7 @@ def test_csrf_middleware_without_session_middleware():
 
 def test_csrf_middleware_above_session_middleware():
     with pytest.raises(StartupErrors) as e:
-        app, environ, start_response = setup(
+        _app, _environ, _start_response = setup(
             middleware=[
                 "spiderweb.middleware.csrf.CSRFMiddleware",
                 "spiderweb.middleware.sessions.SessionMiddleware",
@@ -372,7 +372,9 @@ def test_unused_post_process_middleware():
 
 
 class TestGzipMiddleware:
-    middleware = {"middleware": ["spiderweb.middleware.gzip.GzipMiddleware"]}
+    middleware = {  # noqa: RUF012
+        "middleware": ["spiderweb.middleware.gzip.GzipMiddleware"]
+    }
 
     def test_not_enabled_on_small_response(self):
         app, environ, start_response = setup(
@@ -467,7 +469,9 @@ class TestCorsMiddleware:
     # adapted from:
     # https://github.com/adamchainz/django-cors-headers/blob/main/tests/test_middleware.py
     # to make sure I didn't miss anything
-    middleware = {"middleware": ["spiderweb.middleware.cors.CorsMiddleware"]}
+    middleware = {  # noqa: RUF012
+        "middleware": ["spiderweb.middleware.cors.CorsMiddleware"]
+    }
 
     def test_get_no_origin(self):
         app, environ, start_response = setup(

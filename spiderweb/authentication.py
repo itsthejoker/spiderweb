@@ -1,13 +1,11 @@
-from typing import Optional
-
-from spiderweb.models import User, AnonymousUser
+from spiderweb.models import AnonymousUser, User
 from spiderweb.request import Request
 from spiderweb.utils import generate_key
 
 
 def authenticate(
     request: Request, username: str = "", password: str = "", **kwargs
-) -> Optional[User]:
+) -> User | None:
     if not username or not password:
         return None
 

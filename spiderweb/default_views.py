@@ -1,7 +1,7 @@
 import os
 
 from spiderweb.exceptions import NotFound
-from spiderweb.response import JsonResponse, FileResponse
+from spiderweb.response import FileResponse, JsonResponse
 from spiderweb.utils import is_safe_path
 
 

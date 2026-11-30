@@ -1,18 +1,18 @@
 import datetime
 import json
+import mimetypes
 import re
+import urllib.parse
 from os import PathLike
 from typing import Any
-import urllib.parse
-import mimetypes
 from wsgiref.util import FileWrapper
+
+from multipart import MultiDict
 
 from spiderweb.constants import REGEX_COOKIE_NAME
 from spiderweb.exceptions import GeneralException
 from spiderweb.request import Request
 from spiderweb.utils import Headers
-
-from multipart import MultiDict
 
 mimetypes.init()
 
@@ -20,11 +20,11 @@ mimetypes.init()
 class HttpResponse:
     def __init__(
         self,
-        body: str = None,
-        data: dict[str, Any] = None,
-        context: dict[str, Any] = None,
+        body: str | None = None,
+        data: dict[str, Any] | None = None,
+        context: dict[str, Any] | None = None,
         status_code: int = 200,
-        headers: dict[str, Any] = None,
+        headers: dict[str, Any] | None = None,
     ):
         self.body = body
         self.data = data
@@ -48,14 +48,14 @@ class HttpResponse:
         self,
         name: str,
         value: str,
-        domain: str = None,
-        expires: datetime.datetime = None,
-        http_only: bool = None,
-        max_age: int = None,
-        partitioned: bool = None,
-        path: str = None,
+        domain: str | None = None,
+        expires: datetime.datetime | None = None,
+        http_only: bool | None = None,
+        max_age: int | None = None,
+        partitioned: bool | None = None,
+        path: str | None = None,
         secure: bool = False,
-        same_site: str = None,
+        same_site: str | None = None,
     ):
         if not bool(re.match(REGEX_COOKIE_NAME, name)):
             url = "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie#attributes"
@@ -139,8 +139,8 @@ class TemplateResponse(HttpResponse):
     def __init__(
         self,
         request: Request,
-        template_path: PathLike | str = None,
-        template_string: str = None,
+        template_path: PathLike | str | None = None,
+        template_string: str | None = None,
         *args,
         **kwargs,
     ):

@@ -1,10 +1,11 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
-from sqlalchemy.orm import relationship, Mapped
-from spiderweb.main import SpiderwebRouter
-from spiderweb.response import TemplateResponse, RedirectResponse
-from spiderweb.authentication import login, logout, authenticate
-from spiderweb.models import User
+from sqlalchemy import Column, ForeignKey, Integer, String
+from sqlalchemy.orm import Mapped, relationship
+
+from spiderweb.authentication import authenticate, login, logout
 from spiderweb.db import Base
+from spiderweb.main import SpiderwebRouter
+from spiderweb.models import User
+from spiderweb.response import RedirectResponse, TemplateResponse
 
 
 class Profile(Base):

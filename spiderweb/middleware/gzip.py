@@ -2,13 +2,13 @@
 Source code inspiration: https://github.com/colour-science/flask-compress/blob/master/flask_compress/flask_compress.py
 """
 
+import gzip
+
 from spiderweb.exceptions import ConfigError
 from spiderweb.middleware import SpiderwebMiddleware
-from spiderweb.server_checks import ServerCheck
 from spiderweb.request import Request
 from spiderweb.response import HttpResponse
-
-import gzip
+from spiderweb.server_checks import ServerCheck
 
 
 class CheckValidGzipCompressionLevel(ServerCheck):
@@ -37,7 +37,10 @@ class CheckValidGzipMinimumLength(ServerCheck):
 
 class GzipMiddleware(SpiderwebMiddleware):
 
-    checks = [CheckValidGzipCompressionLevel, CheckValidGzipMinimumLength]
+    checks = [  # noqa: RUF012
+        CheckValidGzipCompressionLevel,
+        CheckValidGzipMinimumLength,
+    ]
 
     algorithm = "gzip"
 

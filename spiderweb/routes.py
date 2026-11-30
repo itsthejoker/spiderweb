@@ -1,19 +1,20 @@
 import inspect
 import re
-from typing import Callable, Any, Sequence, Optional
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from spiderweb.constants import DEFAULT_ALLOWED_METHODS
-from spiderweb.converters import *  # noqa: F403
-from spiderweb.default_views import *  # noqa: F403
+from spiderweb.converters import *
+from spiderweb.default_views import *
 from spiderweb.exceptions import (
-    NotFound,
     ConfigError,
-    ParseError,
-    SpiderwebException,
-    ReverseNotFound,
     MethodNotAllowed,
+    NotFound,
+    ParseError,
+    ReverseNotFound,
+    SpiderwebException,
 )
-from spiderweb.response import RedirectResponse, HttpResponse
+from spiderweb.response import HttpResponse, RedirectResponse
 
 
 class View:
@@ -34,7 +35,7 @@ class View:
     """
 
     def __init__(self, *args, **kwargs):
-        self.template_name: Optional[str] = None
+        self.template_name: str | None = None
 
     def __call__(self, request, *args, **kwargs):
         # DO NOT OVERRIDE.
@@ -82,7 +83,7 @@ class View:
             values.update(
                 {
                     name
-                    for name in cls.__dict__.keys()
+                    for name in cls.__dict__
                     if name
                     in ["get", "post", "delete", "head", "put", "patch", "options"]
                     and callable(getattr(self, name))
@@ -113,7 +114,7 @@ class View:
         raise MethodNotAllowed
 
 
-def convert_match_to_dict(match: dict, extra_converters: dict = None):
+def convert_match_to_dict(match: dict, extra_converters: dict | None = None):
     """Convert a match object to a dict with the proper converted types for each match.
 
     extra_converters maps converter class names to converter classes and is used
@@ -179,7 +180,7 @@ class RoutesMixin:
         # Build a by-class-name lookup for any registered custom converters so
         # convert_match_to_dict can find them without touching globals().
         custom_by_class = {cls.__name__: cls for cls in self._converters.values()}
-        for option in self._routes.keys():
+        for option in self._routes:
             if match_data := option.match(path):
                 return (
                     self._routes[option]["func"],
@@ -205,7 +206,7 @@ class RoutesMixin:
     def get_error_route(self, code: int) -> Callable:
         view = self._error_routes.get(code) or globals().get(f"http{code}")
         if not view:
-            return http500  # noqa: F405
+            return http500
         return view
 
     def get_405_handler(self, allowed_methods: list[str]) -> Callable:
@@ -251,7 +252,7 @@ class RoutesMixin:
                         except KeyError:
                             raise ParseError(f"Unknown converter {converter_name}")
                 else:
-                    converter_cls = StrConverter  # noqa: F405
+                    converter_cls = StrConverter
                 parts[i] = (
                     rf"(?P<{name}__{converter_cls.__name__}>{converter_cls.regex})"
                 )
@@ -299,7 +300,7 @@ class RoutesMixin:
         path: str,
         method: Callable,
         allowed_methods: None | list[str] = None,
-        name: str = None,
+        name: str | None = None,
     ):
         """Add a route to the server."""
         allowed_methods = (
@@ -355,7 +356,10 @@ class RoutesMixin:
             self.add_error_route(int(code), func)
 
     def reverse(
-        self, view_name: str, data: dict[str, Any] = None, query: dict[str, Any] = None
+        self,
+        view_name: str,
+        data: dict[str, Any] | None = None,
+        query: dict[str, Any] | None = None,
     ) -> str:
         # take in a view name and return the path
         for option in self._routes.values():
@@ -374,6 +378,6 @@ class RoutesMixin:
                         path = path.replace(f"{{{arg}}}", str(data[arg]))
 
                 if query:
-                    path += "?" + "&".join([f"{k}={str(v)}" for k, v in query.items()])
+                    path += "?" + "&".join([f"{k}={v!s}" for k, v in query.items()])
                 return path
         raise ReverseNotFound(f"View '{view_name}' not found.")
