@@ -17,6 +17,7 @@ from jinja2 import BaseLoader
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 
+from spiderweb.cache import BaseCache, CacheMixin
 from spiderweb.constants import (
     DEFAULT_ALLOWED_METHODS,
     DEFAULT_CORS_ALLOW_HEADERS,
@@ -59,13 +60,17 @@ if console_logger.level == logging.NOTSET:
     console_logger.setLevel(logging.INFO)
 
 
-class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixin):
+class SpiderwebRouter(
+    LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixin, CacheMixin
+):
     def __init__(
         self,
         *,
         addr: str | None = None,
         port: int | None = None,
         allowed_hosts: Sequence[str | re.Pattern] | None = None,
+        cache: BaseCache | None = None,
+        cache_ttl: float | None = None,
         cors_allowed_origins: Sequence[str] | None = None,
         cors_allowed_origin_regexes: Sequence[str] | None = None,
         cors_allow_all_origins: bool = False,
@@ -202,6 +207,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
         Base.metadata.create_all(self.db_engine)
         # Ensure engine is disposed at process exit to avoid ResourceWarning under coverage
         atexit.register(self.db_engine.dispose)
+        self.init_cache(cache, cache_ttl)
 
         if self.routes:
             self.add_routes()
@@ -294,6 +300,7 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
                 final_output: str | bytes = self.post_process_middleware(
                     request, resp, rendered_output
                 )
+                self.store_cached_response(request, resp)
             except Exception as e:  # noqa: BLE001
                 self.log.error("Fatal error!")
                 self.log.error(e)

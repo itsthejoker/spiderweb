@@ -2,6 +2,7 @@
 - [quickstart](quickstart.md)
 - [responses](responses.md)
 - [routes](routes.md)
+- [caching](caching.md)
 - [static files](static_files.md)
 - [file uploads](file_uploads.md)
 - middleware

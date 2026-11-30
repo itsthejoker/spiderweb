@@ -214,6 +214,8 @@ class ASGIHandler:
             rendered = await router.post_process_middleware_async(
                 request, resp, rendered
             )
+            if getattr(request, "_cache_pending", None) is not None:
+                await asyncio.to_thread(router.store_cached_response, request, resp)
         except Exception:  # noqa: BLE001
             router.log.error(traceback.format_exc())
             await send(
