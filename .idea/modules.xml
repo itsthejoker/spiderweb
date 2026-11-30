@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/.idea/spiderweb.iml" filepath="$PROJECT_DIR$/.idea/spiderweb.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/spiderweb-framework.iml" filepath="$PROJECT_DIR$/.idea/spiderweb-framework.iml" />
     </modules>
   </component>
 </project>

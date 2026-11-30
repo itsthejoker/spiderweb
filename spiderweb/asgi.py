@@ -197,9 +197,6 @@ class ASGIHandler:
 
         if isinstance(resp, dict):
             resp = JsonResponse(data=resp)
-        if isinstance(resp, TemplateResponse):
-            resp.set_template_loader(router.template_loader)
-            resp.set_string_loader(router.string_loader)
 
         # 6. Post-request middleware (async-aware)
         await router.process_response_middleware_async(request, resp)
@@ -209,6 +206,9 @@ class ASGIHandler:
 
     async def _send_response(self, send, request, resp: HttpResponse) -> None:
         router = self._router
+        if isinstance(resp, TemplateResponse):
+            resp.set_template_loader(router.template_loader)
+            resp.set_string_loader(router.string_loader)
         try:
             rendered = resp.render()
             rendered = await router.post_process_middleware_async(

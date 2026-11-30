@@ -1,0 +1,67 @@
+{% extends '_internal/base.html' %}
+
+{% block title %}
+  <title>{{ title }}</title>
+{% endblock %}
+
+{% block content %}
+  <h1>{{ title }}</h1>
+
+  <article style="background: var(--pico-primary-background); color: black">
+    You're seeing this page because <code>DEBUG</code> mode is <strong>on</strong>
+    and the server encountered an error.
+  </article>
+
+  <p>
+    <strong>{{ error_type | escape }}</strong>: {{ error_message | escape }}
+  </p>
+
+  <p>Method: {{ request.method }}, path: <code>{{ request.path }}</code></p>
+
+  <article data-theme="dark" style="background: var(--pico-code-background-color)">
+    <pre style="margin-bottom: 0">{{ traceback | escape }}</pre>
+  </article>
+
+  <details>
+    <summary role="button" class="secondary">Environment Variables</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>Variable</th>
+          <th>Value</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for key, value in env_vars %}
+          <tr>
+            <td><code>{{ key | escape }}</code></td>
+            <td><code>{{ value | escape }}</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  <details>
+    <summary role="button" class="secondary">Routes</summary>
+    <table>
+      <thead>
+        <tr>
+          <th>Path</th>
+          <th>Methods</th>
+          <th>Name</th>
+          <th>View</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for route in routes %}
+          <tr>
+            <td><code>{{ route.path | escape }}</code></td>
+            <td>{{ route.methods | escape }}</td>
+            <td>{{ route.name | escape }}</td>
+            <td><code>{{ route.view | escape }}</code></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+{% endblock %}

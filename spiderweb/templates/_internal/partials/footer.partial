@@ -1,0 +1,22 @@
+    <footer class="page-footer">
+      <hr>
+      <section>
+        <style>
+          self li { list-style: none }
+          self ul {padding-left: 0}
+          self svg {padding-bottom: 2px}
+        </style>
+        <div class="container">
+        <div class="grid" style="text-align: center">
+          <div>CSS by <a href="https://picocss.com" target="_blank">PicoCSS✨</a></div>
+          <div>
+            <ul>
+              <li>Spiderweb 🕸️</li>
+              <li><a href="https://github.com/itsthejoker/spiderweb" target="_blank">{% include "_internal/svgs/github.svg" %} GitHub</a></li>
+              <li><a href="https://itsthejoker.github.io/spiderweb/">{% include "_internal/svgs/book.svg" %} Docs</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      </section>
+    </footer>

@@ -12,7 +12,7 @@ from threading import Thread
 from typing import Optional, Callable, Sequence, Literal
 from wsgiref.simple_server import WSGIServer
 
-from jinja2 import BaseLoader, FileSystemLoader
+from jinja2 import BaseLoader
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
 
@@ -43,7 +43,7 @@ from spiderweb.exceptions import (
     SpiderwebException,
     SpiderwebNetworkException,
 )
-from spiderweb.jinja_core import SpiderwebEnvironment
+from spiderweb.jinja_core import SpiderwebEnvironment, create_template_environment
 from spiderweb.local_server import LocalServerMixin
 from spiderweb.request import Request
 from spiderweb.response import HttpResponse, TemplateResponse, JsonResponse
@@ -216,13 +216,11 @@ class SpiderwebRouter(LocalServerMixin, MiddlewareMixin, RoutesMixin, FernetMixi
             ],
         }
 
-        if self.templates_dirs:
-            self.template_loader = SpiderwebEnvironment(
-                loader=FileSystemLoader(self.templates_dirs),
-                **template_env_args,
-            )
-        else:
-            self.template_loader = None
+        self.template_loader = create_template_environment(
+            self,
+            templates_dirs=self.templates_dirs,
+            extensions=template_env_args["extensions"],
+        )
         self.string_loader = SpiderwebEnvironment(
             loader=BaseLoader(), **template_env_args
         )

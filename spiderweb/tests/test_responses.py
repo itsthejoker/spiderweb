@@ -1,5 +1,7 @@
 import pytest
 
+from jinja2 import TemplateNotFound
+
 from spiderweb import ConfigError
 from spiderweb.constants import DEFAULT_ENCODING
 from spiderweb.exceptions import (
@@ -122,6 +124,73 @@ def test_template_response_with_template(text):
     assert app(environ, start_response) == [
         b"TEMPLATE! " + bytes(text, DEFAULT_ENCODING)
     ]
+
+
+def test_internal_template_resolves_without_templates_dirs():
+    app, environ, start_response = setup()
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(
+            request,
+            "_internal/debug.html",
+            context={
+                "title": "T",
+                "traceback": "tb",
+                "status_code": 500,
+                "error_type": "ValueError",
+                "error_message": "broke",
+            },
+        )
+
+    body = b"".join(app(environ, start_response)).decode()
+    assert "ValueError" in body
+    assert "Traceback" in body
+    # the internal base.html includes the pico CSS partial
+    assert "Pico CSS" in body
+
+
+def test_user_template_overrides_internal_by_path(tmp_path):
+    internal_dir = tmp_path / "_internal"
+    internal_dir.mkdir()
+    override = internal_dir / "debug.html"
+    override.write_text("USER OVERRIDE: {{ error_type }}")
+
+    app, environ, start_response = setup(templates_dirs=[str(tmp_path)])
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(
+            request, "_internal/debug.html", context={"error_type": "ValueError"}
+        )
+
+    body = b"".join(app(environ, start_response)).decode()
+    assert body == "USER OVERRIDE: ValueError"
+
+
+def test_user_template_dirs_keep_priority_order(tmp_path):
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    (first / "page.html").write_text("FROM FIRST")
+    (second / "page.html").write_text("FROM SECOND")
+
+    app, environ, start_response = setup(templates_dirs=[str(first), str(second)])
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(request, "page.html")
+
+    body = b"".join(app(environ, start_response)).decode()
+    assert body == "FROM FIRST"
+
+
+def test_missing_template_raises_template_not_found():
+    app, environ, start_response = setup()
+
+    with pytest.raises(TemplateNotFound):
+        app.template_loader.get_template("definitely_missing.html")
 
 
 def test_view_returns_none():
@@ -285,7 +354,8 @@ def test_template_response_with_no_template_dirs():
         template.render()
 
     assert str(exc.value) == (
-        "GeneralException() - TemplateResponse has no loader. Did you set templates_dirs?"
+        "GeneralException() - TemplateResponse has no loader. Render it through the"
+        " server or call set_template_loader() first."
     )
 
 

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  {% include "_internal/js/css-scope-inline.partial" %}
+  {% block title %}
+    <title>Spiderweb Framework</title>
+  {% endblock %}
+</head>
+<body>
+<style>
+  * {
+    box-sizing: inherit;
+  }
+
+  html {
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  body {
+    height: 100%;
+    color: var(--pico-color)
+  }
+
+  .wrapper {
+    min-height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .page-body p {
+    border: 1px solid grey;
+  }
+
+</style>
+{% block css %}
+  {% include '_internal/css/pico.partial' %}
+{% endblock %}
+
+<div class="wrapper">
+  <section></section>
+  <main class="container">
+    {% block content %}
+    {% endblock %}
+  </main>
+  {% block footer %}
+    {% include '_internal/partials/footer.partial' %}
+  {% endblock %}
+</div>
+</body>
+</html>

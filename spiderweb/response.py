@@ -155,15 +155,15 @@ class TemplateResponse(HttpResponse):
             raise GeneralException("TemplateResponse requires a template.")
 
     def render(self) -> str:
-        if self.template_loader is None:
-            if not self.template_string:
+        if self.template_path:
+            if self.template_loader is None:
                 raise GeneralException(
-                    "TemplateResponse has no loader. Did you set templates_dirs?"
+                    "TemplateResponse has no loader. Render it through the server"
+                    " or call set_template_loader() first."
                 )
-            else:
-                self._template = self.string_loader.from_string(self.template_string)
-        else:
             self._template = self.template_loader.get_template(self.template_path)
+        else:
+            self._template = self.string_loader.from_string(self.template_string)
 
         return self._template.render(**self.context)
 

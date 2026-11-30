@@ -54,7 +54,7 @@ def json(request):
     return JsonResponse(data={"key": "value"})
 
 
-@app.route("/error")
+@app.route("/error", name="boom")
 def error(request):
     raise ServerError
 
