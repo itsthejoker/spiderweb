@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849227714570">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849318395046">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849227714570" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849318395046" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849318395046" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849227714570" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849227714570" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849318395046" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849318395046" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -234,6 +234,7 @@ def index(request):
     return TemplateResponse(request, &quot;index.html&quot;, context={&quot;extra_data&quot;: &quot;1, 2, 3&quot;})</code></pre>
 </doc-codeblock></div>
 <p>In this case, the TemplateResponse will load <code translate="no" v-pre>my_templates/index.html</code> and use the context dictionary of <code translate="no" v-pre>{&quot;extra_data&quot;: &quot;1, 2, 3&quot;}</code> to populate it. (The request object will also automatically be added to the context dictionary so that it is accessible in the template during render time.)</p>
+<p>Templates are looked up in the order that you add the <code translate="no" v-pre>templates_dirs</code>. Spiderweb ships with a handful of internal templates that you can override; just match the folder path in your own project. For example, if you want to override an internal template called <code translate="no" v-pre>_internal/button.partial</code>, you would create a folder called <code translate="no" v-pre>_internal</code> in your existing templates, then create a file called <code translate="no" v-pre>button.partial</code> under it. Spiderweb will grab yours moving forward instead of the one it ships with.</p>
 <p>Using the <code translate="no" v-pre>template_string</code> argument looks like this:</p>
 <div id="templateresponse-code-4" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">app = SpiderwebRouter(templates_dirs=[&quot;my_templates&quot;])

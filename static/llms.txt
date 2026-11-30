@@ -2179,6 +2179,8 @@ def index(request):
 
 In this case, the TemplateResponse will load `my_templates/index.html` and use the context dictionary of `{"extra_data": "1, 2, 3"}` to populate it. (The request object will also automatically be added to the context dictionary so that it is accessible in the template during render time.)
 
+Templates are looked up in the order that you add the `templates_dirs`. Spiderweb ships with a handful of internal templates that you can override; just match the folder path in your own project. For example, if you want to override an internal template called `_internal/button.partial`, you would create a folder called `_internal` in your existing templates, then create a file called `button.partial` under it. Spiderweb will grab yours moving forward instead of the one it ships with.
+
 Using the `template_string` argument looks like this:
 
 ```python
