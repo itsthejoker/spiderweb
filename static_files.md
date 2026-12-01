@@ -29,7 +29,9 @@ app = SpiderwebRouter(
 
 > default: `[]`
 
-This is a list of directories that Spiderweb will look in for static files. When a request comes in for a static file, Spiderweb will look in each of these directories in order to find the file. If it doesn't find the file in any of the directories, it will return a 404.
+This is a list of directories that Spiderweb will look in for static files. Relative directories are anchored to `base_dir` at router construction, and absolute paths are preserved. The default root is the working directory at construction; set `base_dir=Path(__file__).resolve().parent` to use your application file's directory instead. See [Application paths](quickstart.md#application-paths).
+
+When a request comes in for a static file, Spiderweb will look in each of these directories in order to find the file. If it doesn't find the file in any of the directories, it will return a 404.
 
 > [!NOTE]
 > The requested filename is resolved against the configured directory, and the result must stay inside it. Requests with absolute paths, parent (`..`) components, or symlinks pointing outside the directory return a 404. The same rules apply to media files served from `media_dir` in debug mode.

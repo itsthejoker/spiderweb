@@ -89,6 +89,54 @@ Once you finish setting up your app, it's time to start it! You can start the de
 
 Now that your app is done, you can also run it with Gunicorn by running `gunicorn --workers=2 {yourfile}:app` in your terminal. This will start a Gunicorn server on `localhost:8000` that you can access in your browser and is a bit more robust than the dev server.
 
+## application paths
+
+`SpiderwebRouter(base_dir=...)` sets the root for application files. It accepts a
+string or `pathlib.Path`. If omitted, the root is the working directory when the
+router is constructed, not the location of the application file or Spiderweb's
+installation. A relative `base_dir` is resolved against that working directory.
+The absolute root is available as `app.BASE_DIR`.
+
+If you want to specify a working directory for the app to use, set it explicitly
+on the router object:
+
+```python
+from pathlib import Path
+
+from spiderweb import SpiderwebRouter
+
+app = SpiderwebRouter(
+    base_dir=Path(__file__).resolve().parent,
+    templates_dirs=["templates"],
+    staticfiles_dirs=["static_files"],
+    media_dir="media",
+    db="spiderweb.db",
+)
+```
+
+Relative `templates_dirs`, `staticfiles_dirs`, `media_dir`, and SQLite filename
+strings passed as `db` are anchored to this root during initialization. Absolute
+paths are preserved. Changing the working directory later does not redirect
+these files. Template directories retain their configured search order, with
+framework templates last as a fallback. SQLAlchemy engines and database URL
+strings are passed through unchanged, so a URL such as `sqlite:///local.db`
+still follows SQLAlchemy's working-directory-relative behavior.
+
+### upgrading existing applications
+
+Prior to **2.8.2**, earlier versions kinda worked by accident because I messed up
+the path routing. Paths now consistently use the application root.
+
+If your application was written for a version before 2.8.2, you _might_ need
+to adjust some parts of it for the fixed functionality. Nothing will be moved
+automatically. Before upgrading, locate the current database and uploads, back
+them up, and set `base_dir` to the previous root or use absolute paths to keep
+using them. If templates live elsewhere, configure their absolute path separately.
+The same explicit absolute paths can be used with earlier versions when rolling
+back. To move data to a new root, stop your app and perform that transfer
+separately; pointing at a different root otherwise creates a new database rather
+than opening the old one.
+
 ## debug mode
 
 Pass `debug=True` when creating your app to get more information when something goes wrong:

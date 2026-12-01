@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849467642589">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849467674831">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849467642589" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849467674831" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849467642589" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849467674831" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849467642589" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849467642589" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849467674831" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849467674831" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -175,7 +175,8 @@
 <li>Option 3: Use separate databases for Spiderweb internals and your app data</li>
 </ul>
 <h2 id="option-1-use-the-builtin-advanced-alchemysqlalchemy-setup">Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup</h2>
-<p>By default, Spiderweb will create and use a SQLite database file named <code translate="no" v-pre>spiderweb.db</code> in your application directory. You can change this by passing the <code translate="no" v-pre>db</code> argument to <code translate="no" v-pre>SpiderwebRouter</code> as any of the following:</p>
+<p>By default, Spiderweb creates and uses <code translate="no" v-pre>spiderweb.db</code> under <code translate="no" v-pre>base_dir</code>, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See <a href="../quickstart/#application-paths">Application paths</a> for configuration and upgrade guidance; existing databases are never relocated automatically.</p>
+<p>You can change the database by passing the <code translate="no" v-pre>db</code> argument to <code translate="no" v-pre>SpiderwebRouter</code> as any of the following:</p>
 <ul>
 <li>A SQLAlchemy Engine instance</li>
 <li>A database URL string (e.g., <code translate="no" v-pre>sqlite:///path/to.db</code>, <code translate="no" v-pre>postgresql+psycopg://user:pass@host/db</code>)</li>

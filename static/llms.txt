@@ -805,7 +805,9 @@ Spiderweb is intentionally ORM-agnostic. Internally, it now uses Advanced Alchem
 
 ## Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup
 
-By default, Spiderweb will create and use a SQLite database file named `spiderweb.db` in your application directory. You can change this by passing the `db` argument to `SpiderwebRouter` as any of the following:
+By default, Spiderweb creates and uses `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](https://itsthejoker.github.io/spiderweb/quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+
+You can change the database by passing the `db` argument to `SpiderwebRouter` as any of the following:
 
 - A SQLAlchemy Engine instance
 - A database URL string (e.g., `sqlite:///path/to.db`, `postgresql+psycopg://user:pass@host/db`)
@@ -891,9 +893,9 @@ When you intend to save uploaded files to disk during development, point Spiderw
 from spiderweb import SpiderwebRouter
 
 app = SpiderwebRouter(
-    media_dir="media",     # folder relative to your app file
+    media_dir="media",     # folder relative to your working directory
     media_url="media",     # URL prefix used to serve media in debug
-    debug=True,             # required for dev-time file serving
+    debug=True,            # required for dev-time file serving
 )
 ```
 
@@ -956,7 +958,7 @@ def upload(request):
 
 ### What does MediaFile.save() do?
 
-- Writes the uploaded content inside BASE_DIR / media_dir.
+- Writes the uploaded content inside the absolute configured `media_dir`.
 - The client-supplied filename is treated as malicious, and most extra characters (like slashes) are stripped out of the name.
 - If a file with the same name already exists, a short random suffix is appended before the extension, e.g., photo_[AbCdEf].png.
 - Returns a pathlib.Path to the saved file.
@@ -2355,6 +2357,54 @@ Once you finish setting up your app, it's time to start it! You can start the de
 
 Now that your app is done, you can also run it with Gunicorn by running `gunicorn --workers=2 {yourfile}:app` in your terminal. This will start a Gunicorn server on `localhost:8000` that you can access in your browser and is a bit more robust than the dev server.
 
+## application paths
+
+`SpiderwebRouter(base_dir=...)` sets the root for application files. It accepts a
+string or `pathlib.Path`. If omitted, the root is the working directory when the
+router is constructed, not the location of the application file or Spiderweb's
+installation. A relative `base_dir` is resolved against that working directory.
+The absolute root is available as `app.BASE_DIR`.
+
+If you want to specify a working directory for the app to use, set it explicitly
+on the router object:
+
+```python
+from pathlib import Path
+
+from spiderweb import SpiderwebRouter
+
+app = SpiderwebRouter(
+    base_dir=Path(__file__).resolve().parent,
+    templates_dirs=["templates"],
+    staticfiles_dirs=["static_files"],
+    media_dir="media",
+    db="spiderweb.db",
+)
+```
+
+Relative `templates_dirs`, `staticfiles_dirs`, `media_dir`, and SQLite filename
+strings passed as `db` are anchored to this root during initialization. Absolute
+paths are preserved. Changing the working directory later does not redirect
+these files. Template directories retain their configured search order, with
+framework templates last as a fallback. SQLAlchemy engines and database URL
+strings are passed through unchanged, so a URL such as `sqlite:///local.db`
+still follows SQLAlchemy's working-directory-relative behavior.
+
+### upgrading existing applications
+
+Prior to **2.8.2**, earlier versions kinda worked by accident because I messed up
+the path routing. Paths now consistently use the application root.
+
+If your application was written for a version before 2.8.2, you _might_ need
+to adjust some parts of it for the fixed functionality. Nothing will be moved
+automatically. Before upgrading, locate the current database and uploads, back
+them up, and set `base_dir` to the previous root or use absolute paths to keep
+using them. If templates live elsewhere, configure their absolute path separately.
+The same explicit absolute paths can be used with earlier versions when rolling
+back. To move data to a new root, stop your app and perform that transfer
+separately; pointing at a different root otherwise creates a new database rather
+than opening the old one.
+
 ## debug mode
 
 Pass `debug=True` when creating your app to get more information when something goes wrong:
@@ -2967,7 +3017,9 @@ app = SpiderwebRouter(
 
 > default: `[]`
 
-This is a list of directories that Spiderweb will look in for static files. When a request comes in for a static file, Spiderweb will look in each of these directories in order to find the file. If it doesn't find the file in any of the directories, it will return a 404.
+This is a list of directories that Spiderweb will look in for static files. Relative directories are anchored to `base_dir` at router construction, and absolute paths are preserved. The default root is the working directory at construction; set `base_dir=Path(__file__).resolve().parent` to use your application file's directory instead. See [Application paths](https://itsthejoker.github.io/spiderweb/quickstart.md#application-paths).
+
+When a request comes in for a static file, Spiderweb will look in each of these directories in order to find the file. If it doesn't find the file in any of the directories, it will return a 404.
 
 > [!NOTE]
 > The requested filename is resolved against the configured directory, and the result must stay inside it. Requests with absolute paths, parent (`..`) components, or symlinks pointing outside the directory return a 404. The same rules apply to media files served from `media_dir` in debug mode.
