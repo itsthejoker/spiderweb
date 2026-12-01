@@ -1,4 +1,3 @@
-import html
 import os
 import traceback
 
@@ -59,7 +58,7 @@ def debug_error_response(request, exc: BaseException) -> TemplateResponse:
     routes.sort(key=lambda r: r["path"])
 
     context = {
-        "title": html.escape(status_line),
+        "title": status_line,
         "traceback": tb,
         "status_code": code,
         "error_type": type(exc).__name__,

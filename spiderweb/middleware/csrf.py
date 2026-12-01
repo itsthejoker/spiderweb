@@ -2,6 +2,8 @@ import re
 from datetime import datetime, timedelta
 from re import Pattern
 
+from markupsafe import Markup
+
 from spiderweb.exceptions import ConfigError, CSRFError
 from spiderweb.middleware import SpiderwebMiddleware
 from spiderweb.request import Request
@@ -113,7 +115,11 @@ class CSRFMiddleware(SpiderwebMiddleware):
         # do we need it in both places?
         response.headers["x-csrf-token"] = token
         response.context |= {
-            "csrf_token": f"""<input type="hidden" name="csrf_token" value="{token}">""",
+            # Markup() marks this as trusted HTML so autoescaping renders the
+            # input element intentionally instead of escaping it.
+            "csrf_token": Markup(
+                f"""<input type="hidden" name="csrf_token" value="{token}">"""
+            ),
             "raw_csrf_token": token,  # in case they want to format it themselves
         }
 
