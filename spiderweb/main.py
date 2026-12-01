@@ -162,10 +162,10 @@ class SpiderwebRouter(
         self.cors_allow_credentials = cors_allow_credentials
         self.cors_allow_private_network = cors_allow_private_network
 
-        self._csrf_trusted_origins = csrf_trusted_origins or []
-        self.csrf_trusted_origins = [
-            convert_url_to_regex(i) for i in self._csrf_trusted_origins
-        ]
+        self._csrf_trusted_origins = (
+            [] if csrf_trusted_origins is None else csrf_trusted_origins
+        )
+        self.csrf_trusted_origins = self._csrf_trusted_origins
 
         self.gzip_compression_level = gzip_compression_level
         self.gzip_minimum_response_length = gzip_minimum_response_length

@@ -164,7 +164,13 @@ Refer to:
 
 # A note about CSRF
 
-Most sites will need to take advantage of the Cross-Site Request Forgery protection built into Spiderweb. CORS and CSRF are separate, and Spiderweb wants you to be explicit about how the domains that you work with fit together. If you need to exempt sites from the [`Referer`](https://en.wikipedia.org/wiki/HTTP_referer#Etymology) checking that Spiderweb performs does on secure requests, you can use the `csrf_trusted_origins` setting. For example:
+CORS and CSRF are separate. Allowing an origin through CORS does not exempt it
+from CSRF token validation. `csrf_trusted_origins` explicitly exempts POST
+requests with a matching `Origin` from token validation, so only list origins
+you control and trust to act using your users' sessions. Matching uses the complete
+scheme, hostname, and effective port, not a hostname prefix or `Referer` header.
+See [trusted CSRF origins](csrf.md#trusted-origins) for wildcard rules and security
+implications. For example:
 
 ```python
 from spiderweb.constants import DEFAULT_CORS_ALLOW_HEADERS as default_headers
