@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from jinja2 import ChoiceLoader, Environment, FileSystemLoader
+from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
 
 if TYPE_CHECKING:
     from spiderweb import SpiderwebRouter
@@ -18,6 +18,17 @@ class SpiderwebEnvironment(Environment):
     # back to the server for easy access to settings and other server-related
     # information.
     def __init__(self, server=None, *args, **kwargs):
+        # HTML/XML autoescaping is on by default for both file and string
+        # templates. Untrusted context values are escaped; intentional HTML
+        # must be marked trusted explicitly (e.g. jinja2.Markup or |safe).
+        kwargs.setdefault(
+            "autoescape",
+            select_autoescape(
+                enabled_extensions=("html", "htm", "xml"),
+                default_for_string=True,
+                default=True,
+            ),
+        )
         super().__init__(*args, **kwargs)
         self.server: SpiderwebRouter = server
 
