@@ -2481,6 +2481,9 @@ def index(request):
     )
 ```
 
+> [!NOTE]
+> Templates autoescape by default. Values from `context` are HTML-escaped when rendered with `{{ ... }}`, so untrusted data cannot inject markup. Both `template_path` and `template_string` templates escape. To render a value as intentional HTML, mark it trusted first: `context={"html": Markup("<b>hi</b>")}` (from `markupsafe`), or use the `|safe` filter in the template.
+
 > [!TIP]
 > You can [read more about crafting templates for Jinja here!](https://jinja.palletsprojects.com/en/3.0.x/templates/)
 
