@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="turbo-root" content="/spiderweb">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849417160710">
+
+    <!-- See retype.com -->
+    <meta name="generator" content="Retype 4.6.0">
+
+    <!-- Primary Meta Tags -->
+    <title>caching</title>
+    <meta name="title" content="caching">
+    <meta name="description" content="Sometimes a view does a bunch of work just to return the same thing it returned a few seconds ago. Caching lets you skip that work for a little while. Add @app.cache to a public view, and Spiderweb can reuse its response instead of calling the view again.">
+
+    <!-- Canonical -->
+    <link rel="canonical" href="https://itsthejoker.github.io/spiderweb/caching/">
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://itsthejoker.github.io/spiderweb/sitemap.xml">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://itsthejoker.github.io/spiderweb/caching/">
+    <meta property="og:title" content="caching">
+    <meta property="og:description" content="Sometimes a view does a bunch of work just to return the same thing it returned a few seconds ago. Caching lets you skip that work for a little while. Add @app.cache to a public view, and Spiderweb can reuse its response instead of calling the view again.">
+    <meta property="og:site_name" content="Spiderweb">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://itsthejoker.github.io/spiderweb/caching/">
+    <meta name="twitter:title" content="caching">
+    <meta name="twitter:description" content="Sometimes a view does a bunch of work just to return the same thing it returned a few seconds ago. Caching lets you skip that work for a little while. Add @app.cache to a public view, and Spiderweb can reuse its response instead of calling the view again.">
+
+    <!-- Alternate Markdown -->
+    <link rel="alternate" type="text/markdown" href="https://itsthejoker.github.io/spiderweb/caching.md">
+
+    <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
+
+    <link href="../resources/css/retype.css?v=4.6.0.849417160710" rel="stylesheet">
+
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849417160710" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849417160710" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849417160710" defer></script>
+</head>
+<body>
+    <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
+    <div class="absolute bottom-0 left-0" style="top: 5rem; right: 50%"></div>
+
+    <header id="retype-header" class="sticky top-0 z-30 flex w-full h-16 bg-header-bg border-b border-header-border md:h-20">
+        <div class="container relative flex items-center justify-between pr-6 grow md:justify-start">
+            <!-- Mobile menu button skeleton -->
+            <button v-cloak class="skeleton retype-mobile-menu-button flex items-center justify-center shrink-0 overflow-hidden dark:text-white focus:outline-hidden rounded-full w-10 h-10 ml-3.5 md:hidden"><svg xmlns="http://www.w3.org/2000/svg" class="mb-px shrink-0" width="24" height="24" viewBox="0 0 24 24" role="presentation" style="margin-bottom: 0px;"><g fill="currentColor"><path d="M2 4h20v2H2zM2 11h20v2H2zM2 18h20v2H2z"></path></g></svg></button>
+            <div v-cloak id="retype-sidebar-left-toggle-button"></div>
+    
+            <!-- Logo -->
+            <div class="flex items-center justify-between h-full py-2 md:w-75">
+                <div class="flex items-center px-2 md:px-6">
+                    <a id="retype-branding-logo" href="https://itsthejoker.github.io/spiderweb/" class="flex items-center leading-snug text-2xl">
+                        <span class="dark:text-white font-bold line-clamp-1 md:line-clamp-2">Spiderweb</span>
+                    </a><span id="retype-branding-label" class="inline-flex mt-1 px-2 py-1 ml-4 text-xs font-medium leading-none items-center rounded-md bg-branding-label-bg text-branding-label-text ring-1 ring-branding-label-border ring-inset md:inline-block">Docs</span>
+                </div>
+    
+                <span class="hidden h-8 border-r md:inline-block border-base-border"></span>
+            </div>
+    
+            <div class="flex justify-between md:grow">
+                <!-- Top Nav -->
+                <nav id="retype-header-nav" class="hidden md:flex">
+                    <ul class="flex flex-col mb-4 md:pl-16 md:mb-0 md:flex-row md:items-center">
+                        <li class="mr-6">
+                            <a class="py-2 md:mb-0 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="/docs">Docs</a>
+                        </li>
+    
+                    </ul>
+                </nav>
+    
+                <div v-cloak class="flex justify-end grow">
+                    <div id="retype-mobile-search-button"></div>
+                    <doc-search-desktop></doc-search-desktop>
+    
+                    <doc-theme-switch class="lg:ml-2"></doc-theme-switch>
+                    <doc-history></doc-history>
+                </div>
+            </div>
+        </div>
+    </header>
+
+
+    <div id="retype-container" class="container relative flex bg-white">
+        <!-- Sidebar Skeleton -->
+        <div v-cloak class="fixed flex flex-col shrink-0 duration-300 ease-in-out bg-sidebar-left-bg border-sidebar-left-border sidebar top-20 w-75 border-r h-screen md:sticky transition-transform skeleton">
+        
+            <div class="flex items-center h-16 px-6">
+                <input id="retype-filter-input-mock" class="w-full h-10 pl-8 px-3 py-2 transition-colors duration-200 ease-linear bg-filter-bg border border-filter-border rounded-lg shadow-none md:text-sm hover:border-filter-border-hover focus:outline-hidden focus:border-filter-border-focus placeholder-filter-placeholder" type="text">
+            </div>
+        
+            <div class="pl-6 mt-1 mb-4">
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+                <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            </div>
+        
+            <div class="shrink-0 mt-auto bg-transparent dark:border-base-border">
+                <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                    <span class="text-xs whitespace-nowrap">Powered by</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Sidebar component -->
+        <doc-sidebar v-cloak>
+            <template #sidebar-footer>
+                <div class="shrink-0 mt-auto border-t md:bg-transparent md:border-none dark:border-base-border">
+        
+                    <div class="py-3 px-6 md:hidden border-b dark:border-base-border">
+                        <nav>
+                            <ul class="flex flex-wrap justify-center items-center">
+                                <li class="mr-6">
+                                    <a class="block py-1 inline-flex items-center text-sm whitespace-nowrap transition-colors duration-200 ease-linear md:text-header-text font-header-text hover:text-header-text-hover" href="/docs">Docs</a>
+                                </li>
+        
+                            </ul>
+                        </nav>
+                    </div>
+        
+                    <a class="flex items-center justify-center flex-nowrap h-16 text-gray-350 dark:text-dark-400 hover:text-gray-600 dark:hover:text-dark-300 transition-colors duration-150 ease-in docs-powered-by" target="_blank" href="https://retype.com/" rel="noopener">
+                        <span class="text-xs whitespace-nowrap">Powered by</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="ml-2" fill="currentColor" width="96" height="20" overflow="visible"><path d="M0 0v20h13.59V0H0zm11.15 17.54H2.44V2.46h8.71v15.08zM15.8 20h2.44V4.67L15.8 2.22zM20.45 6.89V20h2.44V9.34z"/><g><path d="M40.16 8.44c0 1.49-.59 2.45-1.75 2.88l2.34 3.32h-2.53l-2.04-2.96h-1.43v2.96h-2.06V5.36h3.5c1.43 0 2.46.24 3.07.73s.9 1.27.9 2.35zm-2.48 1.1c.26-.23.38-.59.38-1.09 0-.5-.13-.84-.4-1.03s-.73-.28-1.39-.28h-1.54v2.75h1.5c.72 0 1.2-.12 1.45-.35zM51.56 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92h4.74v1.83h-6.79V5.36h6.64zM60.09 7.15v7.48h-2.06V7.15h-2.61V5.36h7.28v1.79h-2.61zM70.81 14.64h-2.06v-3.66l-3.19-5.61h2.23l1.99 3.45 1.99-3.45H74l-3.19 5.61v3.66zM83.99 6.19c.65.55.97 1.4.97 2.55s-.33 1.98-1 2.51-1.68.8-3.04.8h-1.23v2.59h-2.06V5.36h3.26c1.42 0 2.45.28 3.1.83zm-1.51 3.65c.25-.28.37-.69.37-1.22s-.16-.92-.48-1.14c-.32-.23-.82-.34-1.5-.34H79.7v3.12h1.38c.68 0 1.15-.14 1.4-.42zM95.85 5.36V7.2h-4.59v1.91h4.13v1.76h-4.13v1.92H96v1.83h-6.79V5.36h6.64z"/></g></svg>
+                    </a>
+                </div>
+            </template>
+        </doc-sidebar>
+
+        <div class="grow min-w-0 bg-body-bg">
+            <!-- Render "toolbar" template here on api pages --><!-- Render page content -->
+<div class="flex">
+    <div id="retype-main" class="min-w-0 p-4 grow md:px-16">
+        <main class="relative pb-12 lg:pt-2">
+            <div class="relative retype-markdown" id="retype-content">
+                <!-- Rendered if sidebar right is enabled -->
+                <div id="retype-sidebar-right-toggle"></div>
+                <nav id="retype-breadcrumb" class="breadcrumb" aria-label="Breadcrumb">
+                    <ol role="list">
+                        <li class="pr-4">
+                            <a href="../" class="pr-4">
+                                spiderweb
+                            </a>
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M8.72 18.78a.75.75 0 0 1 0-1.06L14.44 12 8.72 6.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0Z"/>
+                            </svg>
+                        </li>
+                        <li class="pr-4">
+                            <a href="../caching/" class="pr-4">
+                                caching
+                            </a>
+                        </li>
+                    </ol>
+                </nav>
+
+                <doc-page-actions></doc-page-actions>
+
+                <!-- Page content  -->
+<h1 id="caching">caching</h1>
+<p>Sometimes a view does a bunch of work just to return the same thing it returned a few seconds ago. Caching lets you skip that work for a little while. Add <code translate="no" v-pre>@app.cache</code> to a public view, and Spiderweb can reuse its response instead of calling the view again.</p>
+<p>This is opt-in -- creating a cache backend doesn&#x27;t automatically cache all your routes.</p>
+<h2 id="getting-started">getting started</h2>
+<div id="getting-started-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.response import HttpResponse
+
+app = SpiderwebRouter()
+
+@app.route(&quot;/&quot;)
+@app.cache
+def index(request):
+    return HttpResponse(&quot;HELLO, WORLD!&quot;)</code></pre>
+</doc-codeblock></div>
+<p>When using the <code translate="no" v-pre>@app.cache</code> decorator, Spiderweb defaults to an <code translate="no" v-pre>InMemoryCache</code> with a time-to-live (TTL) of 60 seconds. (<code translate="no" v-pre>@app.cache()</code> works too.) To change the settings for a particular view, pass them to the decorator:</p>
+<div id="getting-started-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/news&quot;)
+@app.cache(ttl=120, max_size=100)
+def news(request):
+    return HttpResponse(&quot;Nothing to report. The spiders are doing fine.&quot;)</code></pre>
+</doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>Warning</h5>
+<p>Decorator order matters! Put <code translate="no" v-pre>@app.route(...)</code> <strong>above</strong> <code translate="no" v-pre>@app.cache</code>, so the router registers the cached version of your view. Putting them the other way around registers the original view and skips the cache.</p>
+        </div>
+    </div>
+</div>
+<p>The same rule applies to a <a href="../routes/#route-groups">route group</a>:</p>
+<div id="getting-started-code-3" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import RouteGroup
+
+api = RouteGroup(prefix=&quot;/api&quot;)
+
+@api.route(&quot;/status&quot;)
+@app.cache(ttl=30)
+def status(request):
+    return {&quot;status&quot;: &quot;all good&quot;}
+
+app.include_routegroup(api)</code></pre>
+</doc-codeblock></div>
+<h2 id="what-gets-cached">what gets cached?</h2>
+<p>Only successful 200 responses to GET and HEAD requests without a request body are cached. GET and HEAD have separate cache entries. The decorator doesn&#x27;t change which methods a route accepts; if you want HEAD support, include it in the route&#x27;s <code translate="no" v-pre>allowed_methods</code>:</p>
+<div id="what-gets-cached-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/status&quot;, allowed_methods=[&quot;GET&quot;, &quot;HEAD&quot;])
+@app.cache()
+def status(request):
+    return HttpResponse(&quot;All good!&quot;)</code></pre>
+</doc-codeblock></div>
+<p>POST, PUT, PATCH, DELETE, and other methods always run the view when they reach it. Exceptions and non-200 responses are never cached.</p>
+<p>All of the built-in <a href="../responses/">response types</a> are supported: <code translate="no" v-pre>HttpResponse</code>, <code translate="no" v-pre>JsonResponse</code>, <code translate="no" v-pre>RedirectResponse</code>, <code translate="no" v-pre>TemplateResponse</code>, and <code translate="no" v-pre>FileResponse</code>. The status rule still applies, so a normal redirect response is not cached.</p>
+<p>For a <code translate="no" v-pre>FileResponse</code>, the cached response stores the file path, not the file&#x27;s bytes. Spiderweb reads the file again on each hit, so caching the view doesn&#x27;t avoid disk reads.</p>
+<p>Custom response subclasses and data that can&#x27;t be safely serialized bypass caching. Spiderweb does not use pickle to store responses. Each cache hit creates a fresh response object, rather than handing out the same mutable object to multiple requests.</p>
+<h3 id="keep-it-public">keep it public</h3>
+<p>Caching is for public, read-only views. Don&#x27;t decorate views that change data, mutate a session, or perform any other side effect that needs to happen on every request. A cache hit skips the view entirely!</p>
+<p>There is no cache stampede suppression -- simultaneous misses for the same key can run the view more than once. Don&#x27;t use caching as a guarantee that work happens only once.</p>
+<p>Spiderweb takes a conservative approach to personal data. It bypasses the cache for:</p>
+<ul>
+<li>Requests with a <code translate="no" v-pre>Cookie</code> or <code translate="no" v-pre>Authorization</code> header.</li>
+<li>Authenticated requests or requests with a nonempty session.</li>
+<li>Requests authenticated by a trusted server, with <code translate="no" v-pre>REMOTE_USER</code> or <code translate="no" v-pre>AUTH_TYPE</code> set in the request environment.</li>
+<li>Requests or responses with <code translate="no" v-pre>Cache-Control: private</code>, <code translate="no" v-pre>no-store</code>, or <code translate="no" v-pre>no-cache</code>.</li>
+<li>Requests with <code translate="no" v-pre>Pragma: no-cache</code>.</li>
+<li>Responses that set cookies, or have <code translate="no" v-pre>Vary: *</code>.</li>
+</ul>
+<p>These checks aren&#x27;t a substitute for choosing safe views. For example, a view that increments a counter in <code translate="no" v-pre>request.SESSION</code> is not a good caching candidate, even if the session starts out empty. See the <a href="../middleware/sessions/">sessions documentation</a> for views that should run on every visit.</p>
+<h3 id="how-requests-are-kept-apart">how requests are kept apart</h3>
+<p>A cache key includes the view&#x27;s identity, HTTP method, scheme, host, path, raw query string, URL arguments, script prefix (<code translate="no" v-pre>SCRIPT_NAME</code>), client address (<code translate="no" v-pre>REMOTE_ADDR</code>), and <strong>all incoming HTTP headers</strong> from <code translate="no" v-pre>request.headers</code> and the HTTP environment. This deliberately keeps different clients, mount points, and header values apart, including headers named by a response&#x27;s <code translate="no" v-pre>Vary</code> header. It&#x27;s safer, but means fewer hits if your clients send frequently changing headers.</p>
+<p>Query strings aren&#x27;t normalized. <code translate="no" v-pre>/search?a=1&amp;b=2</code> and <code translate="no" v-pre>/search?b=2&amp;a=1</code> can have separate entries, even if your view treats them as the same request.</p>
+<h3 id="middleware-still-runs">middleware still runs</h3>
+<p>Caching skips the view, not the middleware. Request middleware still runs, and response middleware and post-processing run again for each request, including cache hits.</p>
+<p>Spiderweb takes a snapshot of the response <strong>before response middleware changes it</strong>, and only stores that snapshot after rendering succeeds and the final response passes the cache eligibility checks. Middleware-generated cookies, CSRF values, and gzip output aren&#x27;t stored and shared between requests. A response that becomes private, sets a cookie, or stops being a 200 during response processing isn&#x27;t stored.</p>
+<h3 id="templates-are-a-bit-different">templates are a bit different</h3>
+<p>For a <code translate="no" v-pre>TemplateResponse</code>, Spiderweb caches the template definition and the view-provided context, not the final rendered page. On a hit, it creates a new template response with the current request and renders again. Request-specific and middleware-provided template context stays fresh.</p>
+<div id="templates-are-a-bit-different-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.response import TemplateResponse
+
+@app.route(&quot;/greeting&quot;)
+@app.cache(ttl=120)
+def greeting(request):
+    return TemplateResponse(
+        request,
+        template_string=&quot;Hello, {{ greeting }}!&quot;,
+        context={&quot;greeting&quot;: &quot;spider enthusiast&quot;},
+    )</code></pre>
+</doc-codeblock></div>
+<p>The view context must be JSON-serializable without changing its types or dictionary keys when loaded again. Use strings, finite numbers, booleans, <code translate="no" v-pre>None</code>, lists, and dictionaries with string keys, including for nested values. Tuples and dictionaries with integer keys bypass caching, even though Python&#x27;s JSON encoder normally accepts them, because loading them would produce lists or string keys. Live database objects and arbitrary Python objects also bypass caching instead of being pickled. The view-provided context can remain stale until the entry expires, even though the template is rendered again.</p>
+<h2 id="ttl-and-size-limits">ttl and size limits</h2>
+<p>TTL values are in seconds and must be finite, nonnegative numbers. A TTL of <code translate="no" v-pre>0</code> disables storage. Spiderweb chooses the TTL in this order:</p>
+<ol>
+<li>The <code translate="no" v-pre>ttl</code> passed to <code translate="no" v-pre>@app.cache(...)</code>.</li>
+<li>The router&#x27;s <code translate="no" v-pre>cache_ttl</code>, if configured.</li>
+<li>The backend&#x27;s <code translate="no" v-pre>ttl</code>, which defaults to <code translate="no" v-pre>60</code>.</li>
+</ol>
+<div id="ttl-and-size-limits-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import InMemoryCache
+
+app = SpiderwebRouter(
+    cache=InMemoryCache(ttl=60, max_size=100),
+    cache_ttl=90,
+)
+
+@app.route(&quot;/news&quot;)
+@app.cache(ttl=120)
+def news(request):
+    return {&quot;headline&quot;: &quot;Spiders remain small&quot;}</code></pre>
+</doc-codeblock></div>
+<p>Here, decorated views use 90 seconds unless they override it, and <code translate="no" v-pre>news</code> uses 120 seconds.</p>
+<p><code translate="no" v-pre>max_size</code> is an entry count, not a byte limit. It must be a positive integer or <code translate="no" v-pre>None</code> for no configured limit. For the memory, file, and database backends, it caps the <strong>whole backend</strong>, not just one view. A decorator&#x27;s <code translate="no" v-pre>max_size</code> override applies when that route writes an entry, so it can evict entries written by other routes too.</p>
+<ul>
+<li><code translate="no" v-pre>InMemoryCache</code> evicts the least recently used entry (LRU).</li>
+<li><code translate="no" v-pre>FileCache</code> and <code translate="no" v-pre>DatabaseCache</code> evict the oldest-written entries.</li>
+<li>Expired entries are cleaned up lazily during cache operations, not by a background worker.</li>
+<li>Redis and Memcached manage their own eviction. Their backends reject <code translate="no" v-pre>max_size</code>, including a decorator override; configure limits in the external service instead.</li>
+</ul>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-primary"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-primary" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M12 1C5.93 1 1 5.93 1 12s4.93 11 11 11 11-4.93 11-11S18.07 1 12 1zm0 20c-4.96 0-9-4.04-9-9s4.04-9 9-9 9 4.04 9 9-4.04 9-9 9z"></path>
+                    <path d="M12 11c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1s1-.45 1-1v-4c0-.55-.45-1-1-1zM12.01 7c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>Note</h5>
+<p>Updating your application&#x27;s data doesn&#x27;t automatically invalidate cached responses. A cached view&#x27;s data can stay stale until its TTL expires or you clear the cache. This is server-side caching, not browser or CDN cache control; configure HTTP caching headers separately if you need those too.</p>
+        </div>
+    </div>
+</div>
+<h2 id="choosing-a-backend">choosing a backend</h2>
+<p>All backends live in <code translate="no" v-pre>spiderweb.cache</code>. Pass an instance as the router&#x27;s <code translate="no" v-pre>cache</code> argument; the configured instance is available as <code translate="no" v-pre>app.cache_backend</code>.</p>
+<h3 id="in-memory-cache">in-memory cache</h3>
+<div id="in-memory-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import InMemoryCache
+
+app = SpiderwebRouter(cache=InMemoryCache(ttl=60, max_size=100))</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>InMemoryCache(ttl=60, max_size=None)</code> needs no extra dependencies and is the default. Entries live in this router&#x27;s process and disappear when it stops. Separate routers and separate server workers don&#x27;t share their default in-memory caches.</p>
+<p>For multiple workers that need to share entries, choose a shared file location, the same database, Redis, or Memcached instead.</p>
+<h3 id="file-cache">file cache</h3>
+<div id="file-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import FileCache
+
+app = SpiderwebRouter(cache=FileCache(path=&quot;/var/tmp/myapp-cache&quot;, ttl=60, max_size=100))</code></pre>
+</doc-codeblock></div>
+<p>The constructor is <code translate="no" v-pre>FileCache(ttl=60, max_size=None, path=None)</code>. Use <code translate="no" v-pre>path=</code> when choosing a directory to keep things clear. It stores entries on disk and survives server restarts. If you don&#x27;t pass a path, it uses a <code translate="no" v-pre>.spidercache</code> directory in the current working directory. Workers must use the same directory to share entries.</p>
+<p>Entries use JSON with base64-encoded byte values, and disk writes are atomic. Choose a location that your application can read and write, and keep it out of your publicly served files.</p>
+<h3 id="database-cache">database cache</h3>
+<div id="database-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import DatabaseCache
+
+app = SpiderwebRouter(
+    db=&quot;myapp.sqlite&quot;,
+    cache=DatabaseCache(ttl=60, max_size=100),
+)</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>DatabaseCache(ttl=60, max_size=None)</code> uses the router&#x27;s existing <code translate="no" v-pre>app.db_session_factory</code>. Spiderweb automatically creates a <code translate="no" v-pre>spiderweb_cache_entries</code> table for the entries. There isn&#x27;t a separate database argument on this backend -- configure the router&#x27;s <code translate="no" v-pre>db</code> instead.</p>
+<p>Entries persist across restarts and can be shared by processes using the same database. See <a href="../db/">databases</a> for the supported connection options.</p>
+<h3 id="redis-cache">redis cache</h3>
+<p>Install the optional client dependency:</p>
+<div id="redis-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">uv add 'spiderweb-framework[redis]'</code></pre>
+</doc-codeblock></div>
+<p>Then point the backend at a <strong>running Redis server</strong>:</p>
+<div id="redis-cache-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import RedisCache
+
+app = SpiderwebRouter(
+    cache=RedisCache(ttl=60, host=&quot;localhost&quot;, port=6379, db=0),
+)</code></pre>
+</doc-codeblock></div>
+<p>The constructor is <code translate="no" v-pre>RedisCache(ttl=60, host=&quot;localhost&quot;, port=6379, db=0, **kwargs)</code>. Extra keyword arguments are passed to the Redis client for connection settings, such as credentials and timeouts. Installing the extra gives you the Python client, not a Redis server.</p>
+<h3 id="memcached-cache">memcached cache</h3>
+<p>Install the optional client dependency:</p>
+<div id="memcached-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">uv add 'spiderweb-framework[memcached]'</code></pre>
+</doc-codeblock></div>
+<p>This backend uses <code translate="no" v-pre>pylibmc</code>, which may require native <code translate="no" v-pre>libmemcached</code> development libraries on your system. You&#x27;ll also need a <strong>running Memcached server</strong>:</p>
+<div id="memcached-cache-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb import SpiderwebRouter
+from spiderweb.cache import MemcachedCache
+
+app = SpiderwebRouter(
+    cache=MemcachedCache(ttl=60, servers=[&quot;127.0.0.1&quot;]),
+)</code></pre>
+</doc-codeblock></div>
+<p>The constructor is <code translate="no" v-pre>MemcachedCache(ttl=60, servers=None, **kwargs)</code>. The default server list is <code translate="no" v-pre>[&quot;127.0.0.1&quot;]</code>, and extra keyword arguments go to the <code translate="no" v-pre>pylibmc</code> client. As with Redis, installing the extra doesn&#x27;t install or start the service.</p>
+<p>Optional dependencies are loaded only when their backend is selected. You don&#x27;t need to install Redis or Memcached extras to use the memory, file, or database backends.</p>
+<h2 id="using-the-storage-directly">using the storage directly</h2>
+<p>Need to store a small piece of data rather than a whole response? The backend has a bytes-based API:</p>
+<div id="using-the-storage-directly-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">app.cache_backend.set(&quot;weather:summary&quot;, b&quot;Sunny, with a chance of spiders.&quot;, ttl=30)
+summary = app.cache_backend.get(&quot;weather:summary&quot;)
+app.cache_backend.delete(&quot;weather:summary&quot;)
+app.cache_backend.clear()</code></pre>
+</doc-codeblock></div>
+<ul>
+<li><code translate="no" v-pre>get(key)</code> returns <code translate="no" v-pre>bytes</code>, or <code translate="no" v-pre>None</code> for a missing or expired entry.</li>
+<li><code translate="no" v-pre>set(key, value, ttl=None, max_size=None)</code> stores a byte value. With no TTL override, it uses the backend&#x27;s TTL, not the router&#x27;s <code translate="no" v-pre>cache_ttl</code>.</li>
+<li><code translate="no" v-pre>delete(key)</code> removes an entry.</li>
+<li><code translate="no" v-pre>clear()</code> invalidates this backend&#x27;s cache entries. It doesn&#x27;t flush unrelated keys from a shared Redis or Memcached service.</li>
+</ul>
+<p>Backends that share storage also share the scope of <code translate="no" v-pre>clear()</code>. For example, two routers using the same file directory or database table can invalidate each other&#x27;s entries. Redis removes only Spiderweb&#x27;s namespaced, hashed cache keys in the selected database. Memcached rotates a shared Spiderweb generation, making old entries inaccessible until they expire naturally or the service evicts them; it doesn&#x27;t flush the service. Use separate storage if different apps need independent caches.</p>
+<p>Use your own distinct keys for application data. The response decorator generates its own keys; this API doesn&#x27;t provide a URL-based invalidation helper. To invalidate all cached views in the backend, call <code translate="no" v-pre>app.cache_backend.clear()</code>.</p>
+<p>Backend failures during decorated requests are logged and fail open, so a cache outage doesn&#x27;t stop the original view from running. Direct storage calls don&#x27;t swallow those failures -- handle exceptions yourself when using <code translate="no" v-pre>app.cache_backend</code>.</p>
+<h2 id="sync-and-async-views">sync and async views</h2>
+<p>The decorator supports function views only; don&#x27;t apply <code translate="no" v-pre>@app.cache</code> directly to a class-based view. Both <code translate="no" v-pre>def</code> and <code translate="no" v-pre>async def</code> functions work under WSGI and <a href="../asgi/">ASGI</a>:</p>
+<div id="sync-and-async-views-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/async-status&quot;)
+@app.cache(ttl=30)
+async def async_status(request):
+    return {&quot;status&quot;: &quot;still good&quot;}</code></pre>
+</doc-codeblock></div>
+<p>For async views, blocking backend I/O is run with <code translate="no" v-pre>asyncio.to_thread</code> rather than blocking the event loop. The direct storage API is synchronous, so move your own direct backend calls off the event loop if you use them inside async code.</p>
+<div id="retype-backlinks">
+    <h2>See also</h2>
+<div class="card-compact-group">
+<div class="card-compact-container">
+    <a href="/spiderweb/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-icon inline-flex shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="presentation" fill="currentColor"><!--icon--><path d="M11.03 2.59a1.501 1.501 0 0 1 1.94 0l7.5 6.363a1.5 1.5 0 0 1 .53 1.144V19.5a1.5 1.5 0 0 1-1.5 1.5h-5.75a.75.75 0 0 1-.75-.75V14h-2v6.25a.75.75 0 0 1-.75.75H4.5A1.5 1.5 0 0 1 3 19.5v-9.403c0-.44.194-.859.53-1.144ZM12 3.734l-7.5 6.363V19.5h5v-6.25a.75.75 0 0 1 .75-.75h3.5a.75.75 0 0 1 .75.75v6.25h5v-9.403Z"/></svg></span>
+                <span class="card-compact-title">spiderweb</span>
+            </div>
+            <p class="card-compact-description">As a professional web developer focusing on arcane uses of Django for arcane purposes, it occurred to me a little while ago that I didn't actually know how a web framework worked.</p>
+        </div>
+    </a>
+</div>
+</div>
+</div>
+
+                
+                <!-- Required only on API pages -->
+                <doc-toolbar-member-filter-no-results></doc-toolbar-member-filter-no-results>
+            </div>
+            <footer id="retype-content-footer" class="clear-both">
+            
+                <nav id="retype-nextprev" class="print:hidden flex mt-14">
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 h-full flex items-center break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-l-lg transition-colors duration-150 relative hover:z-5" href="../routes/">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="mr-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19 11H7.41l5.29-5.29a.996.996 0 10-1.41-1.41l-7 7a1 1 0 000 1.42l7 7a1.024 1.024 0 001.42-.01.996.996 0 000-1.41L7.41 13H19c.55 0 1-.45 1-1s-.45-1-1-1z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                            <span>
+                                <span class="block text-xs font-normal text-base-text-muted">Previous</span>
+                                <span class="block mt-1">routes</span>
+                            </span>
+                        </a>
+                    </div>
+            
+                    <div class="w-1/2">
+                        <a class="px-5 py-4 -mx-px h-full flex items-center justify-end break-normal font-medium text-body-link border border-base-border hover:border-base-border-hover rounded-r-lg transition-colors duration-150 relative hover:z-5" href="../responses/">
+                            <span>
+                                <span class="block text-xs font-normal text-right text-base-text-muted">Next</span>
+                                <span class="block mt-1">responses</span>
+                            </span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="ml-3" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" overflow="visible"><path d="M19.92 12.38a1 1 0 00-.22-1.09l-7-7a.996.996 0 10-1.41 1.41l5.3 5.3H5c-.55 0-1 .45-1 1s.45 1 1 1h11.59l-5.29 5.29a.996.996 0 000 1.41c.19.2.44.3.7.3s.51-.1.71-.29l7-7c.09-.09.16-.21.21-.33z" /><path fill="none" d="M0 0h24v24H0z" /></svg>
+                        </a>
+                    </div>
+                </nav>
+            </footer>
+        </main>
+
+        <div id="retype-page-footer" class="print:border-none border-t border-base-border pt-6 mb-8">
+            <footer class="flex flex-wrap items-center justify-between print:justify-center">
+                <div id="retype-footer-links" class="print:hidden">
+                    <ul class="flex flex-wrap items-center text-sm">
+                    </ul>
+                </div>
+                <div id="retype-copyright" class="print:justify-center py-2 text-footer-text font-footer-link text-sm leading-relaxed"><p>Made with <span class="docs-emoji">&#x1F32F;</span> and love. MIT license.</p></div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Rendered if sidebar right is enabled -->
+    <!-- Sidebar right skeleton-->
+    <div v-cloak class="fixed top-0 bottom-0 right-0 translate-x-full bg-sidebar-right-bg border-sidebar-right-border lg:sticky lg:border-l lg:shrink-0 lg:pt-6 lg:translate-x-0 sm:w-1/2 lg:w-64 lg:z-0 md:w-104 sidebar-right skeleton">
+        <div class="pl-5">
+            <div class="w-32 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-48 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+            <div class="w-40 h-3 mb-4 bg-skeleton-bg rounded-full loading"></div>
+        </div>
+    </div>
+
+    <!-- User should be able to hide sidebar right -->
+    <doc-sidebar-right v-cloak></doc-sidebar-right>
+</div>
+
+        </div>
+    </div>
+
+    <doc-search-mobile></doc-search-mobile>
+    <doc-back-to-top></doc-back-to-top>
+</div>
+
+
+    <div id="retype-overlay-target"></div>
+
+        <script data-cfasync="false">window.__DOCS__ = { "title": "caching", level: 1, icon: "file", hasPrism: true, hasInstagram: false, hasMermaid: false, hasMath: false, tocDepth: 23, "md": "/caching.md" }</script>
+</body>
+</html>

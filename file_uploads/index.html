@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849365908110">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849417160710">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.849365908110" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.849417160710" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849365908110" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.849417160710" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849365908110" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849365908110" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.849417160710" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.849417160710" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -283,9 +283,11 @@ def upload(request):
 </doc-codeblock></div>
 <h3 id="what-does-mediafilesave-do">What does MediaFile.save() do?</h3>
 <ul>
-<li>Writes the uploaded content to BASE_DIR / media_dir / filename.</li>
+<li>Writes the uploaded content inside BASE_DIR / media_dir.</li>
+<li>The client-supplied filename is treated as malicious, and most extra characters (like slashes) are stripped out of the name.</li>
 <li>If a file with the same name already exists, a short random suffix is appended before the extension, e.g., photo_[AbCdEf].png.</li>
 <li>Returns a pathlib.Path to the saved file.</li>
+<li>Raises ValueError if the filename has no safe basename or resolves outside the media directory.</li>
 </ul>
 <h3 id="multiple-files-with-the-same-name">Multiple files with the same name</h3>
 <p>If the file input uses multiple, the browser submits several parts with the same name. Use request.FILES.getall(name) to retrieve all of them.</p>
