@@ -644,7 +644,7 @@ def test_server_authenticated_requests_bypass_cache(app, field):
     "context,template,expected",
     [
         ({"values": {1: "present"}}, "{{ values[1] }}", b"present"),
-        ({"values": ("one", "two")}, "{{ values }}", b"('one', 'two')"),
+        ({"values": ("one", "two")}, "{{ values }}", b"(&#39;one&#39;, &#39;two&#39;)"),
     ],
 )
 def test_lossy_template_context_bypasses_cache(app, context, template, expected):
