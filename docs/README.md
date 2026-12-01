@@ -131,6 +131,7 @@ Here's a non-exhaustive list of things this can do:
 - CORS middleware
 - Optional POST data validation middleware with Pydantic
 - Session middleware with built-in session store
+- [Opt-in view caching with memory, file, database, Redis, and Memcached backends](caching.md)
 - Database support (using SQLAlchemy, but you can use whatever you want as long as there's a SQLAlchemy driver for it)
 - Tests (currently a little over 80% coverage)
 
