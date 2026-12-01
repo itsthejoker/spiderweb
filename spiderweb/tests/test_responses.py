@@ -2,6 +2,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 from jinja2 import TemplateNotFound
+from markupsafe import Markup, escape
 
 from spiderweb import ConfigError
 from spiderweb.constants import DEFAULT_ENCODING
@@ -67,7 +68,7 @@ def test_template_response(text):
         )
 
     assert app(environ, start_response) == [
-        b"MESSAGE: " + bytes(text, DEFAULT_ENCODING)
+        b"MESSAGE: " + bytes(str(escape(text)), DEFAULT_ENCODING)
     ]
 
 
@@ -121,8 +122,48 @@ def test_template_response_with_template(text):
         return TemplateResponse(request, "test.html", context={"message": text})
 
     assert app(environ, start_response) == [
-        b"TEMPLATE! " + bytes(text, DEFAULT_ENCODING)
+        b"TEMPLATE! " + bytes(str(escape(text)), DEFAULT_ENCODING)
     ]
+
+
+def test_string_template_autoescapes_untrusted_context():
+    app, environ, start_response = setup()
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(
+            request,
+            template_string="{{ value }}",
+            context={"value": "<b>user text</b>"},
+        )
+
+    assert app(environ, start_response) == [b"&lt;b&gt;user text&lt;/b&gt;"]
+
+
+def test_file_template_autoescapes_untrusted_context():
+    app, environ, start_response = setup(templates_dirs=["spiderweb/tests"])
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(
+            request, "test.html", context={"message": "<b>user text</b>"}
+        )
+
+    assert app(environ, start_response) == [b"TEMPLATE! &lt;b&gt;user text&lt;/b&gt;"]
+
+
+def test_trusted_markup_still_renders_intentionally():
+    app, environ, start_response = setup()
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(
+            request,
+            template_string="{{ value }}",
+            context={"value": Markup("<b>trusted</b>")},
+        )
+
+    assert app(environ, start_response) == [b"<b>trusted</b>"]
 
 
 def test_internal_template_resolves_without_templates_dirs():
