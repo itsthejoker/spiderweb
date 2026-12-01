@@ -35,7 +35,7 @@ class SpiderwebEnvironment(Environment):
 
 def create_template_environment(
     server: "SpiderwebRouter" = None,
-    templates_dirs: Sequence[str] | None = None,
+    templates_dirs: Sequence[str | Path] | None = None,
     **env_args,
 ) -> SpiderwebEnvironment:
     # Build the file-based template environment. The user's own directories are

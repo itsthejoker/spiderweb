@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from spiderweb.exceptions import ServerError
 
@@ -13,6 +14,7 @@ from spiderweb.response import (
 )
 
 app = SpiderwebRouter(
+    base_dir=Path(__file__).resolve().parent,  # not actually required but could be useful
     templates_dirs=["templates"],
     middleware=[
         "spiderweb.middleware.gzip.GzipMiddleware",
@@ -32,6 +34,7 @@ app = SpiderwebRouter(
     media_dir="media",
     debug=True,
     case_transform_middleware_type="spongebob",
+    port=8010
 )
 
 

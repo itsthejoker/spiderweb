@@ -36,59 +36,39 @@ def _get_environ(path="/"):
 # ---------------------------------------------------------------------------
 
 
-def test_router_default_db_path(tmp_path, monkeypatch):
+def test_router_default_db_path(tmp_path):
     """SpiderwebRouter without db= uses spiderweb.db relative to BASE_DIR."""
-    # Patch get_caller_filepath so BASE_DIR points to tmp_path
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path,
-    )
-    app = SpiderwebRouter()
+    app = SpiderwebRouter(base_dir=tmp_path)
     db_path = tmp_path / "spiderweb.db"
     assert db_path.exists()
     app.db_engine.dispose()
 
 
-def test_router_db_url_string(tmp_path, monkeypatch):
+def test_router_db_url_string(tmp_path):
     """db= as a connection URL string uses create_engine (line 172 branch)."""
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path,
-    )
     db_url = f"sqlite:///{tmp_path / 'url.db'}"
-    app = SpiderwebRouter(db=db_url)
+    app = SpiderwebRouter(base_dir=tmp_path, db=db_url)
     # The engine was created from a URL
     assert "sqlite" in str(app.db_engine.url)
     app.db_engine.dispose()
 
 
-def test_router_db_engine_object(tmp_path, monkeypatch):
+def test_router_db_engine_object(tmp_path):
     """db= as an already-constructed Engine is used directly (line 168 branch)."""
     from sqlalchemy import create_engine as _create_engine
 
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path,
-    )
     engine = _create_engine(f"sqlite:///{tmp_path / 'engine.db'}", future=True)
-    app = SpiderwebRouter(db=engine)
+    app = SpiderwebRouter(base_dir=tmp_path, db=engine)
     assert app.db_engine is engine
     app.db_engine.dispose()
 
 
-def test_router_media_dir_created_when_missing(tmp_path, monkeypatch):
+def test_router_media_dir_created_when_missing(tmp_path):
     """media_dir that doesn't exist is created automatically."""
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path,
-    )
     media_path = tmp_path / "uploads"
     assert not media_path.exists()
     app = SpiderwebRouter(
+        base_dir=tmp_path,
         db=str(tmp_path / "sw.db"),
         media_dir=str(media_path),
     )
@@ -96,18 +76,14 @@ def test_router_media_dir_created_when_missing(tmp_path, monkeypatch):
     app.db_engine.dispose()
 
 
-def test_router_media_dir_debug_adds_route(tmp_path, monkeypatch):
+def test_router_media_dir_debug_adds_route(tmp_path):
     """media_dir + debug=True registers a route for serving media files."""
     from spiderweb.exceptions import NotFound
 
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path,
-    )
     media_path = tmp_path / "media"
     media_path.mkdir()
     app = SpiderwebRouter(
+        base_dir=tmp_path,
         db=str(tmp_path / "sw.db"),
         media_dir=str(media_path),
         debug=True,
@@ -126,17 +102,13 @@ def test_router_media_dir_debug_adds_route(tmp_path, monkeypatch):
 # ---------------------------------------------------------------------------
 
 
-def test_debug_staticfiles_adds_route(tmp_path, monkeypatch):
+def test_debug_staticfiles_adds_route(tmp_path):
     """When debug=True and staticfiles_dirs is set, a static route is added."""
     static_dir = tmp_path / "static"
     static_dir.mkdir()
 
-    monkeypatch.setattr(
-        SpiderwebRouter,
-        "get_caller_filepath",
-        lambda self: tmp_path.parent,
-    )
     app = SpiderwebRouter(
+        base_dir=tmp_path.parent,
         db=str(tmp_path / "sw.db"),
         debug=True,
         staticfiles_dirs=[str(static_dir)],

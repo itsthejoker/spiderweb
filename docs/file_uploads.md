@@ -20,9 +20,9 @@ When you intend to save uploaded files to disk during development, point Spiderw
 from spiderweb import SpiderwebRouter
 
 app = SpiderwebRouter(
-    media_dir="media",     # folder relative to your app file
+    media_dir="media",     # folder relative to your working directory
     media_url="media",     # URL prefix used to serve media in debug
-    debug=True,             # required for dev-time file serving
+    debug=True,            # required for dev-time file serving
 )
 ```
 
@@ -85,7 +85,7 @@ def upload(request):
 
 ### What does MediaFile.save() do?
 
-- Writes the uploaded content inside BASE_DIR / media_dir.
+- Writes the uploaded content inside the absolute configured `media_dir`.
 - The client-supplied filename is treated as malicious, and most extra characters (like slashes) are stripped out of the name.
 - If a file with the same name already exists, a short random suffix is appended before the extension, e.g., photo_[AbCdEf].png.
 - Returns a pathlib.Path to the saved file.
