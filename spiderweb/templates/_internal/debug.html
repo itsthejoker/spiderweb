@@ -13,13 +13,13 @@
   </article>
 
   <p>
-    <strong>{{ error_type | escape }}</strong>: {{ error_message | escape }}
+    <strong>{{ error_type }}</strong>: {{ error_message }}
   </p>
 
   <p>Method: {{ request.method }}, path: <code>{{ request.path }}</code></p>
 
   <article data-theme="dark" style="background: var(--pico-code-background-color)">
-    <pre style="margin-bottom: 0">{{ traceback | escape }}</pre>
+    <pre style="margin-bottom: 0">{{ traceback }}</pre>
   </article>
 
   <details>
@@ -34,8 +34,8 @@
       <tbody>
         {% for key, value in env_vars %}
           <tr>
-            <td><code>{{ key | escape }}</code></td>
-            <td><code>{{ value | escape }}</code></td>
+            <td><code>{{ key }}</code></td>
+            <td><code>{{ value }}</code></td>
           </tr>
         {% endfor %}
       </tbody>
@@ -55,10 +55,10 @@
       <tbody>
         {% for route in routes %}
           <tr>
-            <td><code>{{ route.path | escape }}</code></td>
-            <td>{{ route.methods | escape }}</td>
-            <td>{{ route.name | escape }}</td>
-            <td><code>{{ route.view | escape }}</code></td>
+            <td><code>{{ route.path }}</code></td>
+            <td>{{ route.methods }}</td>
+            <td>{{ route.name }}</td>
+            <td><code>{{ route.view }}</code></td>
           </tr>
         {% endfor %}
       </tbody>
