@@ -13,7 +13,9 @@ Spiderweb is intentionally ORM-agnostic. Internally, it now uses Advanced Alchem
 
 ## Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup
 
-By default, Spiderweb will create and use a SQLite database file named `spiderweb.db` in your application directory. You can change this by passing the `db` argument to `SpiderwebRouter` as any of the following:
+By default, Spiderweb creates and uses `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+
+You can change the database by passing the `db` argument to `SpiderwebRouter` as any of the following:
 
 - A SQLAlchemy Engine instance
 - A database URL string (e.g., `sqlite:///path/to.db`, `postgresql+psycopg://user:pass@host/db`)

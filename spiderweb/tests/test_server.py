@@ -9,7 +9,7 @@ def test_staticfiles_dirs_option():
         staticfiles_dirs="spiderweb/tests/staticfiles"
     )
 
-    assert app.staticfiles_dirs == ["spiderweb/tests/staticfiles"]
+    assert app.staticfiles_dirs == [app.BASE_DIR / "spiderweb/tests/staticfiles"]
 
 
 def test_staticfiles_dirs_not_found():

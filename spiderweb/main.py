@@ -3,7 +3,6 @@ import functools
 import inspect
 import logging
 import os
-import pathlib
 import re
 import traceback
 from collections.abc import Callable, Sequence
@@ -66,6 +65,7 @@ class SpiderwebRouter(
     def __init__(
         self,
         *,
+        base_dir: str | Path | None = None,
         addr: str | None = None,
         port: int | None = None,
         allowed_hosts: Sequence[str | re.Pattern] | None = None,
@@ -90,10 +90,10 @@ class SpiderwebRouter(
         referrer_policy: str | None = "strict-origin-when-cross-origin",
         content_security_policy: str | None = None,
         strict_transport_security: str | None = None,
-        templates_dirs: Sequence[str] | None = None,
+        templates_dirs: Sequence[str | Path] | None = None,
         middleware: Sequence[str] | None = None,
         append_slash: bool = False,
-        staticfiles_dirs: Sequence[str | Path] | None = None,
+        staticfiles_dirs: Sequence[str | Path] | str | Path | None = None,
         static_url: str = "static",
         media_dir: str | Path | None = None,
         media_url: str = "media",
@@ -116,6 +116,9 @@ class SpiderwebRouter(
         log: Logger | None = None,
         **kwargs,
     ):
+        self.BASE_DIR = (
+            Path(base_dir).resolve() if base_dir is not None else Path.cwd().resolve()
+        )
         self._routes = {}
         self._converters = {}
         self.routes = routes
@@ -126,9 +129,19 @@ class SpiderwebRouter(
         self.server_address = (self.addr, self.port)
         self.append_slash = append_slash
         self.fix_route_starting_slash = True
-        self.templates_dirs = templates_dirs
-        self.staticfiles_dirs = staticfiles_dirs
-        self.media_dir = media_dir
+        self.templates_dirs = (
+            [self.BASE_DIR / directory for directory in templates_dirs]
+            if templates_dirs is not None
+            else None
+        )
+        if isinstance(staticfiles_dirs, (str, Path)):
+            staticfiles_dirs = [staticfiles_dirs]
+        self.staticfiles_dirs = (
+            [self.BASE_DIR / directory for directory in staticfiles_dirs]
+            if staticfiles_dirs is not None
+            else None
+        )
+        self.media_dir = self.BASE_DIR / media_dir if media_dir else None
         self.static_url = static_url
         self.media_url = media_url
         self._middleware: list[str] = middleware or []
@@ -185,7 +198,6 @@ class SpiderwebRouter(
         # for using .start() and .stop()
         self._thread: Thread | None = None
         self._server: WSGIServer | None = None
-        self.BASE_DIR = self.get_caller_filepath()
 
         self.init_fernet()
         self.init_middleware()
@@ -233,11 +245,8 @@ class SpiderwebRouter(
         )
 
         if self.staticfiles_dirs:
-            if not isinstance(self.staticfiles_dirs, list):
-                self.staticfiles_dirs = [self.staticfiles_dirs]
             for static_dir in self.staticfiles_dirs:
-                static_dir = pathlib.Path(static_dir)
-                if not pathlib.Path(self.BASE_DIR / static_dir).exists():
+                if not static_dir.exists():
                     self.log.error(
                         f"Static files directory '{static_dir!s}' does not exist."
                     )
@@ -252,12 +261,11 @@ class SpiderwebRouter(
                 )
 
         if self.media_dir:
-            self.media_dir = pathlib.Path(self.media_dir)
-            if not pathlib.Path(self.BASE_DIR / self.media_dir).exists():
+            if not self.media_dir.exists():
                 self.log.error(
                     f"Media directory '{self.media_dir!s}' does not exist. Creating."
                 )
-                os.makedirs(self.BASE_DIR / self.media_dir)
+                os.makedirs(self.media_dir)
             if self.debug:
                 self.add_route(rf"/{self.media_url}/<path:filename>", send_file)
             else:
@@ -344,12 +352,6 @@ class SpiderwebRouter(
             return self.fire_response(
                 start_response, request, self.get_error_route(500)(request)
             )
-
-    def get_caller_filepath(self):
-        """Figure out who called us and return their path."""
-        stack = inspect.stack()
-        caller_frame = stack[1]
-        return pathlib.Path(caller_frame.filename).parent.parent
 
     def get_request(self, environ):
         return Request(
