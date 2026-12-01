@@ -2,82 +2,82 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/db/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/caching/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/quickstart/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/authentication/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/routes/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/responses/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/logging/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/management/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/file_uploads/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/asgi/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/csrf/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/static_files/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/sessions/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/cors/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/custom_middleware/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/pydantic/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/gzip/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
   <url>
     <loc>https://itsthejoker.github.io/spiderweb/middleware/security_headers/</loc>
-    <lastmod>2026-12-01T01:00:44Z</lastmod>
+    <lastmod>2026-12-01T14:13:36Z</lastmod>
   </url>
 </urlset>
