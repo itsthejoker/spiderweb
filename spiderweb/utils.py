@@ -1,9 +1,11 @@
 import importlib
 import json
+import os
 import re
 import secrets
 import string
 from http import HTTPStatus
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from spiderweb.exceptions import PayloadTooLarge
@@ -25,6 +27,22 @@ def import_by_string(name):
 def is_safe_path(path: str) -> bool:
     # this cannot possibly catch all issues
     return ".." not in str(path)
+
+
+def resolve_within_root(root: str | Path, filename: str) -> Path | None:
+    """Resolve `filename` against `root`, returning the path only if it stays
+    inside `root`. Returns None for absolute filenames or any path that
+    escapes the root, including through parent components or symlinks.
+    """
+    if not filename or os.path.isabs(filename):
+        return None
+    resolved_root = Path(root).resolve()
+    candidate = (resolved_root / filename).resolve()
+    try:
+        candidate.relative_to(resolved_root)
+    except ValueError:
+        return None
+    return candidate
 
 
 def check_request_body_size(server, size: int) -> None:

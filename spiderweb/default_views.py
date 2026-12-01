@@ -1,8 +1,6 @@
-import os
-
 from spiderweb.exceptions import NotFound
 from spiderweb.response import FileResponse, JsonResponse
-from spiderweb.utils import is_safe_path
+from spiderweb.utils import resolve_within_root
 
 
 def http403(request):
@@ -25,9 +23,16 @@ def http500(request):
 
 def send_file(request, filename: str) -> FileResponse:
     for folder in request.server.staticfiles_dirs:
-        requested_path = request.server.BASE_DIR / folder / filename
-        if os.path.exists(requested_path):
-            if not is_safe_path(requested_path):
-                raise NotFound
+        requested_path = resolve_within_root(request.server.BASE_DIR / folder, filename)
+        if requested_path is not None and requested_path.is_file():
             return FileResponse(filename=requested_path)
+    raise NotFound
+
+
+def send_media_file(request, filename: str) -> FileResponse:
+    requested_path = resolve_within_root(
+        request.server.BASE_DIR / request.server.media_dir, filename
+    )
+    if requested_path is not None and requested_path.is_file():
+        return FileResponse(filename=requested_path)
     raise NotFound
