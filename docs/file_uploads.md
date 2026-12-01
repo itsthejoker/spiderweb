@@ -85,9 +85,11 @@ def upload(request):
 
 ### What does MediaFile.save() do?
 
-- Writes the uploaded content to BASE_DIR / media_dir / filename.
+- Writes the uploaded content inside BASE_DIR / media_dir.
+- The client-supplied filename is treated as malicious, and most extra characters (like slashes) are stripped out of the name.
 - If a file with the same name already exists, a short random suffix is appended before the extension, e.g., photo_[AbCdEf].png.
 - Returns a pathlib.Path to the saved file.
+- Raises ValueError if the filename has no safe basename or resolves outside the media directory.
 
 ### Multiple files with the same name
 
