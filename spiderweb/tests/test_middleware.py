@@ -289,7 +289,7 @@ def test_csrf_trusted_origins():
             "spiderweb.middleware.csrf.CSRFMiddleware",
         ],
         csrf_trusted_origins=[
-            "example.com",
+            "https://example.com",
         ],
     )
     app.add_route("/", form_view_without_csrf, ["GET", "POST"])
@@ -306,7 +306,7 @@ def test_csrf_trusted_origins():
     b_handle.seek(0)
     environ["wsgi.input"] = BufferedReader(b_handle)
 
-    environ["HTTP_ORIGIN"] = "notvalid.com"
+    environ["HTTP_ORIGIN"] = "https://notvalid.com"
     resp = app(environ, start_response)[0].decode(DEFAULT_ENCODING)
     assert "CSRF token is invalid" in resp
 
@@ -315,7 +315,7 @@ def test_csrf_trusted_origins():
     b_handle.seek(0)
     environ["wsgi.input"] = BufferedReader(b_handle)
 
-    environ["HTTP_ORIGIN"] = "example.com"
+    environ["HTTP_ORIGIN"] = "https://example.com"
     resp2 = app(environ, start_response)[0].decode(DEFAULT_ENCODING)
     assert resp2 == '{"name": ["bob"]}'
 

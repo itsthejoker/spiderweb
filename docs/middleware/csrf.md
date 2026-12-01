@@ -87,6 +87,63 @@ def form(request):
 
 With this complete app, it will serve and accept the form. Note towards the bottom of `form.html` the line `{{ csrf_token }}` -- this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed. 
 
+## Trusted origins
+
+`csrf_trusted_origins` defaults to an empty list. Configure complete HTTP or HTTPS
+origins, including the scheme and any non-default port:
+
+```python
+app = SpiderwebRouter(
+    middleware=[
+        "spiderweb.middleware.sessions.SessionMiddleware",
+        "spiderweb.middleware.csrf.CSRFMiddleware",
+    ],
+    csrf_trusted_origins=[
+        "https://forms.example.com",
+        "https://*.partners.example.com",
+        "http://localhost:8000",
+    ],
+)
+```
+
+> [!WARNING]
+> This setting is a CSRF token exemption: a POST whose `Origin` matches a trusted
+> entry is accepted without a CSRF token, even if a supplied token is invalid.
+> Only list origins you control and trust to submit requests using your users'
+> sessions. A wildcard grants this trust to every matching subdomain, including
+> nested subdomains. Do not use it for domains with untrusted tenants or content.
+> This is not authentication, authorization, or a CORS configuration.
+
+Matching compares the complete scheme, hostname, and effective port. Scheme and
+hostname comparisons are case-insensitive. Omitted ports mean 80 for HTTP and 443
+for HTTPS, so `https://forms.example.com:443` matches
+`https://forms.example.com`, but HTTP and other ports do not. IPv4 addresses and
+bracketed IPv6 addresses are supported. Use ASCII hostnames (Punycode for
+internationalized domain names).
+
+Only a leading `*.` hostname wildcard is supported. For example,
+`https://*.partners.example.com` matches `https://one.partners.example.com` and
+`https://one.two.partners.example.com`, but not `https://partners.example.com` or
+`https://one.partners.example.com.attacker.invalid`. Add the base domain
+separately if it should also be trusted. Wildcards are not supported for IP
+addresses.
+
+Origins cannot contain credentials, paths (including a trailing slash), query
+strings, fragments, whitespace, percent escapes, or trailing hostname dots.
+Malformed configuration fails middleware startup checks. Missing, malformed, or
+untrusted `Origin` headers never grant an exemption; those POST requests still
+need a valid session-bound CSRF token. `Host`, `Referer`, and `Referrer` headers
+cannot substitute for `Origin`.
+
+### Updating existing configuration
+
+Bare hostnames and compiled regular expressions are no longer accepted. Replace
+an entry such as `forms.example.com` with `https://forms.example.com`, selecting
+the actual scheme and port used by your application. Replace broad wildcard or
+regex rules with explicit origins or the leading `*.` form above. A list or tuple
+of origin strings is accepted; a single string is not. This change does not alter
+`allowed_hosts` or the CORS allowlist.
+
 ## Marking views as CSRF-Exempt
 
 ```python
