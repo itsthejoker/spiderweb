@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from spiderweb.exceptions import ServerError
 from spiderweb.main import SpiderwebRouter
 from spiderweb.response import (
@@ -46,6 +48,7 @@ def form(request):
 
 
 app = SpiderwebRouter(
+    base_dir=Path(__file__).resolve().parent,
     templates_dirs=["templates"],
     middleware=[
         "spiderweb.middleware.sessions.SessionMiddleware",

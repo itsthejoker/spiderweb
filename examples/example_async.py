@@ -14,6 +14,7 @@ Or as a plain WSGI server (sync handlers still work):
 import asyncio
 import sys
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 from spiderweb.decorators import csrf_exempt
 from spiderweb.exceptions import ServerError
@@ -44,6 +45,7 @@ async def on_shutdown():
 # ---------------------------------------------------------------------------
 
 app = SpiderwebRouter(
+    base_dir=Path(__file__).resolve().parent,
     templates_dirs=["templates"],
     middleware=[
         "spiderweb.middleware.gzip.GzipMiddleware",
