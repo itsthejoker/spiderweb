@@ -23,7 +23,7 @@ def index(request):
     return HttpResponse("HELLO, WORLD!")
 ```
 
-By default, Spiderweb uses an `InMemoryCache` with a time-to-live (TTL) of 60 seconds. `@app.cache()` works too. To change the settings for a particular view, pass them to the decorator:
+When using the `@app.cache` decorator, Spiderweb defaults to an `InMemoryCache` with a time-to-live (TTL) of 60 seconds. (`@app.cache()` works too.) To change the settings for a particular view, pass them to the decorator:
 
 ```python
 @app.route("/news")
@@ -52,7 +52,7 @@ app.include_routegroup(api)
 
 ## what gets cached?
 
-Only successful **200 responses to GET and HEAD requests without a request body** are cached. GET and HEAD have separate cache entries. The decorator doesn't change which methods a route accepts; if you want HEAD support, include it in the route's `allowed_methods`:
+Only successful 200 responses to GET and HEAD requests without a request body are cached. GET and HEAD have separate cache entries. The decorator doesn't change which methods a route accepts; if you want HEAD support, include it in the route's `allowed_methods`:
 
 ```python
 @app.route("/status", allowed_methods=["GET", "HEAD"])
@@ -63,7 +63,7 @@ def status(request):
 
 POST, PUT, PATCH, DELETE, and other methods always run the view when they reach it. Exceptions and non-200 responses are never cached.
 
-The built-in [response types](responses.md) are supported: `HttpResponse`, `JsonResponse`, `RedirectResponse`, `TemplateResponse`, and `FileResponse`. Returning a plain dictionary works too -- it becomes a `JsonResponse`. The status rule still applies, so a normal redirect response is not cached.
+All of the built-in [response types](responses.md) are supported: `HttpResponse`, `JsonResponse`, `RedirectResponse`, `TemplateResponse`, and `FileResponse`. The status rule still applies, so a normal redirect response is not cached.
 
 For a `FileResponse`, the cached response stores the file path, not the file's bytes. Spiderweb reads the file again on each hit, so caching the view doesn't avoid disk reads.
 
@@ -98,9 +98,9 @@ Caching skips the view, not the middleware. Request middleware still runs, and r
 
 Spiderweb takes a snapshot of the response **before response middleware changes it**, and only stores that snapshot after rendering succeeds and the final response passes the cache eligibility checks. Middleware-generated cookies, CSRF values, and gzip output aren't stored and shared between requests. A response that becomes private, sets a cookie, or stops being a 200 during response processing isn't stored.
 
-### templates are a little different
+### templates are a bit different
 
-For a `TemplateResponse`, Spiderweb caches the template definition and the view-provided context, **not the final rendered page**. On a hit, it creates a new template response with the current request and renders again. Request-specific and middleware-provided template context stays fresh.
+For a `TemplateResponse`, Spiderweb caches the template definition and the view-provided context, not the final rendered page. On a hit, it creates a new template response with the current request and renders again. Request-specific and middleware-provided template context stays fresh.
 
 ```python
 from spiderweb.response import TemplateResponse
@@ -178,7 +178,7 @@ from spiderweb.cache import FileCache
 app = SpiderwebRouter(cache=FileCache(path="/var/tmp/myapp-cache", ttl=60, max_size=100))
 ```
 
-The constructor is `FileCache(ttl=60, max_size=None, path=None)`. Use `path=` when choosing a directory to keep things clear. It stores entries on disk and survives server restarts. If you don't pass a path, it uses a `.spidercache` directory in the **current working directory**. Workers must use the same directory to share entries.
+The constructor is `FileCache(ttl=60, max_size=None, path=None)`. Use `path=` when choosing a directory to keep things clear. It stores entries on disk and survives server restarts. If you don't pass a path, it uses a `.spidercache` directory in the current working directory. Workers must use the same directory to share entries.
 
 Entries use JSON with base64-encoded byte values, and disk writes are atomic. Choose a location that your application can read and write, and keep it out of your publicly served files.
 
