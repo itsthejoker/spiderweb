@@ -439,3 +439,136 @@ def test_static_file_with_unsafe_path():
     assert start_response.status.startswith("404")
     assert "NotFound" in body
     assert "Traceback" in body
+
+
+def _debug_app(tmp_path, monkeypatch, **kwargs):
+    """Build a debug router rooted at tmp_path so file routes use a known root."""
+    from spiderweb import SpiderwebRouter
+
+    monkeypatch.setattr(SpiderwebRouter, "get_caller_filepath", lambda self: tmp_path)
+    kwargs.setdefault("db", str(tmp_path / "sw.db"))
+    return setup(**kwargs)
+
+
+def test_static_file_with_absolute_path_returns_404(tmp_path, monkeypatch):
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("secret")
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, staticfiles_dirs=["static"], debug=True
+    )
+    environ["PATH_INFO"] = f"/static//{secret}"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
+
+
+def test_static_file_with_parent_path_returns_404(tmp_path, monkeypatch):
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (tmp_path / "secret.txt").write_text("secret")
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, staticfiles_dirs=["static"], debug=True
+    )
+    environ["PATH_INFO"] = "/static/../secret.txt"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
+
+
+def test_static_file_with_escaping_symlink_returns_404(tmp_path, monkeypatch):
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("secret")
+    (static_dir / "evil.txt").symlink_to(secret)
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, staticfiles_dirs=["static"], debug=True
+    )
+    environ["PATH_INFO"] = "/static/evil.txt"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
+
+
+def test_static_file_valid_path_still_served(tmp_path, monkeypatch):
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (static_dir / "ok.txt").write_text("hi")
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, staticfiles_dirs=["static"], debug=True
+    )
+    environ["PATH_INFO"] = "/static/ok.txt"
+
+    assert app(environ, start_response) == [b"hi"]
+
+
+def test_media_file_served_from_media_root(tmp_path, monkeypatch):
+    media_dir = tmp_path / "media"
+    media_dir.mkdir()
+    (media_dir / "upload.txt").write_text("media-hi")
+    # same filename in the static root must not be what gets served
+    static_dir = tmp_path / "static"
+    static_dir.mkdir()
+    (static_dir / "upload.txt").write_text("static-hi")
+
+    app, environ, start_response = _debug_app(
+        tmp_path,
+        monkeypatch,
+        staticfiles_dirs=["static"],
+        media_dir="media",
+        debug=True,
+    )
+    environ["PATH_INFO"] = "/media/upload.txt"
+
+    assert app(environ, start_response) == [b"media-hi"]
+
+
+def test_media_file_with_absolute_path_returns_404(tmp_path, monkeypatch):
+    media_dir = tmp_path / "media"
+    media_dir.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("secret")
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, media_dir="media", debug=True
+    )
+    environ["PATH_INFO"] = f"/media//{secret}"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
+
+
+def test_media_file_with_parent_path_returns_404(tmp_path, monkeypatch):
+    media_dir = tmp_path / "media"
+    media_dir.mkdir()
+    (tmp_path / "secret.txt").write_text("secret")
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, media_dir="media", debug=True
+    )
+    environ["PATH_INFO"] = "/media/../secret.txt"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
+
+
+def test_media_file_with_escaping_symlink_returns_404(tmp_path, monkeypatch):
+    media_dir = tmp_path / "media"
+    media_dir.mkdir()
+    secret = tmp_path / "secret.txt"
+    secret.write_text("secret")
+    (media_dir / "evil.txt").symlink_to(secret)
+
+    app, environ, start_response = _debug_app(
+        tmp_path, monkeypatch, media_dir="media", debug=True
+    )
+    environ["PATH_INFO"] = "/media/evil.txt"
+
+    app(environ, start_response)
+    assert start_response.status.startswith("404")
