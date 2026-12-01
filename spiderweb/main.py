@@ -33,6 +33,7 @@ from spiderweb.default_views import (
     http405,  # noqa: F401
     http500,  # noqa: F401
     send_file,
+    send_media_file,
 )
 from spiderweb.exceptions import (
     APIError,
@@ -259,7 +260,7 @@ class SpiderwebRouter(
                 )
                 os.makedirs(self.BASE_DIR / self.media_dir)
             if self.debug:
-                self.add_route(rf"/{self.media_url}/<path:filename>", send_file)
+                self.add_route(rf"/{self.media_url}/<path:filename>", send_media_file)
             else:
                 self.log.warning(
                     "`media_dir` is set, but `debug` is set to FALSE."
