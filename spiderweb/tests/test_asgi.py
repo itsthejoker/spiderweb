@@ -190,3 +190,57 @@ async def test_wsgi_still_works_alongside_asgi():
     body_iter = app(environ, start_response)
     assert start_response.status.startswith("200")
     assert b"".join(body_iter) == b"wsgi ok"
+
+
+@pytest.mark.asyncio
+async def test_asgi_logout_revokes_old_session_cookie(tmp_path):
+    """Replaying the pre-logout cookie over ASGI must not authenticate (F02)."""
+    from spiderweb.authentication import login, logout
+    from spiderweb.middleware.sessions import SessionMiddleware
+    from spiderweb.models import User
+
+    # isolated db: the shared spiderweb-tests.db must not accumulate Session rows
+    app, _, _ = setup(db=str(tmp_path / "asgi-logout.db"))
+    app.middleware = [SessionMiddleware(app)]
+    db = app.get_db_session()
+    user = User(username="asgi-logout", email="asgi@example.com")
+    user.set_password("pass")
+    db.add(user)
+    db.commit()
+
+    @app.route("/login")
+    def login_view(request):
+        login(request, user)
+        return HttpResponse("logged in")
+
+    @app.route("/check")
+    def check_view(request):
+        if request.user.is_authenticated:
+            return HttpResponse(f"user: {request.user.username}")
+        return HttpResponse("anonymous")
+
+    @app.route("/logout")
+    def logout_view(request):
+        logout(request)
+        return HttpResponse("logged out")
+
+    async with _client(app.asgi_app) as client:
+        resp = await client.get("/login")
+        assert resp.status_code == 200
+        old_cookie = resp.headers["set-cookie"].split(";")[0]
+
+        resp = await client.get("/check")
+        assert resp.text == "user: asgi-logout"
+
+        resp = await client.get("/logout")
+        assert resp.text == "logged out"
+
+        resp = await client.get("/check")
+        assert resp.text == "anonymous"
+
+    # Replay the old cookie with a fresh client (no jar interference)
+    async with _client(app.asgi_app) as client2:
+        resp = await client2.get("/check", headers={"Cookie": old_cookie})
+        assert resp.text == "anonymous"
+
+    db.close()

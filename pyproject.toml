@@ -41,6 +41,8 @@ dependencies = [
 [project.optional-dependencies]
 pydantic = ["pydantic>=2.8.2,<3"]
 asgi = ["uvicorn>=0.30.0"]
+memcached = ["pylibmc>=1.8.0"]
+redis = ["redis>=8.2.0"]
 
 [build-system]
 requires = ["hatchling"]
