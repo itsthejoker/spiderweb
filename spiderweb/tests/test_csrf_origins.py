@@ -1,9 +1,13 @@
 import re
+from io import BytesIO
+from wsgiref.util import setup_testing_defaults
 
+import httpx
 import pytest
 
-from spiderweb import SpiderwebRouter, StartupErrors
-from spiderweb.tests.helpers import RequestFactory
+from spiderweb import HttpResponse, SpiderwebRouter, StartupErrors
+from spiderweb.exceptions import CSRFError
+from spiderweb.tests.helpers import RequestFactory, StartResponse
 
 
 @pytest.fixture
@@ -179,3 +183,113 @@ def test_configured_origins_are_normalized(tmp_path, configured, origin):
 
     assert app.middleware[1].is_trusted_origin(request) is True
     app.db_engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("origin", "trusted"),
+    [
+        ("https://trusted.example", True),
+        ("https://trusted.example:443", True),
+        ("https://one.partners.example", True),
+        ("https://one.two.partners.example", True),
+        ("https://trusted.example.attacker.invalid", False),
+        ("https://trusted.example:443.attacker.invalid", False),
+        ("https://trusted.example@attacker.invalid", False),
+        ("http://trusted.example", False),
+        ("https://trusted.example:444", False),
+        ("https://partners.example", False),
+        ("https://one.partners.example.attacker.invalid", False),
+        ("null", False),
+        (None, False),
+    ],
+)
+@pytest.mark.parametrize("token", [None, "invalid-token"])
+@pytest.mark.parametrize("protocol", ["wsgi", "asgi"])
+@pytest.mark.asyncio
+async def test_post_origin_exemption(csrf_app, origin, trusted, token, protocol):
+    calls = []
+
+    @csrf_app.route("/", allowed_methods=["POST"])
+    def protected_view(request):
+        calls.append(request)
+        return HttpResponse("accepted")
+
+    headers = {}
+    if origin is not None:
+        headers["Origin"] = origin
+    if token is not None:
+        headers["X-CSRF-Token"] = token
+
+    if protocol == "wsgi":
+        environ = {}
+        setup_testing_defaults(environ)
+        environ["REQUEST_METHOD"] = "POST"
+        environ["HTTP_USER_AGENT"] = "test-client"
+        environ["REMOTE_ADDR"] = "127.0.0.1"
+        environ["wsgi.input"] = BytesIO()
+        environ.update(
+            {
+                f"HTTP_{name.upper().replace('-', '_')}": value
+                for name, value in headers.items()
+            }
+        )
+        start_response = StartResponse()
+        body = b"".join(csrf_app(environ, start_response))
+        assert start_response.status.startswith("200" if trusted else "403")
+        assert (body == b"accepted") is trusted
+    else:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=csrf_app.asgi_app),
+            base_url="http://testserver",
+        ) as client:
+            if trusted:
+                response = await client.post("/", headers=headers)
+                assert response.status_code == 200
+                assert response.text == "accepted"
+            else:
+                with pytest.raises(CSRFError):
+                    await client.post("/", headers=headers)
+
+    assert len(calls) == int(trusted)
+
+
+@pytest.mark.parametrize("protocol", ["wsgi", "asgi"])
+@pytest.mark.asyncio
+async def test_untrusted_or_missing_origin_still_accepts_valid_session_token(
+    csrf_app, protocol
+):
+    @csrf_app.route("/", allowed_methods=["GET", "POST"])
+    def protected_view(request):
+        return HttpResponse("accepted")
+
+    if protocol == "wsgi":
+        environ = {}
+        setup_testing_defaults(environ)
+        environ["HTTP_USER_AGENT"] = "test-client"
+        environ["REMOTE_ADDR"] = "127.0.0.1"
+        start_response = StartResponse()
+        csrf_app(environ, start_response)
+        headers = start_response.get_headers()
+        environ["HTTP_COOKIE"] = headers["set-cookie"].split(";", 1)[0]
+        environ["HTTP_X_CSRF_TOKEN"] = headers["x-csrf-token"]
+        environ["REQUEST_METHOD"] = "POST"
+        for origin in [None, "https://trusted.example.attacker.invalid", "null"]:
+            if origin is not None:
+                environ["HTTP_ORIGIN"] = origin
+            environ["wsgi.input"] = BytesIO()
+            assert b"".join(csrf_app(environ, start_response)) == b"accepted"
+            assert start_response.status.startswith("200")
+    else:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=csrf_app.asgi_app),
+            base_url="http://testserver",
+        ) as client:
+            response = await client.get("/")
+            token = response.headers["x-csrf-token"]
+            for origin in [None, "https://trusted.example.attacker.invalid", "null"]:
+                headers = {"X-CSRF-Token": token}
+                if origin is not None:
+                    headers["Origin"] = origin
+                response = await client.post("/", headers=headers)
+                assert response.status_code == 200
+                assert response.text == "accepted"
