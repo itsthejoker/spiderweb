@@ -296,6 +296,10 @@ def test_csrf_trusted_origins():
 
     environ["HTTP_USER_AGENT"] = "hi"
     environ["REMOTE_ADDR"] = "1.1.1.1"
+    app(environ, start_response)
+    headers = start_response.get_headers()
+    environ["HTTP_COOKIE"] = headers["set-cookie"].split(";", 1)[0]
+    environ["HTTP_X_CSRF_TOKEN"] = headers["x-csrf-token"]
     environ["CONTENT_TYPE"] = "application/x-www-form-urlencoded"
     environ["REQUEST_METHOD"] = "POST"
 
