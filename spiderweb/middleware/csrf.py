@@ -133,10 +133,14 @@ class CSRFMiddleware(SpiderwebMiddleware):
 
     CSRF_EXPIRY = 60 * 60  # 1 hour
 
-    def is_trusted_origin(self, request) -> bool:
-        origin = _parse_origin(request.headers.get("http_origin"))
-        if origin is None:
+    def _is_allowed_origin(self, request: Request, value: str | None) -> bool:
+        origin = _parse_origin(value)
+        if origin is None or not self.server.check_valid_host(request):
             return False
+        request_scheme = request.environ.get("wsgi.url_scheme", "http")
+        request_host = dict.get(request.headers, "http_host")
+        if origin == _parse_origin(f"{request_scheme}://{request_host}"):
+            return True
         scheme, hostname, port, _ = origin
         for trusted_origin in self.server.csrf_trusted_origins:
             trusted = _parse_origin(trusted_origin, allow_subdomains=True)
@@ -152,23 +156,46 @@ class CSRFMiddleware(SpiderwebMiddleware):
                 return True
         return False
 
+    def is_trusted_origin(self, request) -> bool:
+        return self._is_allowed_origin(
+            request, dict.get(request.headers, "http_origin")
+        )
+
+    def _is_valid_referer(self, request: Request) -> bool:
+        referer = dict.get(request.headers, "http_referer")
+        if not isinstance(referer, str) or not referer:
+            return False
+        if any(ord(character) <= 32 or character == "\\" for character in referer):
+            return False
+        try:
+            parsed = urlsplit(referer)
+        except ValueError:
+            return False
+        if parsed.scheme != "https":
+            return False
+        return self._is_allowed_origin(request, f"{parsed.scheme}://{parsed.netloc}")
+
     def process_request(self, request: Request) -> HttpResponse | None:
-        if request.method == "POST":
-            if hasattr(request.handler, "csrf_exempt"):  # noqa: SIM102
-                if request.handler.csrf_exempt is True:
-                    return
+        if request.method in {"GET", "HEAD", "OPTIONS", "TRACE"}:
+            return None
+        if getattr(request.handler, "csrf_exempt", False) is True:
+            return None
 
-            csrf_token = (
-                request.headers.get("x-csrf-token")
-                or request.GET.get("csrf_token")
-                or request.POST.get("csrf_token")
-            )
-
+        if dict.__contains__(request.headers, "http_origin"):
             if not self.is_trusted_origin(request):
-                if self.is_csrf_valid(request, csrf_token):
-                    return None
-                else:
-                    raise CSRFError()
+                raise CSRFError()
+        elif request.environ.get(
+            "wsgi.url_scheme"
+        ) == "https" and not self._is_valid_referer(request):
+            raise CSRFError()
+
+        csrf_token = (
+            request.headers.get("x-csrf-token")
+            or request.GET.get("csrf_token")
+            or request.POST.get("csrf_token")
+        )
+        if not self.is_csrf_valid(request, csrf_token):
+            raise CSRFError()
         return None
 
     def process_response(self, request: Request, response: HttpResponse) -> None:
