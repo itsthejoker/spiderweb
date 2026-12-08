@@ -1,12 +1,11 @@
-import os
+from pathlib import Path
 
 from pytest import fixture
 
 
-@fixture(autouse=True, scope="session")
+@fixture(scope="session")
 def db():
-    if os.path.exists("spiderweb-tests.db"):
-        os.remove("spiderweb-tests.db")
+    database = Path(__file__).with_name("spiderweb-tests.db")
+    database.unlink(missing_ok=True)
     yield
-    if os.path.exists("spiderweb-tests.db"):
-        os.remove("spiderweb-tests.db")
+    database.unlink(missing_ok=True)

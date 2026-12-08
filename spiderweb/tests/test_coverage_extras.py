@@ -7,6 +7,8 @@ import pytest
 
 from spiderweb.tests.helpers import RequestFactory, setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 # ---------------------------------------------------------------------------
 # middleware/base.py line 51: SpiderwebMiddleware.on_error default returns None
 # ---------------------------------------------------------------------------

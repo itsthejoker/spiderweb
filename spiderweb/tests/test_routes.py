@@ -5,6 +5,8 @@ from spiderweb.response import HttpResponse
 from spiderweb.routes import View
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def test_view_init() -> None:
     view = View()

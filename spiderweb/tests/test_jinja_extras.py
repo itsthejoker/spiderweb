@@ -1,6 +1,10 @@
+import pytest
+
 from spiderweb.constants import DEFAULT_ENCODING
 from spiderweb.response import TemplateResponse
 from spiderweb.tests.helpers import setup
+
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
 
 
 def test_str_template_with_static_tag():

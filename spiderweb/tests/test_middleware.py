@@ -30,6 +30,8 @@ from spiderweb.tests.views_for_tests import (
     unauthorized_view,
 )
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def index(request):
     if "value" in request.SESSION:

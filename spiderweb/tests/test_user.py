@@ -1,9 +1,13 @@
 from datetime import datetime
 
+import pytest
+
 from spiderweb.models.user import User
 from spiderweb.tests.helpers import setup
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_user_creation():
     app, _environ, _start_response = setup()
     db = app.get_db_session()
@@ -83,6 +87,8 @@ def test_invalid_hash():
     assert user.check_password("test") is False
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_user_permissions():
     app, _environ, _start_response = setup()
     db = app.get_db_session()
@@ -105,6 +111,8 @@ def test_user_permissions():
     db.close()
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_add_permission_to_existing_user():
     app, _environ, _start_response = setup()
     db = app.get_db_session()
@@ -128,6 +136,8 @@ def test_add_permission_to_existing_user():
     db.close()
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_remove_permission_from_existing_user():
     app, _environ, _start_response = setup()
     db = app.get_db_session()

@@ -1,6 +1,10 @@
+import pytest
+
 from spiderweb.authentication import authenticate, login, logout
 from spiderweb.models.user import AnonymousUser, User
 from spiderweb.tests.helpers import setup
+
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
 
 
 def test_authenticate():

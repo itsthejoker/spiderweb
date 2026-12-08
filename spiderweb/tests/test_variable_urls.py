@@ -9,6 +9,8 @@ from spiderweb.response import (
 )
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 @given(st.text())
 def test_str_converter(text):
