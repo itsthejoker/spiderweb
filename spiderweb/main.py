@@ -42,6 +42,7 @@ from spiderweb.exceptions import (
     SpiderwebException,
     SpiderwebNetworkException,
 )
+from spiderweb.hosts import compile_allowed_hosts, is_allowed_host
 from spiderweb.jinja_core import SpiderwebEnvironment, create_template_environment
 from spiderweb.local_server import LocalServerMixin
 from spiderweb.middleware import MiddlewareMixin
@@ -49,7 +50,7 @@ from spiderweb.request import Request
 from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
 from spiderweb.routes import RoutesMixin
 from spiderweb.secrets import FernetMixin
-from spiderweb.utils import convert_url_to_regex, get_http_status_by_code
+from spiderweb.utils import get_http_status_by_code
 
 console_logger = logging.getLogger(__name__)
 # Configure only our own logger — never call logging.basicConfig(), which
@@ -148,8 +149,8 @@ class SpiderwebRouter(
         self._middleware: list[str] = middleware or []
         self.middleware: list[Callable] = []
         self.secret_key = secret_key if secret_key else self.generate_key()
-        self._allowed_hosts = allowed_hosts or ["*"]
-        self.allowed_hosts = [convert_url_to_regex(i) for i in self._allowed_hosts]
+        self._allowed_hosts = ["*"] if allowed_hosts is None else allowed_hosts
+        self.allowed_hosts = compile_allowed_hosts(self._allowed_hosts)
 
         self.cors_allowed_origins = cors_allowed_origins or []
         self.cors_allowed_origin_regexes = cors_allowed_origin_regexes or []
@@ -442,13 +443,9 @@ class SpiderwebRouter(
             )
 
     def check_valid_host(self, request) -> bool:
-        host = request.headers.get("http_host")
-        if not host:
-            return False
-        for option in self.allowed_hosts:
-            if re.match(option, host):
-                return True
-        return False
+        return is_allowed_host(
+            dict.get(request.headers, "http_host"), self.allowed_hosts
+        )
 
     def __call__(self, environ, start_response, *args, **kwargs):
         """Entry point for WSGI apps."""
