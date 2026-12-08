@@ -13,7 +13,9 @@ Spiderweb is intentionally ORM-agnostic. Internally, it now uses Advanced Alchem
 
 ## Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup
 
-By default, Spiderweb creates and uses `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+By default, Spiderweb is configured to use `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+
+Constructing `SpiderwebRouter` or starting a server does not create database tables.
 
 You can change the database by passing the `db` argument to `SpiderwebRouter` as any of the following:
 
@@ -37,6 +39,17 @@ app = SpiderwebRouter(db=engine)
 # Or pass a full URL string
 app = SpiderwebRouter(db="sqlite:///./local.db")
 ```
+
+### setting up tables
+
+Choose one setup path before making database queries or starting workers:
+
+- **Migration-managed databases:** run `web makemigrations`, review the generated migration, then run `web migrate`. Apply migrations once before starting WSGI or ASGI workers, not in each worker's startup code.
+- **Disposable development or test databases without migrations:** run [`web initdb`](management.md#initdb) once. In a test or one-time setup script, you can call `app.create_tables()` explicitly instead.
+
+`app.create_tables()` creates missing tables for models registered with `spiderweb.db.Base`, including application models. Import your models before running setup. It does not alter or drop existing tables or record migration history. Both setup methods refuse migration-managed databases; `web initdb` also refuses apps whose configured migrations directory exists.
+
+Do not put `app.create_tables()` at module scope or in worker startup hooks. If an existing database has no migration history, follow [adopting an existing database](management.md#adopting-an-existing-database) rather than trying to bootstrap it again.
 
 ## Option 2: Bring your own ORM
 
@@ -66,7 +79,7 @@ If your application requires a database not supported by SQLAlchemy or you prefe
 
 ## Migrations
 
-Migrations are handled using `alembic`, which is already installed for you. Use the management `web` commands to create and apply migrations. See the below commands for more information. 
+Migrations are handled using `alembic`, which is already installed for you. Use `web makemigrations` to generate changes and `web migrate` to apply them before starting your workers. Importing the app and starting a server never apply migrations or automatically stamp an existing database.
 
 [!ref `makemigrations` management command](/management.md#makemigrations)
 [!ref `migrate` management command](/management.md#migrate)

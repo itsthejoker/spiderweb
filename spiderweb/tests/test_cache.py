@@ -24,6 +24,7 @@ from spiderweb.tests.helpers import StartResponse
 @pytest.fixture
 def app(tmp_path):
     router = SpiderwebRouter(db=str(tmp_path / "cache-tests.db"))
+    router.create_tables()
     yield router
     router.db_engine.dispose()
 
@@ -89,6 +90,7 @@ def test_backend_selection_and_persistence(tmp_path, backend_type):
     options = {"path": tmp_path / "files"} if backend_type is FileCache else {}
     backend = backend_type(**options)
     router = SpiderwebRouter(cache=backend, db=str(tmp_path / "cache.db"))
+    router.create_tables()
     assert router.cache_backend is backend
     calls = []
 

@@ -26,18 +26,20 @@ app = SpiderwebRouter(
     ],
 )
 
-# Set up DB and test user/profile
-db = app.get_db_session()
-Base.metadata.create_all(db.get_bind())
 
-if not db.query(User).filter_by(username="testuser").first():
-    u = User(username="testuser", email="test@example.com")
-    u.set_password("password")
-    p = Profile(user=u, bio="Caveman like code. Code good.")
-    db.add(u)
-    db.add(p)
-    db.commit()
-db.close()
+@app.command("seed")
+def seed_database(app, args, extra):
+    with app.get_db_session() as db:
+        user = db.query(User).filter_by(username="testuser").first()
+        if user is None:
+            user = User(username="testuser", email="test@example.com")
+            user.set_password("password")
+            db.add(user)
+            db.flush()
+        if not db.query(Profile).filter_by(user_id=user.id).first():
+            db.add(Profile(user=user, bio="Caveman like code. Code good."))
+        db.commit()
+
 
 HTML_TEMPLATE = """
 <!DOCTYPE html>

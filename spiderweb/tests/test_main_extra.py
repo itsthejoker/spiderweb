@@ -42,7 +42,8 @@ def test_router_default_db_path(tmp_path):
     """SpiderwebRouter without db= uses spiderweb.db relative to BASE_DIR."""
     app = SpiderwebRouter(base_dir=tmp_path)
     db_path = tmp_path / "spiderweb.db"
-    assert db_path.exists()
+    assert app.db_engine.url.database == str(db_path)
+    assert not db_path.exists()
     app.db_engine.dispose()
 
 

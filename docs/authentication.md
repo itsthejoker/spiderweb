@@ -133,4 +133,4 @@ def publish(request):
 
 ## Full example
 
-There's a complete, runnable version of all of this in the repo at `example_auth.py` -- spin it up with `python example_auth.py` and log in with `testuser` / `password`.
+There's a complete, runnable version of all of this in the repo at `examples/example_auth.py`. Follow [the example setup instructions](management.md#running-the-authentication-examples) to initialize the database, seed the test user, and start the server. Then log in with `testuser` / `password`.

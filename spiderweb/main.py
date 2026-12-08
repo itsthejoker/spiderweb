@@ -14,6 +14,7 @@ from wsgiref.simple_server import WSGIServer
 
 from jinja2 import BaseLoader
 from sqlalchemy import create_engine
+from sqlalchemy import inspect as inspect_database
 from sqlalchemy.engine import Engine
 
 from spiderweb.cache import BaseCache, CacheMixin
@@ -217,8 +218,6 @@ class SpiderwebRouter(
             self.db_engine = create_sqlite_engine(self.BASE_DIR / "spiderweb.db")
 
         self.db_session_factory = create_session_factory(self.db_engine)
-        # Create internal tables (e.g., sessions)
-        Base.metadata.create_all(self.db_engine)
         # Ensure engine is disposed at process exit to avoid ResourceWarning under coverage
         atexit.register(self.db_engine.dispose)
         self.init_cache(cache, cache_ttl)
@@ -365,6 +364,15 @@ class SpiderwebRouter(
     def get_db_session(self):
         """Return a new SQLAlchemy session bound to the application's engine."""
         return self.db_session_factory()
+
+    def create_tables(self) -> None:
+        with self.db_engine.begin() as connection:
+            if inspect_database(connection).has_table("alembic_version"):
+                raise ConfigError(
+                    "This database is managed by Alembic. Use 'web migrate' "
+                    "instead of creating tables directly."
+                )
+            Base.metadata.create_all(connection)
 
     def command(self, name: str) -> Callable:
         """Register a custom management command callable for the CLI.

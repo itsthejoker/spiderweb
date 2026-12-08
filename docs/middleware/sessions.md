@@ -39,10 +39,16 @@ if __name__ == "__main__":
     app.start()
 ```
 
-If you drop this into a new file and call it with `python yourfile.py`, you should see two things:
+Save this as `yourfile.py` and set up its database before starting the server. For a disposable development database without migrations, run:
 
-- there is a new file created called `spiderweb.db`
-- if you open your browser and navigate to http://localhost:8000 and refresh the page a few times, the number should increment
+```shell
+web --app yourfile:app initdb
+python yourfile.py
+```
+
+`initdb` creates the tables in the default `spiderweb.db`; startup does not. For migration-managed apps, follow [database setup](../db.md#setting-up-tables) instead.
+
+Open your browser and navigate to http://localhost:8000. Refresh the page a few times, and the number should increment.
 
 Use the session object to keep track of anything you need to!
 
