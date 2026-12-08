@@ -137,6 +137,66 @@ back. To move data to a new root, stop your app and perform that transfer
 separately; pointing at a different root otherwise creates a new database rather
 than opening the old one.
 
+## allowed hosts
+
+Set `allowed_hosts` to the hostnames your app should answer to. This works the
+same way with WSGI and ASGI:
+
+```python
+app = SpiderwebRouter(
+    allowed_hosts=["example.com", "*.example.com", "localhost:8000", "[::1]:8000"],
+)
+```
+
+- `"example.com"` allows that exact hostname, with or without a valid port. It
+  does not allow `example.com.attacker.invalid` or subdomains.
+- `"*.example.com"` allows one or more subdomain levels, such as
+  `app.example.com` and `preview.app.example.com`, but not `example.com` itself.
+  Only a leading `*.` wildcard is supported, and it cannot target an IP address.
+- Adding a port, such as `"localhost:8000"`, requires that explicit port in the
+  request. Without a configured port, any valid port is allowed. Port numbers
+  range from 0 to 65535; leading zeros do not change their value.
+- IPv4 addresses work like hostnames. Put IPv6 addresses in brackets, such as
+  `"[::1]"` or `"[2001:db8::1]:8000"`.
+
+Hostname comparisons ignore case, and equivalent IPv6 spellings match. Use ASCII
+hostnames, including Punycode for internationalized names. Do not include a
+scheme, path, trailing dot, or user information. Invalid rules raise
+`ConfigError` when the router is created.
+
+Omitting `allowed_hosts` (or passing `None`) defaults to `["*"]`, which accepts
+any well-formed host. An empty list rejects every host. For production, list your
+actual hosts instead of using `"*"`.
+
+Advanced rules can use compiled Python regular expressions:
+
+```python
+import re
+
+app = SpiderwebRouter(
+    allowed_hosts=[re.compile(r"(?:app|preview)\.example\.com(?::[0-9]+)?")],
+)
+```
+
+Regexes must match the **entire** normalized host, including any supplied port.
+They receive lowercase hostnames, compressed bracketed IPv6, and port numbers
+without leading zeros. Regex flags are preserved. Plain strings are not regexes.
+
+Missing, malformed, or disallowed `Host` values are rejected before your view
+runs. Even `"*"` and permissive regexes do not allow whitespace, control
+characters, comma-separated hosts, invalid ports, or URL-shaped values.
+Spiderweb checks `Host`, not `X-Forwarded-Host` or `Forwarded`; configure your
+proxy to pass the intended host. This setting controls request destinations, not
+CSRF or CORS trust.
+
+### upgrading host rules
+
+Older releases accepted hostname prefixes and regex-like characters in string
+rules. Replace those with exact hosts, leading `*.` wildcards, or deliberately
+compiled regexes. Compiled regexes no longer match only a prefix; include any
+optional port explicitly. An empty allowlist now denies all hosts rather than
+falling back to `"*"`.
+
 ## debug mode
 
 Pass `debug=True` when creating your app to get more information when something goes wrong:

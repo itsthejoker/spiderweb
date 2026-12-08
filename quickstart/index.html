@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850018521829">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850021508732">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850018521829" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850021508732" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850018521829" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850021508732" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850018521829" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850018521829" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850021508732" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850021508732" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -317,6 +317,64 @@ The same explicit absolute paths can be used with earlier versions when rolling
 back. To move data to a new root, stop your app and perform that transfer
 separately; pointing at a different root otherwise creates a new database rather
 than opening the old one.</p>
+<h2 id="allowed-hosts">allowed hosts</h2>
+<p>Set <code translate="no" v-pre>allowed_hosts</code> to the hostnames your app should answer to. This works the
+same way with WSGI and ASGI:</p>
+<div id="allowed-hosts-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">app = SpiderwebRouter(
+    allowed_hosts=[&quot;example.com&quot;, &quot;*.example.com&quot;, &quot;localhost:8000&quot;, &quot;[::1]:8000&quot;],
+)</code></pre>
+</doc-codeblock></div>
+<ul>
+<li>
+<p><code translate="no" v-pre>&quot;example.com&quot;</code> allows that exact hostname, with or without a valid port. It
+does not allow <code translate="no" v-pre>example.com.attacker.invalid</code> or subdomains.</p>
+</li>
+<li>
+<p><code translate="no" v-pre>&quot;*.example.com&quot;</code> allows one or more subdomain levels, such as
+<code translate="no" v-pre>app.example.com</code> and <code translate="no" v-pre>preview.app.example.com</code>, but not <code translate="no" v-pre>example.com</code> itself.
+Only a leading <code translate="no" v-pre>*.</code> wildcard is supported, and it cannot target an IP address.</p>
+</li>
+<li>
+<p>Adding a port, such as <code translate="no" v-pre>&quot;localhost:8000&quot;</code>, requires that explicit port in the
+request. Without a configured port, any valid port is allowed. Port numbers
+range from 0 to 65535; leading zeros do not change their value.</p>
+</li>
+<li>
+<p>IPv4 addresses work like hostnames. Put IPv6 addresses in brackets, such as
+<code translate="no" v-pre>&quot;[::1]&quot;</code> or <code translate="no" v-pre>&quot;[2001:db8::1]:8000&quot;</code>.</p>
+</li>
+</ul>
+<p>Hostname comparisons ignore case, and equivalent IPv6 spellings match. Use ASCII
+hostnames, including Punycode for internationalized names. Do not include a
+scheme, path, trailing dot, or user information. Invalid rules raise
+<code translate="no" v-pre>ConfigError</code> when the router is created.</p>
+<p>Omitting <code translate="no" v-pre>allowed_hosts</code> (or passing <code translate="no" v-pre>None</code>) defaults to <code translate="no" v-pre>[&quot;*&quot;]</code>, which accepts
+any well-formed host. An empty list rejects every host. For production, list your
+actual hosts instead of using <code translate="no" v-pre>&quot;*&quot;</code>.</p>
+<p>Advanced rules can use compiled Python regular expressions:</p>
+<div id="allowed-hosts-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">import re
+
+app = SpiderwebRouter(
+    allowed_hosts=[re.compile(r&quot;(?:app|preview)\.example\.com(?::[0-9]+)?&quot;)],
+)</code></pre>
+</doc-codeblock></div>
+<p>Regexes must match the <strong>entire</strong> normalized host, including any supplied port.
+They receive lowercase hostnames, compressed bracketed IPv6, and port numbers
+without leading zeros. Regex flags are preserved. Plain strings are not regexes.</p>
+<p>Missing, malformed, or disallowed <code translate="no" v-pre>Host</code> values are rejected before your view
+runs. Even <code translate="no" v-pre>&quot;*&quot;</code> and permissive regexes do not allow whitespace, control
+characters, comma-separated hosts, invalid ports, or URL-shaped values.
+Spiderweb checks <code translate="no" v-pre>Host</code>, not <code translate="no" v-pre>X-Forwarded-Host</code> or <code translate="no" v-pre>Forwarded</code>; configure your
+proxy to pass the intended host. This setting controls request destinations, not
+CSRF or CORS trust.</p>
+<h3 id="upgrading-host-rules">upgrading host rules</h3>
+<p>Older releases accepted hostname prefixes and regex-like characters in string
+rules. Replace those with exact hosts, leading <code translate="no" v-pre>*.</code> wildcards, or deliberately
+compiled regexes. Compiled regexes no longer match only a prefix; include any
+optional port explicitly. An empty allowlist now denies all hosts rather than
+falling back to <code translate="no" v-pre>&quot;*&quot;</code>.</p>
 <h2 id="debug-mode">debug mode</h2>
 <p>Pass <code translate="no" v-pre>debug=True</code> when creating your app to get more information when something goes wrong:</p>
 <div id="debug-mode-code-1" class="codeblock-wrapper"><doc-codeblock>
