@@ -405,7 +405,7 @@ class TestGzipMiddleware:
         environ["HTTP_USER_AGENT"] = "hi"
         environ["REMOTE_ADDR"] = "/"
         environ["REQUEST_METHOD"] = "GET"
-        assert str(app(environ, start_response)[0]).startswith("b'\\x1f\\x8b\\x08")
+        assert app(environ, start_response)[0].startswith(b"\x1f\x8b\x08")
         assert "content-encoding" in start_response.get_headers()
 
     def test_not_enabled_on_error_response(self):
