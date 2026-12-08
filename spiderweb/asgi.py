@@ -12,7 +12,7 @@ from spiderweb.exceptions import (
     SpiderwebException,
     SpiderwebNetworkException,
 )
-from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
+from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.utils import check_request_body_size
 
 
@@ -195,8 +195,11 @@ class ASGIHandler:
             router.log.error(f"NoResponseError: view {handler!r} returned None")
             return
 
-        if isinstance(resp, dict):
-            resp = JsonResponse(data=resp)
+        if not isinstance(resp, HttpResponse):
+            router.log.error(
+                f"Views must return an HttpResponse instance, got {type(resp).__name__}."
+            )
+            resp = router.get_error_route(500)(request)
 
         # 6. Post-request middleware (async-aware)
         await router.process_response_middleware_async(request, resp)
