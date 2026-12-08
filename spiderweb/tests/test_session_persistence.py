@@ -1,5 +1,7 @@
 from datetime import datetime
 
+import pytest
+
 from spiderweb.authentication import login, logout
 from spiderweb.middleware.sessions import SessionMiddleware
 from spiderweb.models import User
@@ -7,6 +9,8 @@ from spiderweb.response import HttpResponse
 from spiderweb.tests.helpers import setup
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_session_persistence_login_logout():
     app, environ, start_response = setup()
     app.middleware = [SessionMiddleware(app)]
@@ -144,6 +148,8 @@ def test_logout_deletes_existing_session_row(tmp_path):
     db.close()
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_login_invalidates_pre_login_session_cookie():
     """Session fixation: a cookie known before login must not authenticate after."""
     app, environ, start_response = setup()

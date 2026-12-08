@@ -7,6 +7,8 @@ from spiderweb import HttpResponse
 from spiderweb.exceptions import GeneralException
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def test_valid_cookie():
     app, environ, start_response = setup()

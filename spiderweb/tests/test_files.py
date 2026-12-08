@@ -318,6 +318,8 @@ def test_concurrent_saves_with_same_name_get_distinct_files(tmp_path):
     assert path2.read_bytes() == b"two"
 
 
+@pytest.mark.xdist_group(name="shared_db")
+@pytest.mark.usefixtures("db")
 def test_multipart_upload_with_parent_path_stays_in_media_root(tmp_path):
     media_dir = tmp_path / "media"
     app, environ, start_response = setup(media_dir=str(media_dir))

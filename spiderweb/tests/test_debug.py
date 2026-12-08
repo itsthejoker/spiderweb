@@ -3,6 +3,8 @@ import pytest
 
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def test_debug_true_returns_traceback_page():
     app, environ, start_response = setup(debug=True)

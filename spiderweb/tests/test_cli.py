@@ -20,6 +20,8 @@ from spiderweb.cli import (
 )
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

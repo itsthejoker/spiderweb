@@ -12,6 +12,8 @@ from spiderweb.middleware.base import SpiderwebMiddleware
 from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 class StartResponse:
     def __init__(self):

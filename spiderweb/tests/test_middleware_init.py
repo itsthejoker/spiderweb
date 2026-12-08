@@ -11,6 +11,8 @@ from spiderweb.middleware.base import SpiderwebMiddleware
 from spiderweb.response import HttpResponse
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def _client(asgi_app):
     return httpx.AsyncClient(

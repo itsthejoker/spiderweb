@@ -1,8 +1,12 @@
 import io
 import json
 
+import pytest
+
 from spiderweb.response import HttpResponse, JsonResponse
 from spiderweb.tests.helpers import setup
+
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
 
 
 def test_query_string_populates_request_get():

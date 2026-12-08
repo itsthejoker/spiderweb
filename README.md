@@ -76,9 +76,26 @@ This repository uses uv for local development and testing.
 - Create a virtual environment: `uv venv`
 - Activate it (Windows): `.venv\Scripts\activate`
 - Activate it (POSIX): `source .venv/bin/activate`
-- Install deps (editable + dev): `uv pip install -e .[dev]`
-- Run tests: `uv run python -m pytest`
+- Install deps (editable + dev): `uv sync`
+- Run tests in parallel: `make test` or `uv run python -m pytest -n auto`
+- Choose a worker count: `make test PYTEST_WORKERS=4` or `uv run python -m pytest -n 4`
+- Run serially for debugging: `make test PYTEST_WORKERS=0` or `uv run python -m pytest -n 0`
 - Lint/format: `uv run ruff check .` and `uv run black .`
+
+Pytest uses `--dist loadgroup` by default. Tests that share `spiderweb-tests.db`
+carry `xdist_group(name="shared_db")` and `usefixtures("db")` marks, keeping their
+schema changes, session rows, and database cleanup on one worker. Give new tests
+using that database both marks too. Tests with their own temporary databases or
+no database can run independently. HTTP transports and fake servers do not need
+a separate networking group because they do not bind shared ports. Do not use
+`--dist load`, `loadfile`, `loadscope`, or `worksteal` for the whole suite; they
+ignore these explicit cross-module groups. Separate pytest runs should not share
+a checkout at the same time because the grouped database is still shared.
+
+The dev dependencies currently constrain pytest to versions below 9.2. With
+pytest-xdist 3.8, pytest 9.2 silently ignores the group suffixes and schedules
+marked tests separately. Keep that bound until a compatible xdist release is
+verified, rather than working around it with private pytest internals.
 
 My goal with this framework was to do three things:
 

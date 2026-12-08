@@ -17,6 +17,8 @@ from spiderweb.tests.helpers import StartResponse, setup
 
 pydantic = pytest.importorskip("pydantic", reason="pydantic not installed")
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -3,6 +3,8 @@ import pytest
 from spiderweb.exceptions import ConfigError
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 
 def test_staticfiles_dirs_option():
     app, _environ, _start_response = setup(

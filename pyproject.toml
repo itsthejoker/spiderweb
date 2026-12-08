@@ -55,10 +55,11 @@ dev = [
     "gunicorn>=23.0.0",
     "hypothesis>=6.140.3",
     "httpx>=0.27.0",
-    "pytest>=8.4.2",
+    "pytest>=8.4.2,<9.2",
     "pytest-asyncio>=0.24.0",
     "pytest-cov>=7.0.0",
     "ruff>=0.14.0",
+    "pytest-xdist>=3.8.0",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -75,7 +76,7 @@ Repository = "https://git.joekaufeld.com/jkaufeld/spiderweb"
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-addopts = ["--maxfail=2", "-rf"]
+addopts = ["--maxfail=2", "-rf", "-n", "auto", "--dist=loadgroup"]
 asyncio_mode = "strict"
 asyncio_default_fixture_loop_scope = "function"
 

@@ -1,8 +1,10 @@
 .PHONY: test pretty bump-patch bump-minor bump-major docs
 
+PYTEST_WORKERS ?= auto
+
 # Run the test suite
 test:
-	uv run python -m pytest
+	uv run python -m pytest -n $(PYTEST_WORKERS)
 
 # Lint and format the codebase
 pretty:

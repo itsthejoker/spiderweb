@@ -5,6 +5,8 @@ from spiderweb import ConfigError
 from spiderweb.response import HttpResponse
 from spiderweb.tests.helpers import setup
 
+pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
+
 MW = "spiderweb.middleware.security_headers.SecurityHeadersMiddleware"
 
 
