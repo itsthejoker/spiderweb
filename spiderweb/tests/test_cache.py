@@ -279,7 +279,7 @@ def test_middleware_privacy_directive_prevents_storage(app):
     assert request(app)[0] != request(app)[0]
 
 
-@pytest.mark.parametrize("kind", ["json", "dict", "template", "file"])
+@pytest.mark.parametrize("kind", ["json", "template", "file"])
 def test_response_types(app, tmp_path, kind):
     calls = []
     filename = tmp_path / "hello.txt"
@@ -291,8 +291,6 @@ def test_response_types(app, tmp_path, kind):
         calls.append(True)
         if kind == "json":
             return JsonResponse(data={"value": "hello"})
-        if kind == "dict":
-            return {"value": "hello"}
         if kind == "template":
             return TemplateResponse(
                 request,

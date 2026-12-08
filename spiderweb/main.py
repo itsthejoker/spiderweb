@@ -47,7 +47,7 @@ from spiderweb.jinja_core import SpiderwebEnvironment, create_template_environme
 from spiderweb.local_server import LocalServerMixin
 from spiderweb.middleware import MiddlewareMixin
 from spiderweb.request import Request
-from spiderweb.response import HttpResponse, JsonResponse, TemplateResponse
+from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.routes import RoutesMixin
 from spiderweb.secrets import FernetMixin
 from spiderweb.utils import get_http_status_by_code
@@ -421,10 +421,11 @@ class SpiderwebRouter(
 
     def prepare_and_fire_response(self, start_response, request, resp) -> list[bytes]:
         try:
-            if isinstance(resp, dict):
-                return self.fire_response(
-                    start_response, request, JsonResponse(data=resp)
+            if not isinstance(resp, HttpResponse):
+                self.log.error(
+                    f"Views must return an HttpResponse instance, got {type(resp).__name__}."
                 )
+                resp = self.get_error_route(500)(request)
             if isinstance(resp, TemplateResponse):
                 resp.set_template_loader(self.template_loader)
                 resp.set_string_loader(self.string_loader)

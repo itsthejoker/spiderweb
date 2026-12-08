@@ -48,14 +48,15 @@ def test_json_response():
     ]
 
 
-def test_dict_response():
+def test_dict_response_is_rejected():
     app, environ, start_response = setup()
 
     @app.route("/")
     def index(request):
         return {"message": "Hello, World!"}
 
-    assert app(environ, start_response) == [b'{"message": "Hello, World!"}']
+    assert app(environ, start_response) == [b'{"error": "Internal server error"}']
+    assert start_response.status == "500 Internal Server Error"
 
 
 @given(st.text())

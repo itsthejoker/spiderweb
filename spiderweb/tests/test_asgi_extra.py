@@ -138,13 +138,8 @@ async def test_asgi_handler_returns_none():
     assert resp.status_code == 500
 
 
-# ---------------------------------------------------------------------------
-# HTTP: handler returns a plain dict → JsonResponse
-# ---------------------------------------------------------------------------
-
-
 @pytest.mark.asyncio
-async def test_asgi_dict_response():
+async def test_asgi_dict_response_is_rejected():
     app, _, _ = setup()
 
     @app.route("/data")
@@ -154,8 +149,8 @@ async def test_asgi_dict_response():
     async with _client(app.asgi_app) as client:
         resp = await client.get("/data")
 
-    assert resp.status_code == 200
-    assert resp.json() == {"ok": True}
+    assert resp.status_code == 500
+    assert resp.json() == {"error": "Internal server error"}
 
 
 # ---------------------------------------------------------------------------

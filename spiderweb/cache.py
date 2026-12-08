@@ -300,8 +300,6 @@ class CacheMixin:
     def _prepare_cache_response(self, request, response, key, ttl, max_size):
         if key is None:
             return response
-        if isinstance(response, dict):
-            response = JsonResponse(data=response)
         if isinstance(response, HttpResponse) and _request_is_public(request):
             payload = _serialize_response(response)
             if payload is not None:
