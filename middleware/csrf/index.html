@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849493030666">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850018101764">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849493030666" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850018101764" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849493030666" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850018101764" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849493030666" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849493030666" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850018101764" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850018101764" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -203,6 +203,16 @@ app = SpiderwebRouter(
         </div>
     </div>
 </div>
+<h2 id="which-requests-need-a-token">Which requests need a token?</h2>
+<p><code translate="no" v-pre>GET</code>, <code translate="no" v-pre>HEAD</code>, <code translate="no" v-pre>OPTIONS</code>, and <code translate="no" v-pre>TRACE</code> skip CSRF checks. Every other method,
+including <code translate="no" v-pre>POST</code>, <code translate="no" v-pre>PUT</code>, <code translate="no" v-pre>PATCH</code>, <code translate="no" v-pre>DELETE</code>, and custom methods, needs a valid
+CSRF token tied to the existing session. This includes same-origin requests and
+requests from <code translate="no" v-pre>csrf_trusted_origins</code>. Trusting an origin never replaces the token.</p>
+<p>Send the token in the <code translate="no" v-pre>X-CSRF-Token</code> header, keeping the session cookie from the
+response that supplied it. Spiderweb includes that header in responses, so you
+can get a token with a safe request before submitting data. You can also send the
+token as a <code translate="no" v-pre>csrf_token</code> form field on <code translate="no" v-pre>POST</code>. Requests also need to pass the
+<doc-anchor-trigger to="#trusted-origins">origin checks below</doc-anchor-trigger>, unless the view is explicitly CSRF-exempt.</p>
 <h2 id="csrf-and-forms">CSRF and Forms</h2>
 <p>When you create a form, submitting data to the form is the part where things can go wrong. The CSRF middleware grants you two extra pieces in the TemplateResponse response: <code translate="no" v-pre>csrf_token</code> and <code translate="no" v-pre>csrf_token_raw</code>. <code translate="no" v-pre>csrf_token</code> is a preformatted HTML input with preset attributes, ready for use, that you can drop into your template, while <code translate="no" v-pre>csrf_token_raw</code> is the token itself with no extra formatting in case you&#x27;d like to do something else with it.</p>
 <p>Here&#x27;s an example app that renders a form with two input fields and a checkbox, accepts the form data, and sends back the information as JSON.</p>
@@ -263,19 +273,128 @@ def form(request):
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
 </doc-codeblock></div>
-<p>With this complete app, it will serve and accept the form. Note towards the bottom of <code translate="no" v-pre>form.html</code> the line <code translate="no" v-pre>{{ csrf_token }}</code> -- this is the inserted key. All you need to do is make sure that line is included inside your form and it will be accepted and parsed.</p>
+<p>With this complete app, it will serve and accept the form. Note towards the bottom of <code translate="no" v-pre>form.html</code> the line <code translate="no" v-pre>{{ csrf_token }}</code> -- this is the inserted key. Include it inside your form so the submission carries the session&#x27;s token. The request must also pass the origin checks below.</p>
+<h2 id="trusted-origins">Trusted origins</h2>
+<p><code translate="no" v-pre>csrf_trusted_origins</code> defaults to an empty list. Configure complete HTTP or HTTPS
+origins, including the scheme and any non-default port:</p>
+<div id="trusted-origins-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">app = SpiderwebRouter(
+    middleware=[
+        &quot;spiderweb.middleware.sessions.SessionMiddleware&quot;,
+        &quot;spiderweb.middleware.csrf.CSRFMiddleware&quot;,
+    ],
+    csrf_trusted_origins=[
+        &quot;https://forms.example.com&quot;,
+        &quot;https://*.partners.example.com&quot;,
+        &quot;http://localhost:8000&quot;,
+    ],
+)</code></pre>
+</doc-codeblock></div>
+<div class="flex mb-6">
+    <div class="shrink-0 w-1.5 rounded-tl-lg rounded-bl-lg bg-callout-warning"></div>
+    <div class="flex w-full py-4 border border-l-0 rounded-tr-lg rounded-br-lg doc-callout bg-callout-base-bg border-callout-base-border" role="alert">
+        <div class="flex items-center ml-4 h-7">
+            <svg xmlns="http://www.w3.org/2000/svg" class="block text-callout-warning" width="22" height="22" viewBox="0 0 24 24" role="presentation">
+                <g fill="currentColor"><g>
+                    <path d="M22.48 15.59L14.01 1.45A2.968 2.968 0 0012.16.09c-.78-.19-1.58-.07-2.27.35-.41.25-.76.6-1.01 1.01v.01L.4 15.6c-.83 1.43-.33 3.27 1.1 4.1.45.26.95.4 1.48.4h16.95c.8-.01 1.55-.33 2.11-.9.56-.57.87-1.33.86-2.13a3.04 3.04 0 00-.42-1.48zm-1.87 2.21c-.19.19-.44.3-.69.3H2.99c-.17 0-.34-.05-.49-.13a.992.992 0 01-.37-1.35L10.6 2.48c.08-.14.2-.25.34-.33a.992.992 0 011.37.33l8.46 14.13c.09.15.13.32.13.49 0 .26-.1.51-.29.7z"></path>
+                    <path d="M11.45 12.1c.55 0 1-.45 1-1v-4c0-.55-.45-1-1-1s-1 .45-1 1v4c0 .56.45 1 1 1zM11.46 14.1c-.56 0-1 .45-1 1s.45 1 1 1 1-.45 1-1-.45-1-1-1z"></path>
+                </g></g>
+            </svg>
+        </div>
+        <div class="pr-5 ml-3 w-full">
+            <h5>Warning</h5>
+<p>This setting allows cross-origin sources, not token-free requests. Every unsafe
+request still needs a valid session-bound token. Only list origins you control
+and trust to submit requests using your users&#x27; sessions. A wildcard grants this
+trust to every matching subdomain, including nested subdomains. Do not use it for
+domains with untrusted tenants or content. This is not authentication,
+authorization, or a CORS configuration.</p>
+        </div>
+    </div>
+</div>
+<p>For methods other than <code translate="no" v-pre>GET</code>, <code translate="no" v-pre>HEAD</code>, <code translate="no" v-pre>OPTIONS</code>, and <code translate="no" v-pre>TRACE</code>, Spiderweb checks
+where the request came from as well as its token:</p>
+<ul>
+<li>
+<p>If <code translate="no" v-pre>Origin</code> is present, it must be a well-formed, complete HTTP(S) origin that
+matches either the current request&#x27;s scheme and validated <code translate="no" v-pre>Host</code>, or an entry
+in <code translate="no" v-pre>csrf_trusted_origins</code>. An untrusted, malformed, empty, or <code translate="no" v-pre>null</code> origin is
+rejected even when the token is valid.</p>
+</li>
+<li>
+<p>If <code translate="no" v-pre>Origin</code> is absent on an HTTPS request, a valid HTTPS <code translate="no" v-pre>Referer</code> is required.
+Its origin must match the current request&#x27;s origin or a configured trusted
+origin. A normal URL with a path, query string, or fragment is fine here.
+Missing, malformed, insecure, or untrusted referers are rejected.</p>
+</li>
+<li>
+<p>If <code translate="no" v-pre>Origin</code> is absent on an HTTP request, only the token is required.</p>
+</li>
+</ul>
+<p><code translate="no" v-pre>Origin</code> takes precedence over <code translate="no" v-pre>Referer</code>, so a good referer cannot rescue a bad
+origin. The misspelled <code translate="no" v-pre>Referrer</code> header is ignored.</p>
+<p>Your own origin does not need an entry in <code translate="no" v-pre>csrf_trusted_origins</code>. <code translate="no" v-pre>allowed_hosts</code>
+controls which destinations your app serves, not which sources it trusts.
+Requests from another allowed hostname are still cross-origin and need an entry
+in <code translate="no" v-pre>csrf_trusted_origins</code> as well as a valid token.</p>
+<p>Behind a reverse proxy, configure your trusted WSGI or ASGI server to provide the
+correct request scheme. Spiderweb uses that scheme and the validated <code translate="no" v-pre>Host</code> for
+its own origin, not arbitrary <code translate="no" v-pre>Forwarded</code> or <code translate="no" v-pre>X-Forwarded-*</code> headers. Unconfigured
+forwarded headers cannot establish trust or bypass the HTTPS referer check.</p>
+<p>Matching compares the complete scheme, hostname, and effective port. Scheme and
+hostname comparisons are case-insensitive. Omitted ports mean 80 for HTTP and 443
+for HTTPS, so <code translate="no" v-pre>https://forms.example.com:443</code> matches
+<code translate="no" v-pre>https://forms.example.com</code>, but HTTP and other ports do not. IPv4 addresses and
+bracketed IPv6 addresses are supported. Use ASCII hostnames (Punycode for
+internationalized domain names).</p>
+<p>Only a leading <code translate="no" v-pre>*.</code> hostname wildcard is supported. For example,
+<code translate="no" v-pre>https://*.partners.example.com</code> matches <code translate="no" v-pre>https://one.partners.example.com</code> and
+<code translate="no" v-pre>https://one.two.partners.example.com</code>, but not <code translate="no" v-pre>https://partners.example.com</code> or
+<code translate="no" v-pre>https://one.partners.example.com.attacker.invalid</code>. Add the base domain
+separately if it should also be trusted. Wildcards are not supported for IP
+addresses.</p>
+<p>Origins cannot contain credentials, paths (including a trailing slash), query
+strings, fragments, whitespace, percent escapes, or trailing hostname dots.
+Malformed configuration fails middleware startup checks. These restrictions apply
+to origin strings, not the path, query string, or fragment of a <code translate="no" v-pre>Referer</code> URL.</p>
+<h3 id="updating-existing-configuration">Updating existing configuration</h3>
+<p>If you&#x27;re upgrading from the trusted-origin token exemption, update your clients
+too:</p>
+<ul>
+<li>
+<p>Send a valid session-bound token for every unsafe method, not just <code translate="no" v-pre>POST</code>.
+Same-origin and trusted-origin requests no longer skip token validation.</p>
+</li>
+<li>
+<p>A valid token no longer makes an untrusted or malformed <code translate="no" v-pre>Origin</code> acceptable.
+Add legitimate cross-origin sources to <code translate="no" v-pre>csrf_trusted_origins</code>, not just
+<code translate="no" v-pre>allowed_hosts</code> or the CORS allowlist.</p>
+</li>
+<li>
+<p>HTTPS requests without <code translate="no" v-pre>Origin</code> now need a valid HTTPS <code translate="no" v-pre>Referer</code> from your own
+or a trusted origin. Check your clients&#x27; referrer policies and your reverse
+proxy&#x27;s request scheme configuration. HTTP requests without <code translate="no" v-pre>Origin</code> still
+need only a token.</p>
+</li>
+</ul>
+<p>Origin normalization and wildcard matching are unchanged. Bare hostnames and compiled regular expressions are no longer accepted. Replace
+an entry such as <code translate="no" v-pre>forms.example.com</code> with <code translate="no" v-pre>https://forms.example.com</code>, selecting
+the actual scheme and port used by your application. Replace broad wildcard or
+regex rules with explicit origins or the leading <code translate="no" v-pre>*.</code> form above. A list or tuple
+of origin strings is accepted; a single string is not. This change does not alter
+<code translate="no" v-pre>allowed_hosts</code> or the CORS allowlist.</p>
 <h2 id="marking-views-as-csrf-exempt">Marking views as CSRF-Exempt</h2>
 <div id="marking-views-as-csrf-exempt-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.decorators import csrf_exempt</code></pre>
 </doc-codeblock></div>
-<p>If you want to accept POST data at an endpoint with CSRF verification enabled, you will need to mark the endpoint as CSRF-exempt. Spiderweb provides a decorator for this use case:</p>
+<p>If you deliberately want an endpoint to skip CSRF verification, Spiderweb provides a decorator for this use case:</p>
 <div id="marking-views-as-csrf-exempt-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">@csrf_exempt
 @app.route(&quot;/form&quot;, allowed_methods=[&quot;GET&quot;, &quot;POST&quot;])
 def form(request):
     ...</code></pre>
 </doc-codeblock></div>
-<p>Just drop it above the route information for your function and Spiderweb will not check for a CSRF token when form data is submitted.</p>
+<p>Just drop it above the route information for your function and Spiderweb will skip both origin and token checks for that view, including on unsafe methods. Only do this when the endpoint has another appropriate way to protect against forged requests.</p>
 <div id="retype-backlinks">
     <h2>See also</h2>
 <div class="card-compact-group">
@@ -287,6 +406,17 @@ def form(request):
                 <span class="card-compact-title">authentication</span>
             </div>
             <p class="card-compact-description">New in 2.8.0!</p>
+        </div>
+    </a>
+</div>
+<div class="card-compact-container">
+    <a href="/spiderweb/middleware/cors/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-icon inline-flex shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="presentation" fill="currentColor"><!--icon--><path d="M7.638 2.22a.749.749 0 0 1 .53-.22h7.664c.199 0 .389.079.53.22l5.418 5.418c.141.14.22.332.22.53v7.664a.749.749 0 0 1-.22.53l-5.418 5.418a.749.749 0 0 1-.53.22H8.168a.749.749 0 0 1-.53-.22l-5.42-5.418a.752.752 0 0 1-.219-.53V8.168c0-.199.079-.389.22-.53l5.418-5.42ZM8.48 3.5 3.5 8.48v7.04l4.98 4.98h7.04l4.98-4.98V8.48L15.52 3.5ZM7 11.75a.75.75 0 0 1 .75-.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.75.75 0 0 1-.75-.75Z"/></svg></span>
+                <span class="card-compact-title">cors middleware</span>
+            </div>
+            <p class="card-compact-description">CORS, or Cross-Origin Resource Sharing, is an incredibly important piece of how different parts of the web communicate. As such, there is a CORS handler built into Spiderweb.</p>
         </div>
     </a>
 </div>

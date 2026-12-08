@@ -160,7 +160,33 @@ Refer to:
 
 # A note about CSRF
 
-Most sites will need to take advantage of the Cross-Site Request Forgery protection built into Spiderweb. CORS and CSRF are separate, and Spiderweb wants you to be explicit about how the domains that you work with fit together. If you need to exempt sites from the [`Referer`](https://en.wikipedia.org/wiki/HTTP_referer#Etymology) checking that Spiderweb performs does on secure requests, you can use the `csrf_trusted_origins` setting. For example:
+CORS and CSRF are separate. Allowing an origin through CORS does not make it a
+trusted CSRF source or exempt it from token validation. With CSRF middleware
+enabled, `GET`, `HEAD`, `OPTIONS`, and `TRACE` skip CSRF checks. Every other method
+needs a valid token tied to the existing session, even for same-origin requests
+or origins listed in `csrf_trusted_origins`.
+
+For unsafe requests, a supplied `Origin` must match the current request's scheme
+and validated `Host`, or an entry in `csrf_trusted_origins`. Untrusted, malformed,
+empty, and `null` origins are rejected even with a valid token. CORS allowing
+`null` or `file://` does not make them acceptable to CSRF. Without `Origin`, HTTPS
+requests need a valid HTTPS `Referer` from the current or a trusted origin; its
+path, query string, and fragment are fine. HTTP requests without `Origin` need
+only the token. `Origin` takes precedence over `Referer`, and the misspelled
+`Referrer` header is ignored.
+
+Only list origins you control and trust to act using your users' sessions.
+`allowed_hosts` controls request destinations, not trusted sources, so another
+allowed hostname still needs explicit cross-origin trust. Behind a proxy, make
+sure your trusted WSGI or ASGI server supplies the correct request scheme;
+arbitrary forwarded headers do not establish it. See
+[trusted CSRF origins](csrf.md#trusted-origins) for complete-origin matching,
+wildcard rules, and migration guidance.
+
+For example, this allows both sites through CORS, but only the second is a
+trusted cross-origin CSRF source. It still needs the session cookie and a valid
+`X-CSRF-Token`. That header's spelling differs from the default `x-csrftoken`
+CORS entry, so add it to the allowed headers:
 
 ```python
 from spiderweb.constants import DEFAULT_CORS_ALLOW_HEADERS as default_headers
@@ -172,6 +198,10 @@ app = SpiderwebRouter(
     ],
     csrf_trusted_origins=[
         "https://read-and-write.example.com",
-    ]
+    ],
+    cors_allow_headers=(
+        *default_headers,
+        "x-csrf-token",
+    ),
 )
 ```

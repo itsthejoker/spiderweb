@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.849493030666">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850018101764">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.849493030666" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850018101764" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.849493030666" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850018101764" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.849493030666" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.849493030666" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850018101764" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850018101764" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -325,7 +325,30 @@ app = SpiderwebRouter(
 <li><a href="https://developer.chrome.com/blog/private-network-access-preflight/" class="outbound" target="_blank"><span>Private Network Access: introducing preflights</span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a>, a blog post from the Google Chrome team.</li>
 </ul>
 <h1 id="a-note-about-csrf">A note about CSRF</h1>
-<p>Most sites will need to take advantage of the Cross-Site Request Forgery protection built into Spiderweb. CORS and CSRF are separate, and Spiderweb wants you to be explicit about how the domains that you work with fit together. If you need to exempt sites from the <a href="https://en.wikipedia.org/wiki/HTTP_referer#Etymology" class="outbound" target="_blank"><span><code translate="no" v-pre>Referer</code></span><svg xmlns="http://www.w3.org/2000/svg" class="retype-outbound-trigger docs-icon ml-1" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><path d="M15.5 2.25a.75.75 0 0 1 .75-.75h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V4.06l-6.22 6.22a.75.75 0 1 1-1.06-1.06L19.94 3h-3.69a.75.75 0 0 1-.75-.75Z"/><path d="M2.5 4.25c0-.966.784-1.75 1.75-1.75h8.5a.75.75 0 0 1 0 1.5h-8.5a.25.25 0 0 0-.25.25v15.5c0 .138.112.25.25.25h15.5a.25.25 0 0 0 .25-.25v-8.5a.75.75 0 0 1 1.5 0v8.5a1.75 1.75 0 0 1-1.75 1.75H4.25a1.75 1.75 0 0 1-1.75-1.75V4.25Z"/></g></svg></a> checking that Spiderweb performs does on secure requests, you can use the <code translate="no" v-pre>csrf_trusted_origins</code> setting. For example:</p>
+<p>CORS and CSRF are separate. Allowing an origin through CORS does not make it a
+trusted CSRF source or exempt it from token validation. With CSRF middleware
+enabled, <code translate="no" v-pre>GET</code>, <code translate="no" v-pre>HEAD</code>, <code translate="no" v-pre>OPTIONS</code>, and <code translate="no" v-pre>TRACE</code> skip CSRF checks. Every other method
+needs a valid token tied to the existing session, even for same-origin requests
+or origins listed in <code translate="no" v-pre>csrf_trusted_origins</code>.</p>
+<p>For unsafe requests, a supplied <code translate="no" v-pre>Origin</code> must match the current request&#x27;s scheme
+and validated <code translate="no" v-pre>Host</code>, or an entry in <code translate="no" v-pre>csrf_trusted_origins</code>. Untrusted, malformed,
+empty, and <code translate="no" v-pre>null</code> origins are rejected even with a valid token. CORS allowing
+<code translate="no" v-pre>null</code> or <code translate="no" v-pre>file://</code> does not make them acceptable to CSRF. Without <code translate="no" v-pre>Origin</code>, HTTPS
+requests need a valid HTTPS <code translate="no" v-pre>Referer</code> from the current or a trusted origin; its
+path, query string, and fragment are fine. HTTP requests without <code translate="no" v-pre>Origin</code> need
+only the token. <code translate="no" v-pre>Origin</code> takes precedence over <code translate="no" v-pre>Referer</code>, and the misspelled
+<code translate="no" v-pre>Referrer</code> header is ignored.</p>
+<p>Only list origins you control and trust to act using your users&#x27; sessions.
+<code translate="no" v-pre>allowed_hosts</code> controls request destinations, not trusted sources, so another
+allowed hostname still needs explicit cross-origin trust. Behind a proxy, make
+sure your trusted WSGI or ASGI server supplies the correct request scheme;
+arbitrary forwarded headers do not establish it. See
+<a href="../csrf/#trusted-origins">trusted CSRF origins</a> for complete-origin matching,
+wildcard rules, and migration guidance.</p>
+<p>For example, this allows both sites through CORS, but only the second is a
+trusted cross-origin CSRF source. It still needs the session cookie and a valid
+<code translate="no" v-pre>X-CSRF-Token</code>. That header&#x27;s spelling differs from the default <code translate="no" v-pre>x-csrftoken</code>
+CORS entry, so add it to the allowed headers:</p>
 <div id="a-note-about-csrf-code-1" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.constants import DEFAULT_CORS_ALLOW_HEADERS as default_headers
 
@@ -336,7 +359,11 @@ app = SpiderwebRouter(
     ],
     csrf_trusted_origins=[
         &quot;https://read-and-write.example.com&quot;,
-    ]
+    ],
+    cors_allow_headers=(
+        *default_headers,
+        &quot;x-csrf-token&quot;,
+    ),
 )</code></pre>
 </doc-codeblock></div>
 <div id="retype-backlinks">
