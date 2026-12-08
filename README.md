@@ -94,8 +94,8 @@ a checkout at the same time because the grouped database is still shared.
 
 The dev dependencies currently constrain pytest to versions below 9.2. With
 pytest-xdist 3.8, pytest 9.2 silently ignores the group suffixes and schedules
-marked tests separately. Keep that bound until a compatible xdist release is
-verified, rather than working around it with private pytest internals.
+marked tests separately. We'll have to keep that set until a compatible xdist
+release comes out.
 
 My goal with this framework was to do three things:
 
