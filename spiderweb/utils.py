@@ -99,16 +99,7 @@ def is_jsonable(data: str) -> bool:
 class Headers(dict):
     # special dict that forces lowercase and snake_case for all keys
     def __getitem__(self, key):
-        key = key.replace("-", "_")
-        try:
-            regular = super().__getitem__(key.lower())
-        except KeyError:
-            regular = None
-        try:
-            http_version = super().__getitem__(f"http_{key.lower()}")
-        except KeyError:
-            http_version = None
-        return regular or http_version
+        return self.get(key)
 
     def __contains__(self, item):
         item = item.lower().replace("-", "_")
@@ -122,13 +113,16 @@ class Headers(dict):
         return super().__setitem__(key.lower().replace("-", "_"), value)
 
     def get(self, key, default=None):
-        key = key.replace("-", "_")
-        regular = super().get(key.lower(), default)
-        http_version = super().get(f"http_{key.lower()}", default)
-        return regular or http_version
+        key = key.lower().replace("-", "_")
+        if super().__contains__(key):
+            return super().__getitem__(key)
+        return super().get(f"http_{key}", default)
 
     def setdefault(self, key, default=None):
-        return super().setdefault(key.lower(), default)
+        if key in self:
+            return self[key]
+        self[key] = default
+        return default
 
 
 def convert_url_to_regex(url: str | re.Pattern) -> re.Pattern:

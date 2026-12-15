@@ -1,6 +1,9 @@
 import re
+import string
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from spiderweb.utils import (
     Headers,
@@ -19,6 +22,13 @@ from spiderweb.utils import (
 # ---------------------------------------------------------------------------
 
 
+header_names = st.lists(
+    st.text(string.ascii_letters + string.digits, min_size=1, max_size=12),
+    min_size=2,
+    max_size=5,
+).map("-".join)
+
+
 class TestHeaders:
     def test_setitem_normalizes_dashes_to_underscores(self):
         h = Headers()
@@ -31,12 +41,11 @@ class TestHeaders:
         h["X-Custom-Header"] = "val"
         assert dict.__contains__(h, "x_custom_header")
 
-    def test_getitem_normalizes_key(self):
-        h = Headers()
-        h["Content-Type"] = "text/html"
-        assert h["Content-Type"] == "text/html"
-        assert h["content-type"] == "text/html"
-        assert h["content_type"] == "text/html"
+    @given(header_names, st.text())
+    def test_getitem_normalizes_key(self, name, value):
+        headers = Headers()
+        headers[name] = value
+        assert headers[name.swapcase().replace("-", "_")] == value
 
     def test_getitem_falls_back_to_http_prefix(self):
         # If the plain key is missing, the http_ variant should be found
@@ -44,11 +53,12 @@ class TestHeaders:
         dict.__setitem__(h, "http_host", "example.com")
         assert h["host"] == "example.com"
 
-    def test_getitem_direct_key_wins_over_http_prefix(self):
-        h = Headers()
-        h["host"] = "direct"
-        dict.__setitem__(h, "http_host", "indirect")
-        assert h["host"] == "direct"
+    @given(st.text())
+    def test_getitem_direct_key_wins_over_http_prefix(self, value):
+        headers = Headers()
+        headers["host"] = value
+        headers["HTTP_HOST"] = "indirect"
+        assert headers["host"] == value
 
     def test_contains_plain_key(self):
         h = Headers()
@@ -76,20 +86,29 @@ class TestHeaders:
         assert h.get("x-nonexistent", "fallback") == "fallback"
         assert h.get("x-nonexistent") is None
 
-    def test_get_falls_back_to_http_prefix(self):
-        h = Headers()
-        dict.__setitem__(h, "http_accept", "text/plain")
-        assert h.get("accept") == "text/plain"
+    @given(header_names, st.text())
+    def test_get_falls_back_to_http_prefix_before_default(self, name, value):
+        headers = Headers()
+        headers[f"HTTP_{name}"] = value
+        assert headers.get(name, "fallback") == value
 
     def test_setdefault_sets_when_absent(self):
         h = Headers()
         result = h.setdefault("x-foo", "bar")
         assert result == "bar"
 
-    def test_setdefault_lowercases_key(self):
-        h = Headers()
-        h.setdefault("X-Custom", "value")
-        assert dict.__contains__(h, "x-custom")
+    @given(header_names)
+    def test_setdefault_stores_a_readable_header(self, name):
+        headers = Headers()
+        headers.setdefault(name, "value")
+        assert headers[name] == "value"
+
+    @pytest.mark.parametrize("prefix", ["", "HTTP_"])
+    @given(name=header_names, value=st.text())
+    def test_setdefault_preserves_existing_header(self, prefix, name, value):
+        headers = Headers()
+        headers[prefix + name] = value
+        assert headers.setdefault(name.swapcase(), "fallback") == value
 
 
 # ---------------------------------------------------------------------------
@@ -147,15 +166,22 @@ class TestIsSafePath:
 
 
 class TestGetClientAddress:
-    @pytest.mark.parametrize("forwarded", ["10.0.0.1", "10.0.0.1, 192.168.1.1"])
-    def test_forwarded_header_cannot_supply_or_replace_peer(self, forwarded):
-        environ = {"HTTP_X_FORWARDED_FOR": forwarded}
-        assert get_client_address(environ) == "unknown"
-        environ["REMOTE_ADDR"] = "192.0.2.1"
-        assert get_client_address(environ) == "192.0.2.1"
+    forwarded_addresses = st.lists(
+        st.ip_addresses().map(str), min_size=1, max_size=5
+    ).map(", ".join)
 
-    def test_uses_remote_addr(self):
-        assert get_client_address({"REMOTE_ADDR": "127.0.0.1"}) == "127.0.0.1"
+    @given(forwarded_addresses)
+    def test_forwarded_header_cannot_supply_peer(self, forwarded):
+        assert get_client_address({"HTTP_X_FORWARDED_FOR": forwarded}) == "unknown"
+
+    @given(st.ip_addresses().map(str), forwarded_addresses)
+    def test_forwarded_header_cannot_replace_peer(self, peer, forwarded):
+        environ = {"HTTP_X_FORWARDED_FOR": forwarded, "REMOTE_ADDR": peer}
+        assert get_client_address(environ) == peer
+
+    @given(st.ip_addresses().map(str))
+    def test_uses_remote_addr(self, peer):
+        assert get_client_address({"REMOTE_ADDR": peer}) == peer
 
     def test_unknown_when_both_missing(self):
         assert get_client_address({}) == "unknown"
@@ -170,15 +196,13 @@ class TestGenerateKey:
     def test_default_length_is_64(self):
         assert len(generate_key()) == 64
 
-    def test_custom_length(self):
-        assert len(generate_key(32)) == 32
+    @given(st.integers(min_value=0, max_value=256))
+    def test_custom_length(self, length):
+        assert len(generate_key(length)) == length
 
-    def test_keys_are_alphanumeric(self):
-        import string
-
-        valid = set(string.ascii_letters + string.digits)
-        for _ in range(5):
-            assert all(c in valid for c in generate_key())
+    @given(st.integers(min_value=1, max_value=256))
+    def test_keys_are_alphanumeric(self, length):
+        assert set(generate_key(length)) <= set(string.ascii_letters + string.digits)
 
     def test_keys_are_unique(self):
         keys = {generate_key() for _ in range(10)}
@@ -191,17 +215,19 @@ class TestGenerateKey:
 
 
 class TestIsJsonable:
-    def test_dict_is_jsonable(self):
-        assert is_jsonable({"a": 1}) is True
-
-    def test_string_is_jsonable(self):
-        assert is_jsonable("hello") is True
-
-    def test_list_is_jsonable(self):
-        assert is_jsonable([1, 2, 3]) is True
-
-    def test_none_is_jsonable(self):
-        assert is_jsonable(None) is True
+    @given(
+        st.recursive(
+            st.none()
+            | st.booleans()
+            | st.integers()
+            | st.floats(allow_nan=False, allow_infinity=False)
+            | st.text(),
+            lambda values: st.lists(values) | st.dictionaries(st.text(), values),
+            max_leaves=12,
+        )
+    )
+    def test_json_values_are_serializable(self, value):
+        assert is_jsonable(value) is True
 
     def test_arbitrary_object_not_jsonable(self):
         assert is_jsonable(object()) is False
