@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850075600703">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850683836921">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850075600703" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850683836921" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850075600703" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850075600703" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850075600703" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850683836921" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -205,11 +205,13 @@ def session(request):
 if __name__ == &quot;__main__&quot;:
     app.start()</code></pre>
 </doc-codeblock></div>
-<p>If you drop this into a new file and call it with <code translate="no" v-pre>python yourfile.py</code>, you should see two things:</p>
-<ul>
-<li>there is a new file created called <code translate="no" v-pre>spiderweb.db</code></li>
-<li>if you open your browser and navigate to http://localhost:8000 and refresh the page a few times, the number should increment</li>
-</ul>
+<p>Save this as <code translate="no" v-pre>yourfile.py</code> and set up its database before starting the server. For a disposable development database without migrations, run:</p>
+<div id="requestsession-code-2" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">web --app yourfile:app initdb
+python yourfile.py</code></pre>
+</doc-codeblock></div>
+<p><code translate="no" v-pre>initdb</code> creates the tables in the default <code translate="no" v-pre>spiderweb.db</code>; startup does not. For migration-managed apps, follow <a href="../../db/#setting-up-tables">database setup</a> instead.</p>
+<p>Open your browser and navigate to http://localhost:8000. Refresh the page a few times, and the number should increment.</p>
 <p>Use the session object to keep track of anything you need to!</p>
 <blockquote>
 <p>Read more <a href="../../db/">about the database here!</a></p>

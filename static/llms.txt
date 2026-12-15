@@ -69,7 +69,7 @@ Spiderweb provides five types of responses out of the box:
 
 Spiderweb persists its internal data (like sessions) using Advanced Alchemy built on SQLAlchemy. Your application can use this same setup out of the box, or bring any ORM you prefer.
 
-- By default, Spiderweb creates a SQLite database file `spiderweb.db` next to your app.
+- By default, Spiderweb uses `spiderweb.db` under `base_dir`, which defaults to the working directory when the router is constructed. Follow [database setup](https://itsthejoker.github.io/spiderweb/db.md#setting-up-tables) to create its tables before use.
 - You can pass the `db` argument to `SpiderwebRouter` as a filesystem path (for SQLite), a SQLAlchemy database URL string, or a SQLAlchemy Engine instance.
 
 > [Read more about databases and migrations](https://itsthejoker.github.io/spiderweb/db.md)
@@ -503,7 +503,7 @@ def publish(request):
 
 ## Full example
 
-There's a complete, runnable version of all of this in the repo at `example_auth.py` -- spin it up with `python example_auth.py` and log in with `testuser` / `password`.
+There's a complete, runnable version of all of this in the repo at `examples/example_auth.py`. Follow [the example setup instructions](https://itsthejoker.github.io/spiderweb/management.md#running-the-authentication-examples) to initialize the database, seed the test user, and start the server. Then log in with `testuser` / `password`.
 
 </content>
 </document>
@@ -704,7 +704,9 @@ app = SpiderwebRouter(
 )
 ```
 
-`DatabaseCache(ttl=60, max_size=None)` uses the router's existing `app.db_session_factory`. Spiderweb automatically creates a `spiderweb_cache_entries` table for the entries. There isn't a separate database argument on this backend -- configure the router's `db` instead.
+`DatabaseCache(ttl=60, max_size=None)` stores entries in `spiderweb_cache_entries` in the router's database. There isn't a separate database argument on this backend -- configure the router's `db` instead.
+
+The cache table is not created at startup. Configure the backend before following [database setup](https://itsthejoker.github.io/spiderweb/db.md#setting-up-tables).
 
 Entries persist across restarts and can be shared by processes using the same database. See [databases](https://itsthejoker.github.io/spiderweb/db.md) for the supported connection options.
 
@@ -805,7 +807,9 @@ Spiderweb is intentionally ORM-agnostic. Internally, it now uses Advanced Alchem
 
 ## Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup
 
-By default, Spiderweb creates and uses `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](https://itsthejoker.github.io/spiderweb/quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+By default, Spiderweb is configured to use `spiderweb.db` under `base_dir`, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See [Application paths](https://itsthejoker.github.io/spiderweb/quickstart.md#application-paths) for configuration and upgrade guidance; existing databases are never relocated automatically.
+
+Constructing `SpiderwebRouter` or starting a server does not create database tables.
 
 You can change the database by passing the `db` argument to `SpiderwebRouter` as any of the following:
 
@@ -829,6 +833,17 @@ app = SpiderwebRouter(db=engine)
 # Or pass a full URL string
 app = SpiderwebRouter(db="sqlite:///./local.db")
 ```
+
+### setting up tables
+
+Choose one setup path before making database queries or starting workers:
+
+- **Migration-managed databases:** run `web makemigrations`, review the generated migration, then run `web migrate`. Apply migrations once before starting WSGI or ASGI workers, not in each worker's startup code.
+- **Disposable development or test databases without migrations:** run [`web initdb`](https://itsthejoker.github.io/spiderweb/management.md#initdb) once. In a test or one-time setup script, you can call `app.create_tables()` explicitly instead.
+
+`app.create_tables()` creates missing tables for models registered with `spiderweb.db.Base`, including application models. Import your models before running setup. It does not alter or drop existing tables or record migration history. Both setup methods refuse migration-managed databases; `web initdb` also refuses apps whose configured migrations directory exists.
+
+Do not put `app.create_tables()` at module scope or in worker startup hooks. If an existing database has no migration history, follow [adopting an existing database](https://itsthejoker.github.io/spiderweb/management.md#adopting-an-existing-database) rather than trying to bootstrap it again.
 
 ## Option 2: Bring your own ORM
 
@@ -858,7 +873,7 @@ If your application requires a database not supported by SQLAlchemy or you prefe
 
 ## Migrations
 
-Migrations are handled using `alembic`, which is already installed for you. Use the management `web` commands to create and apply migrations. See the below commands for more information. 
+Migrations are handled using `alembic`, which is already installed for you. Use `web makemigrations` to generate changes and `web migrate` to apply them before starting your workers. Importing the app and starting a server never apply migrations or automatically stamp an existing database.
 
 [!ref `makemigrations` management command](https://itsthejoker.github.io/spiderweb/management.md#makemigrations)
 [!ref `migrate` management command](https://itsthejoker.github.io/spiderweb/management.md#migrate)
@@ -1269,9 +1284,23 @@ System check passed.
 
 If any check fails, a `StartupErrors` exception group is raised -- you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
 
+### initdb
+
+Creates missing tables for a disposable development or test database that is not managed by migrations:
+
+```shell
+web initdb
+```
+
+This calls `app.create_tables()`. Import your application models before running it. Existing tables are not altered or dropped, and no migration revision is stamped.
+
+The command refuses migration-managed databases and apps whose configured migrations directory exists. Use `web migrate` instead; do not delete migration files or version tracking to bypass these checks.
+
+Startup does not create tables. Run setup once before starting your dev server, not during app import or in each worker. See [database setup](https://itsthejoker.github.io/spiderweb/db.md#setting-up-tables) for programmatic development and test setup.
+
 ### makemigrations
 
-Generates a new Alembic migration by comparing your current models against the database schema.
+Generates a new Alembic migration by comparing your current models against the database schema. For a new migration-managed database, run this against an empty database, review the generated migration, then run `web migrate` before starting workers. Do not run `web initdb` first.
 
 ```shell
 web makemigrations
@@ -1287,7 +1316,7 @@ migrations/
     versions/        ← individual migration scripts live here
 ```
 
-By default, Alembic compares spiderweb's own internal tables against the live database. To include your own models, open `migrations/env.py` and add your `Base` to `target_metadata`:
+By default, Alembic compares all models registered with `spiderweb.db.Base` against the live database, including Spiderweb's tables. Import your application models so they are registered. If your models use a separate base, open `migrations/env.py` and add that base to `target_metadata`:
 
 ```python
 from myapp.models import Base as _AppBase
@@ -1304,7 +1333,7 @@ target_metadata = [_SpiderwebBase.metadata, _AppBase.metadata]
 
 ### migrate
 
-Applies pending migrations to the database. Without arguments it upgrades to the latest revision (`head`).
+Applies pending migrations to the database. Without arguments it upgrades to the latest revision (`head`). Run it once before starting WSGI or ASGI workers; importing the app or starting a server does not apply migrations.
 
 ```shell
 web migrate
@@ -1324,7 +1353,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). |
-| `--fake` | Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated. |
+| `--fake` | Record the target revision without applying schema migrations. Only use this after verifying that the existing schema matches that exact revision. |
 
 > [!TIP]
 > You can configure where the migrations directory lives by setting `migrations_dir` in `[tool.spiderweb]`:
@@ -1334,6 +1363,17 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 > app = "myapp:app"
 > migrations_dir = "db/migrations"
 > ```
+
+#### adopting an existing database
+
+If your database already has tables but no migration history:
+
+1. Back up the existing database before making changes.
+2. Point your app's `db` configuration at a **separate, empty database**. Generate an initial migration with `web makemigrations -m "initial schema"` and review it to make sure it creates all the intended tables. Do not generate the initial migration against the populated database, where existing tables can make the migration look empty.
+3. Apply the intended revision to the separate database with `web migrate <revision>`. Compare its schema with the existing database, including columns, types, constraints, and indexes. If they differ, stop and reconcile the schemas before continuing.
+4. Point the app back at the existing database. Only after verifying that it matches the intended revision, record that exact revision with `web migrate <revision> --fake`. Replace `<revision>` with the revision ID you verified.
+
+There is no automatic stamping. Do not blindly fake `head`: stamping records migration history without fixing a mismatched schema. After adoption, use normal `web migrate` commands for later changes before starting workers. Keep the backup until you have verified the result.
 
 ## custom commands
 
@@ -1391,6 +1431,8 @@ def seed_database(app, args, extra):
 web seed --dry-run
 ```
 
+Run database seed commands only after `web initdb` for a disposable database, or after `web migrate` for a migration-managed database.
+
 Run any custom command the same way as a built-in:
 
 ```shell
@@ -1407,6 +1449,19 @@ web seed
 > The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way -- you can still call it directly in your own code.
 
 You can register as many custom commands as you like. Pick meaningful names; they'll show up in the error message if someone types an unrecognised command, so short and descriptive is best.
+
+### running the authentication examples
+
+The repository's authentication and profile examples register a `seed` command rather than writing data when imported. From the `examples` directory, set up a disposable database once, then seed and serve it:
+
+```shell
+export PYTHONPATH=.
+web --app example_auth:app initdb
+web --app example_auth:app seed
+web --app example_auth:app serve
+```
+
+Use `example_profile:app` in all three commands for the profile example. For a migration-managed database, use `makemigrations` and `migrate` instead of `initdb`, then run `seed` before `serve`. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.
 
 ## configuration reference
 
@@ -1439,7 +1494,7 @@ You can register as many custom commands as you like. Pick meaningful names; the
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). Accepts revision IDs, `+N`/`-N` relative specs, `zero`, or `base`. |
-| `--fake` | Stamp the database at the target revision without running SQL. |
+| `--fake` | Record the target revision without applying schema migrations. Verify the existing schema matches that exact revision first. |
 
 </content>
 </document>
@@ -2345,10 +2400,16 @@ if __name__ == "__main__":
     app.start()
 ```
 
-If you drop this into a new file and call it with `python yourfile.py`, you should see two things:
+Save this as `yourfile.py` and set up its database before starting the server. For a disposable development database without migrations, run:
 
-- there is a new file created called `spiderweb.db`
-- if you open your browser and navigate to http://localhost:8000 and refresh the page a few times, the number should increment
+```shell
+web --app yourfile:app initdb
+python yourfile.py
+```
+
+`initdb` creates the tables in the default `spiderweb.db`; startup does not. For migration-managed apps, follow [database setup](https://itsthejoker.github.io/spiderweb/../db.md#setting-up-tables) instead.
+
+Open your browser and navigate to http://localhost:8000. Refresh the page a few times, and the number should increment.
 
 Use the session object to keep track of anything you need to!
 
@@ -2539,7 +2600,7 @@ them up, and set `base_dir` to the previous root or use absolute paths to keep
 using them. If templates live elsewhere, configure their absolute path separately.
 The same explicit absolute paths can be used with earlier versions when rolling
 back. To move data to a new root, stop your app and perform that transfer
-separately; pointing at a different root otherwise creates a new database rather
+separately; pointing at a different root will use a new database location rather
 than opening the old one.
 
 ## allowed hosts

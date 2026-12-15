@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850075600703">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850683836921">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850075600703" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850683836921" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850075600703" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850075600703" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850075600703" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850683836921" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -175,7 +175,8 @@
 <li>Option 3: Use separate databases for Spiderweb internals and your app data</li>
 </ul>
 <h2 id="option-1-use-the-builtin-advanced-alchemysqlalchemy-setup">Option 1: Use the built‑in Advanced Alchemy/SQLAlchemy setup</h2>
-<p>By default, Spiderweb creates and uses <code translate="no" v-pre>spiderweb.db</code> under <code translate="no" v-pre>base_dir</code>, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See <a href="../quickstart/#application-paths">Application paths</a> for configuration and upgrade guidance; existing databases are never relocated automatically.</p>
+<p>By default, Spiderweb is configured to use <code translate="no" v-pre>spiderweb.db</code> under <code translate="no" v-pre>base_dir</code>, which defaults to the working directory at router construction. SQLite filename strings are also relative to that root; absolute filenames are preserved. Database URLs and SQLAlchemy engines are passed through unchanged. See <a href="../quickstart/#application-paths">Application paths</a> for configuration and upgrade guidance; existing databases are never relocated automatically.</p>
+<p>Constructing <code translate="no" v-pre>SpiderwebRouter</code> or starting a server does not create database tables.</p>
 <p>You can change the database by passing the <code translate="no" v-pre>db</code> argument to <code translate="no" v-pre>SpiderwebRouter</code> as any of the following:</p>
 <ul>
 <li>A SQLAlchemy Engine instance</li>
@@ -197,6 +198,14 @@ app = SpiderwebRouter(db=engine)
 # Or pass a full URL string
 app = SpiderwebRouter(db=&quot;sqlite:///./local.db&quot;)</code></pre>
 </doc-codeblock></div>
+<h3 id="setting-up-tables">setting up tables</h3>
+<p>Choose one setup path before making database queries or starting workers:</p>
+<ul>
+<li><strong>Migration-managed databases:</strong> run <code translate="no" v-pre>web makemigrations</code>, review the generated migration, then run <code translate="no" v-pre>web migrate</code>. Apply migrations once before starting WSGI or ASGI workers, not in each worker&#x27;s startup code.</li>
+<li><strong>Disposable development or test databases without migrations:</strong> run <a href="../management/#initdb"><code translate="no" v-pre>web initdb</code></a> once. In a test or one-time setup script, you can call <code translate="no" v-pre>app.create_tables()</code> explicitly instead.</li>
+</ul>
+<p><code translate="no" v-pre>app.create_tables()</code> creates missing tables for models registered with <code translate="no" v-pre>spiderweb.db.Base</code>, including application models. Import your models before running setup. It does not alter or drop existing tables or record migration history. Both setup methods refuse migration-managed databases; <code translate="no" v-pre>web initdb</code> also refuses apps whose configured migrations directory exists.</p>
+<p>Do not put <code translate="no" v-pre>app.create_tables()</code> at module scope or in worker startup hooks. If an existing database has no migration history, follow <a href="../management/#adopting-an-existing-database">adopting an existing database</a> rather than trying to bootstrap it again.</p>
 <h2 id="option-2-bring-your-own-orm">Option 2: Bring your own ORM</h2>
 <p>If you are using another ORM or data layer, create and manage it as you normally would. If you need per‑request access to a connection or session, you can attach it via custom middleware:</p>
 <div id="option-2-bring-your-own-orm-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -219,7 +228,7 @@ class SQLAlchemyMiddleware(SpiderwebMiddleware):
 <h2 id="option-3-use-two-databases">Option 3: Use two databases</h2>
 <p>If your application requires a database not supported by SQLAlchemy or you prefer to keep concerns separated, you can run two databases: one for Spiderweb internals (sessions, etc.) and one for your application logic.</p>
 <h2 id="migrations">Migrations</h2>
-<p>Migrations are handled using <code translate="no" v-pre>alembic</code>, which is already installed for you. Use the management <code translate="no" v-pre>web</code> commands to create and apply migrations. See the below commands for more information.</p>
+<p>Migrations are handled using <code translate="no" v-pre>alembic</code>, which is already installed for you. Use <code translate="no" v-pre>web makemigrations</code> to generate changes and <code translate="no" v-pre>web migrate</code> to apply them before starting your workers. Importing the app and starting a server never apply migrations or automatically stamp an existing database.</p>
 <p>
 <div class="mb-6 px-5 py-4 flex justify-between relative border border-base-border hover:border-base-border-hover rounded transition-colors duration-150">
     <div class="flex items-center text-base-500">
@@ -263,6 +272,17 @@ class SQLAlchemyMiddleware(SpiderwebMiddleware):
                 <span class="card-compact-title">caching</span>
             </div>
             <p class="card-compact-description">Sometimes a view does a bunch of work just to return the same thing it returned a few seconds ago. Caching lets you skip that work for a little while. Add @app.cache to a public view, and Spiderweb can reuse its response instead of calling the view again.</p>
+        </div>
+    </a>
+</div>
+<div class="card-compact-container">
+    <a href="/spiderweb/management/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-icon inline-flex shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="presentation" fill="currentColor"><!--icon--><path d="M3.045 18.894 9.94 12 3.045 5.106a.75.75 0 0 1 1.06-1.061l7.425 7.425a.75.75 0 0 1 0 1.06l-7.424 7.425a.75.75 0 0 1-1.061-1.06Zm8.205.606a.75.75 0 0 0 0 1.5h9.5a.75.75 0 0 0 0-1.5h-9.5Z"/></svg></span>
+                <span class="card-compact-title">management</span>
+            </div>
+            <p class="card-compact-description">New in 2.4.0!</p>
         </div>
     </a>
 </div>
