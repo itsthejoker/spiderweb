@@ -489,17 +489,16 @@ def index(request):
 Users have a many-to-many relationship with the `Permission` model, available as `user.permissions`:
 
 ```python
-from spiderweb.models import Permission
+from spiderweb.models import Permission, User
 
-db = app.get_db_session()
-perm = Permission(name="Can publish posts", codename="publish_post")
-db.add(perm)
-db.commit()
-
-user.permissions.append(perm)
-db.commit()
-db.close()
+with app.get_db_session() as db:
+    user = db.query(User).filter_by(username="testuser").one()
+    perm = Permission(name="Can publish posts", codename="publish_post")
+    user.permissions.append(perm)
+    db.commit()
 ```
+
+You can read permissions on the user returned by `authenticate()` and on `request.user` after login. Spiderweb reloads permissions on each request, so changes take effect without logging in again. To change permissions, load the user in a database session as shown above.
 
 Each `Permission` has a human-readable `name` and a unique `codename` you can check against in your views:
 
