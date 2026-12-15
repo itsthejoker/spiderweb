@@ -17,6 +17,7 @@ def host_client(request):
         method="GET",
         path="/",
         extra_headers=(),
+        expected_allow=None,
     ):
         app, _, _ = setup(allowed_hosts=allowed_hosts, db="sqlite://")
         calls = []
@@ -24,6 +25,12 @@ def host_client(request):
         @app.route("/", allowed_methods=["GET"])
         def view(request):
             calls.append(request.method)
+            return HttpResponse("accepted")
+
+        @app.route("/items/<int:item_id>", allowed_methods=["POST"])
+        def item(request, item_id):
+            calls.append(request.method)
+            assert item_id == 42
             return HttpResponse("accepted")
 
         headers = [] if host is None else [(b"host", host.encode("latin1"))]
@@ -44,6 +51,7 @@ def host_client(request):
                 start_response = StartResponse()
                 body = b"".join(app(environ, start_response))
                 status = int(start_response.status.split()[0])
+                allow = start_response.get_headers().get("allow")
             else:
                 messages = []
                 scope = {
@@ -66,7 +74,11 @@ def host_client(request):
                 await app.asgi_app(scope, receive, send_message)
                 assert messages[0]["type"] == "http.response.start"
                 status = messages[0]["status"]
+                allow = dict(messages[0]["headers"]).get(b"allow")
+                if allow is not None:
+                    allow = allow.decode("latin1")
                 body = b"".join(message.get("body", b"") for message in messages[1:])
+            assert allow == expected_allow
             assert calls == ([method] if status == 200 else [])
             if status == 200:
                 assert body == b"accepted"
@@ -246,6 +258,23 @@ async def test_repeated_host_headers_are_rejected(host_client):
         )
         == 403
     )
+
+
+@pytest.mark.parametrize(
+    "host,method,status,allow",
+    [
+        ("trusted.example", "GET", 405, "POST"),
+        ("attacker.invalid", "GET", 403, None),
+        ("attacker.invalid", "POST", 403, None),
+        ("trusted.example", "POST", 200, None),
+    ],
+)
+@pytest.mark.asyncio
+async def test_parameterized_route_dispatch(host_client, host, method, status, allow):
+    result = await host_client(
+        host, path="/items/42", method=method, expected_allow=allow
+    )
+    assert result == status
 
 
 @pytest.mark.parametrize(("path", "method"), [("/", "POST"), ("/missing", "GET")])
