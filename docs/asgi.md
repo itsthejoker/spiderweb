@@ -134,7 +134,9 @@ class TimingMiddleware(SpiderwebMiddleware):
 
 ## Request Body Size Limit
 
-By default, Spiderweb rejects request bodies larger than **10 MB** with a `413` response. This limit applies to both WSGI and ASGI. A malformed `Content-Length` or a body that ends before the declared length results in a `400` response. Under WSGI, Spiderweb treats a missing or empty `Content-Length` as an empty body.
+By default, Spiderweb rejects request bodies larger than **10 MB** with a `413` response. This limit applies to both WSGI and ASGI, including requests sent in chunks.
+
+Under ASGI, Spiderweb uses the number of bytes received when `Content-Length` is missing. If you send a `Content-Length`, it must match the body size. A malformed, repeated, or mismatched length results in a `400` response. Under WSGI, Spiderweb treats a missing or empty `Content-Length` as an empty body and returns `400` for malformed lengths or truncated bodies.
 
 You can raise or remove the limit when creating the router:
 
