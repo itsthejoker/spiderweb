@@ -1,31 +1,42 @@
 import io
 import json
+from urllib.parse import urlencode
 
 import pytest
+from hypothesis import example, given
+from hypothesis import strategies as st
 
+from spiderweb.exceptions import ConfigError
 from spiderweb.response import HttpResponse, JsonResponse
 from spiderweb.tests.helpers import setup
 
 pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
 
 
-def test_query_string_populates_request_get():
+@given(
+    st.dictionaries(
+        st.text(min_size=1),
+        st.lists(st.text(min_size=1), min_size=1, max_size=4),
+        min_size=1,
+        max_size=5,
+    )
+)
+@example({"q": ["a+b", "tea & coffee", "a+b"], "page": ["2"]})
+def test_query_string_populates_request_get(params):
     app, environ, start_response = setup()
 
     @app.route("/search")
     def search(request):
-        return JsonResponse(
-            data={"q": request.GET.get("q"), "page": request.GET.get("page")}
-        )
+        return JsonResponse(data=dict(request.GET))
 
     environ["PATH_INFO"] = "/search"
-    environ["QUERY_STRING"] = "q=hello&page=2"
+    environ["QUERY_STRING"] = urlencode(params, doseq=True)
     environ["REQUEST_METHOD"] = "GET"
 
     body_iter = app(environ, start_response)
     assert start_response.status.startswith("200")
     body = json.loads(b"".join(body_iter).decode())
-    assert body == {"q": ["hello"], "page": ["2"]}
+    assert body == params
 
 
 def test_request_get_empty_without_query_string():
@@ -132,34 +143,40 @@ def test_reads_stop_at_declared_length(content_type, length):
     assert body == (expected if length == "3" else b"")
 
 
-def test_oversized_body_returns_413():
-    app, environ, start_response = setup(max_request_body_size=10)
+@given(st.binary(min_size=1, max_size=1024))
+def test_body_one_byte_over_limit_returns_413(payload):
+    app, environ, start_response = setup(max_request_body_size=len(payload) - 1)
 
     @app.route("/upload", allowed_methods=["POST"])
     def upload(request):
         return HttpResponse("ok")
 
     environ["PATH_INFO"] = "/upload"
-    _post_environ(environ, b"x" * 100)
+    _post_environ(environ, payload)
 
     body_iter = app(environ, start_response)
     assert start_response.status.startswith("413")
     assert b"413" in b"".join(body_iter)
 
 
-def test_body_within_limit_still_works():
-    app, environ, start_response = setup(max_request_body_size=100)
+@given(st.text(min_size=1), st.integers(min_value=0, max_value=1024))
+@example("café", 0)
+def test_body_at_or_below_limit_round_trips(text, spare_bytes):
+    payload = text.encode()
+    app, environ, start_response = setup(
+        max_request_body_size=len(payload) + spare_bytes
+    )
 
     @app.route("/upload", allowed_methods=["POST"])
     def upload(request):
         return HttpResponse(request.content)
 
     environ["PATH_INFO"] = "/upload"
-    _post_environ(environ, b"x" * 50)
+    _post_environ(environ, payload, "text/plain")
 
     body_iter = app(environ, start_response)
     assert start_response.status.startswith("200")
-    assert b"".join(body_iter) == b"x" * 50
+    assert b"".join(body_iter) == payload
 
 
 def test_body_limit_disabled_when_none():
@@ -215,15 +232,17 @@ def test_max_request_body_size_settable_after_construction():
     assert start_response.status.startswith("413")
 
 
-def test_max_request_body_size_invalid_values_raise():
-    import pytest
-
-    from spiderweb.exceptions import ConfigError
-
+@given(st.integers(max_value=-1) | st.text() | st.floats() | st.booleans())
+@example("100")
+def test_max_request_body_size_invalid_values_raise(value):
     app, _, _ = setup()
-    for bad in (-1, "100", 1.5, True):
-        with pytest.raises(ConfigError):
-            app.max_request_body_size = bad
-    # None and non-negative ints are valid
-    app.max_request_body_size = None
-    app.max_request_body_size = 0
+    with pytest.raises(ConfigError):
+        app.max_request_body_size = value
+
+
+@given(st.none() | st.integers(min_value=0))
+@example(0)
+def test_max_request_body_size_accepts_valid_limits(limit):
+    app, _, _ = setup()
+    app.max_request_body_size = limit
+    assert app.max_request_body_size == limit

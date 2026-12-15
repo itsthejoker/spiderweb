@@ -1,5 +1,10 @@
+import json
+from urllib.parse import urlencode
+
 import httpx
 import pytest
+from hypothesis import example, given
+from hypothesis import strategies as st
 
 from spiderweb import HttpResponse, SpiderwebRouter
 
@@ -12,15 +17,22 @@ async def stream(*chunks):
 
 
 @pytest.mark.parametrize(
-    "content_type,chunks,expected",
-    [
-        ("text/plain", [b"caf\xc3", b"\xa9"], "café"),
-        ("application/json", [b'{"name":', b'"Ada"}'], "Ada"),
-        ("application/x-www-form-urlencoded", [b"name=", b"Ada"], "Ada"),
-    ],
+    "content_type",
+    ["text/plain", "application/json", "application/x-www-form-urlencoded"],
 )
-async def test_streamed_body_without_length(content_type, chunks, expected):
-    size = sum(map(len, chunks))
+@given(expected=st.text(min_size=1, max_size=40), chunk_size=st.integers(1, 16))
+@example(expected="café", chunk_size=4)
+async def test_streamed_body_without_length(content_type, expected, chunk_size):
+    if content_type == "application/json":
+        payload = json.dumps({"name": expected}).encode()
+    elif content_type == "application/x-www-form-urlencoded":
+        payload = urlencode({"name": expected}).encode()
+    else:
+        payload = expected.encode()
+    size = len(payload)
+    chunks = [
+        payload[start : start + chunk_size] for start in range(0, size, chunk_size)
+    ]
     app = SpiderwebRouter(max_request_body_size=size)
 
     @app.route("/")
