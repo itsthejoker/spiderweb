@@ -472,9 +472,11 @@ class SpiderwebRouter(
 
         if not self.check_valid_host(request):
             handler = self.get_error_route(403)
+            additional_args = {}
         elif request.method not in allowed_methods:
             # replace the potentially valid handler with the error route
             handler = self.get_405_handler(allowed_methods)
+            additional_args = {}
 
         try:
             if handler:

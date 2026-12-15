@@ -215,9 +215,11 @@ class ASGIHandler:
         # so we don't reveal route/method info to untrusted callers.
         if not router.check_valid_host(request):
             handler = router.get_error_route(403)
+            url_kwargs = {}
         elif request.method not in allowed_methods:
             # RFC 7230: 405 takes priority when the path resolves but the method is wrong.
             handler = router.get_405_handler(allowed_methods)
+            url_kwargs = {}
 
         abort = await router.process_request_middleware_async(request)
         if abort:
