@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850683836921">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850684427270">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850683836921" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850684427270" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850684427270" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850683836921" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850683836921" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850684427270" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850684427270" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -214,6 +214,7 @@ db.close()</code></pre>
 <li><code translate="no" v-pre>login(request, user)</code> -- stores the user&#x27;s id in the session, so they stay logged in on subsequent requests.</li>
 <li><code translate="no" v-pre>logout(request)</code> -- clears the session and resets <code translate="no" v-pre>request.user</code> to an anonymous user.</li>
 </ul>
+<p>To disable an account, set <code translate="no" v-pre>user.is_active = False</code> and commit the change. <code translate="no" v-pre>authenticate()</code> returns <code translate="no" v-pre>None</code> for inactive users, and <code translate="no" v-pre>login()</code> leaves the current session alone. If someone visits while their account is disabled, Spiderweb discards that session and starts a fresh anonymous one. Re-enabling the account won&#x27;t bring back a discarded session.</p>
 <p>Here&#x27;s a typical login/logout pair of views:</p>
 <div id="logging-users-in-and-out-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">from spiderweb.authentication import authenticate, login, logout

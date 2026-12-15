@@ -54,6 +54,8 @@ from spiderweb.authentication import authenticate, login, logout
 - `login(request, user)` -- stores the user's id in the session, so they stay logged in on subsequent requests.
 - `logout(request)` -- clears the session and resets `request.user` to an anonymous user.
 
+To disable an account, set `user.is_active = False` and commit the change. `authenticate()` returns `None` for inactive users, and `login()` leaves the current session alone. If someone visits while their account is disabled, Spiderweb discards that session and starts a fresh anonymous one. Re-enabling the account won't bring back a discarded session.
+
 Here's a typical login/logout pair of views:
 
 ```python
