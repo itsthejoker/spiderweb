@@ -159,9 +159,23 @@ System check passed.
 
 If any check fails, a `StartupErrors` exception group is raised -- you'll see a one-frame traceback listing every failing check. Useful in CI or as a quick sanity check after a config change.
 
+### initdb
+
+Creates missing tables for a disposable development or test database that is not managed by migrations:
+
+```shell
+web initdb
+```
+
+This calls `app.create_tables()`. Import your application models before running it. Existing tables are not altered or dropped, and no migration revision is stamped.
+
+The command refuses migration-managed databases and apps whose configured migrations directory exists. Use `web migrate` instead; do not delete migration files or version tracking to bypass these checks.
+
+Startup does not create tables. Run setup once before starting your dev server, not during app import or in each worker. See [database setup](db.md#setting-up-tables) for programmatic development and test setup.
+
 ### makemigrations
 
-Generates a new Alembic migration by comparing your current models against the database schema.
+Generates a new Alembic migration by comparing your current models against the database schema. For a new migration-managed database, run this against an empty database, review the generated migration, then run `web migrate` before starting workers. Do not run `web initdb` first.
 
 ```shell
 web makemigrations
@@ -177,7 +191,7 @@ migrations/
     versions/        ← individual migration scripts live here
 ```
 
-By default, Alembic compares spiderweb's own internal tables against the live database. To include your own models, open `migrations/env.py` and add your `Base` to `target_metadata`:
+By default, Alembic compares all models registered with `spiderweb.db.Base` against the live database, including Spiderweb's tables. Import your application models so they are registered. If your models use a separate base, open `migrations/env.py` and add that base to `target_metadata`:
 
 ```python
 from myapp.models import Base as _AppBase
@@ -194,7 +208,7 @@ target_metadata = [_SpiderwebBase.metadata, _AppBase.metadata]
 
 ### migrate
 
-Applies pending migrations to the database. Without arguments it upgrades to the latest revision (`head`).
+Applies pending migrations to the database. Without arguments it upgrades to the latest revision (`head`). Run it once before starting WSGI or ASGI workers; importing the app or starting a server does not apply migrations.
 
 ```shell
 web migrate
@@ -214,7 +228,7 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). |
-| `--fake` | Stamp the database at the target revision without executing any SQL -- useful for marking existing schemas as migrated. |
+| `--fake` | Record the target revision without applying schema migrations. Only use this after verifying that the existing schema matches that exact revision. |
 
 > [!TIP]
 > You can configure where the migrations directory lives by setting `migrations_dir` in `[tool.spiderweb]`:
@@ -224,6 +238,17 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 > app = "myapp:app"
 > migrations_dir = "db/migrations"
 > ```
+
+#### adopting an existing database
+
+If your database already has tables but no migration history:
+
+1. Back up the existing database before making changes.
+2. Point your app's `db` configuration at a **separate, empty database**. Generate an initial migration with `web makemigrations -m "initial schema"` and review it to make sure it creates all the intended tables. Do not generate the initial migration against the populated database, where existing tables can make the migration look empty.
+3. Apply the intended revision to the separate database with `web migrate <revision>`. Compare its schema with the existing database, including columns, types, constraints, and indexes. If they differ, stop and reconcile the schemas before continuing.
+4. Point the app back at the existing database. Only after verifying that it matches the intended revision, record that exact revision with `web migrate <revision> --fake`. Replace `<revision>` with the revision ID you verified.
+
+There is no automatic stamping. Do not blindly fake `head`: stamping records migration history without fixing a mismatched schema. After adoption, use normal `web migrate` commands for later changes before starting workers. Keep the backup until you have verified the result.
 
 ## custom commands
 
@@ -281,6 +306,8 @@ def seed_database(app, args, extra):
 web seed --dry-run
 ```
 
+Run database seed commands only after `web initdb` for a disposable database, or after `web migrate` for a migration-managed database.
+
 Run any custom command the same way as a built-in:
 
 ```shell
@@ -297,6 +324,19 @@ web seed
 > The decorated function is still a regular Python function. Applying `@app.command()` doesn't change it in any way -- you can still call it directly in your own code.
 
 You can register as many custom commands as you like. Pick meaningful names; they'll show up in the error message if someone types an unrecognised command, so short and descriptive is best.
+
+### running the authentication examples
+
+The repository's authentication and profile examples register a `seed` command rather than writing data when imported. From the `examples` directory, set up a disposable database once, then seed and serve it:
+
+```shell
+export PYTHONPATH=.
+web --app example_auth:app initdb
+web --app example_auth:app seed
+web --app example_auth:app serve
+```
+
+Use `example_profile:app` in all three commands for the profile example. For a migration-managed database, use `makemigrations` and `migrate` instead of `initdb`, then run `seed` before `serve`. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.
 
 ## configuration reference
 
@@ -329,4 +369,4 @@ You can register as many custom commands as you like. Pick meaningful names; the
 | Flag | Description |
 |---|---|
 | `REVISION` | Target revision (default: `head`). Accepts revision IDs, `+N`/`-N` relative specs, `zero`, or `base`. |
-| `--fake` | Stamp the database at the target revision without running SQL. |
+| `--fake` | Record the target revision without applying schema migrations. Verify the existing schema matches that exact revision first. |

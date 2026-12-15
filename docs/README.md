@@ -69,7 +69,7 @@ Spiderweb provides five types of responses out of the box:
 
 Spiderweb persists its internal data (like sessions) using Advanced Alchemy built on SQLAlchemy. Your application can use this same setup out of the box, or bring any ORM you prefer.
 
-- By default, Spiderweb creates a SQLite database file `spiderweb.db` next to your app.
+- By default, Spiderweb uses `spiderweb.db` under `base_dir`, which defaults to the working directory when the router is constructed. Follow [database setup](db.md#setting-up-tables) to create its tables before use.
 - You can pass the `db` argument to `SpiderwebRouter` as a filesystem path (for SQLite), a SQLAlchemy database URL string, or a SQLAlchemy Engine instance.
 
 > [Read more about databases and migrations](db.md)

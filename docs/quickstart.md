@@ -140,7 +140,7 @@ them up, and set `base_dir` to the previous root or use absolute paths to keep
 using them. If templates live elsewhere, configure their absolute path separately.
 The same explicit absolute paths can be used with earlier versions when rolling
 back. To move data to a new root, stop your app and perform that transfer
-separately; pointing at a different root otherwise creates a new database rather
+separately; pointing at a different root will use a new database location rather
 than opening the old one.
 
 ## allowed hosts

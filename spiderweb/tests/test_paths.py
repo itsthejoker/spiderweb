@@ -75,6 +75,8 @@ def test_application_module_can_select_its_own_directory(tmp_path, monkeypatch):
     app = runpy.run_path(str(module_path))["app"]
     try:
         assert app.BASE_DIR == application_dir
+        assert not (application_dir / "spiderweb.db").exists()
+        app.create_tables()
         assert (application_dir / "spiderweb.db").is_file()
         assert not (tmp_path / "spiderweb.db").exists()
     finally:
@@ -116,6 +118,8 @@ def test_configured_paths_are_anchored_once(
         assert app.media_dir == media_dir
         assert media_dir.is_dir()
         assert Path(app.db_engine.url.database) == db_path
+        assert not db_path.exists()
+        app.create_tables()
         assert db_path.is_file()
     finally:
         app.db_engine.dispose()
@@ -131,6 +135,8 @@ def test_database_urls_and_engines_are_not_rebased(tmp_path, monkeypatch):
     try:
         assert engine_app.db_engine is engine
         assert str(url_app.db_engine.url) == "sqlite:///url.db"
+        assert not (tmp_path / "url.db").exists()
+        url_app.create_tables()
         assert (tmp_path / "url.db").is_file()
         assert not (application_dir / "url.db").exists()
     finally:

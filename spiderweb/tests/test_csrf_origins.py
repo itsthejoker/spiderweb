@@ -28,6 +28,7 @@ def csrf_app(tmp_path):
             "https://[::1]:8443",
         ],
     )
+    app.create_tables()
     yield app
     app.db_engine.dispose()
 

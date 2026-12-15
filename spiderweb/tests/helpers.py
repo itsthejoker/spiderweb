@@ -22,8 +22,10 @@ def setup(**kwargs):
     setup_testing_defaults(environ)
     if "db" not in kwargs:
         kwargs["db"] = "spiderweb-tests.db"
+    app = SpiderwebRouter(**kwargs)
+    app.create_tables()
     return (
-        SpiderwebRouter(**kwargs),
+        app,
         environ,
         StartResponse(),
     )

@@ -194,7 +194,9 @@ app = SpiderwebRouter(
 )
 ```
 
-`DatabaseCache(ttl=60, max_size=None)` uses the router's existing `app.db_session_factory`. Spiderweb automatically creates a `spiderweb_cache_entries` table for the entries. There isn't a separate database argument on this backend -- configure the router's `db` instead.
+`DatabaseCache(ttl=60, max_size=None)` stores entries in `spiderweb_cache_entries` in the router's database. There isn't a separate database argument on this backend -- configure the router's `db` instead.
+
+The cache table is not created at startup. Configure the backend before following [database setup](db.md#setting-up-tables).
 
 Entries persist across restarts and can be shared by processes using the same database. See [databases](db.md) for the supported connection options.
 

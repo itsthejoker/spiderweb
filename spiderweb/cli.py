@@ -37,6 +37,9 @@ Built-in commands
 ``check``
     Re-run all middleware startup checks and report pass/fail.
 
+``initdb``
+    Explicitly create missing tables for development or tests without migrations.
+
 ``makemigrations``
     Generate a new Alembic migration via autogenerate.  On first run the
     ``migrations/`` directory is scaffolded automatically.  Optional
@@ -418,6 +421,25 @@ def _cmd_check(app, _args, _extra):
     print("System check passed.")
 
 
+def _cmd_initdb(app, _args, _extra):
+    from spiderweb.exceptions import ConfigError
+
+    migrations_dir = _get_migrations_dir(_read_pyproject_config())
+    if migrations_dir.exists():
+        print(
+            "error: this project has a migrations directory. Use 'web migrate' "
+            "instead of 'web initdb'.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    try:
+        app.create_tables()
+    except ConfigError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        sys.exit(1)
+    print("Created missing database tables.")
+
+
 def _cmd_makemigrations(app, _args, extra):
     from alembic import command as alembic_command
 
@@ -551,6 +573,7 @@ _BUILTIN_COMMANDS: dict[str, callable] = {
     "shell": _cmd_shell,
     "routes": _cmd_routes,
     "check": _cmd_check,
+    "initdb": _cmd_initdb,
     "makemigrations": _cmd_makemigrations,
     "migrate": _cmd_migrate,
     "new": _cmd_new,
@@ -578,6 +601,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "  web --app myapp:app shell\n"
             "  web --app myapp:app routes\n"
             "  web --app myapp:app check\n"
+            "  web --app myapp:app initdb\n"
             "  web --app myapp:app makemigrations -m 'add users table'\n"
             "  web --app myapp:app migrate\n"
         ),
@@ -598,7 +622,7 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="COMMAND",
         help=(
             "Command to run: version, new, serve, shell, routes, check, "
-            "makemigrations, migrate, or a custom command"
+            "initdb, makemigrations, migrate, or a custom command"
         ),
     )
     return parser
