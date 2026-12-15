@@ -7,6 +7,7 @@ import traceback
 from spiderweb.constants import DEFAULT_ALLOWED_METHODS, DEFAULT_ENCODING
 from spiderweb.debug import debug_error_response
 from spiderweb.exceptions import (
+    BadRequest,
     NotFound,
     PayloadTooLarge,
     SpiderwebException,
@@ -120,11 +121,73 @@ class ASGIHandler:
             if not msg.get("more_body", False):
                 break
 
-        # 2. Build environ and Request
-        environ = build_environ_from_asgi(scope, body)
-        request = router.get_request(environ)
+        try:
+            status, headers, content = await self._prepare_response(scope, body)
+        except SpiderwebNetworkException as exc:
+            response = self._network_response(exc)
+            status, headers, content = self._encode_response(
+                response, response.render()
+            )
+        except SpiderwebException:
+            raise
+        except Exception:
+            router.log.exception("Failed to prepare ASGI response")
+            status = 500
+            headers = [(b"content-type", b"text/plain; charset=utf-8")]
+            content = b"Internal Server Error"
 
-        # 3. Route
+        await send(
+            {"type": "http.response.start", "status": status, "headers": headers}
+        )
+        await send({"type": "http.response.body", "body": content, "more_body": False})
+
+    async def _prepare_response(self, scope, body):
+        router = self._router
+        environ = build_environ_from_asgi(scope, body)
+        length = environ.get("CONTENT_LENGTH")
+        if length is not None and not (length.isascii() and length.isdecimal()):
+            raise BadRequest()
+        try:
+            request = router.get_request(environ)
+        except ValueError as exc:
+            raise BadRequest() from exc
+
+        try:
+            resp = await self._dispatch(request)
+        except SpiderwebNetworkException as exc:
+            if router.debug:
+                router.log.error(traceback.format_exc())
+                resp = debug_error_response(request, exc)
+            else:
+                resp = self._network_response(exc)
+        except SpiderwebException:
+            raise
+        except Exception as exc:
+            router.log.exception("ASGI request failed")
+            if router.debug:
+                resp = debug_error_response(request, exc)
+            else:
+                resp = await self._call_view(router.get_error_route(500), request, {})
+
+        await router.process_response_middleware_async(request, resp)
+        if isinstance(resp, TemplateResponse):
+            resp.set_template_loader(router.template_loader)
+            resp.set_string_loader(router.string_loader)
+        rendered = await router.post_process_middleware_async(
+            request, resp, resp.render()
+        )
+        result = self._encode_response(resp, rendered)
+        if getattr(request, "_cache_pending", None) is not None:
+            await asyncio.to_thread(router.store_cached_response, request, resp)
+        return result
+
+    async def _call_view(self, handler, request, url_kwargs):
+        if inspect.iscoroutinefunction(handler):
+            return await handler(request, **url_kwargs)
+        return await asyncio.to_thread(handler, request, **url_kwargs)
+
+    async def _dispatch(self, request) -> HttpResponse:
+        router = self._router
         try:
             handler, url_kwargs, allowed_methods = router.get_route(request.path)
         except NotFound:
@@ -141,102 +204,37 @@ class ASGIHandler:
             # RFC 7230: 405 takes priority when the path resolves but the method is wrong.
             handler = router.get_405_handler(allowed_methods)
 
-        # 4. Pre-request middleware (async-aware)
         abort = await router.process_request_middleware_async(request)
         if abort:
-            await router.process_response_middleware_async(request, abort)
-            await self._send_response(send, request, abort)
-            return
+            return abort
 
-        # 5. Dispatch handler (sync or async)
-        try:
-            if inspect.iscoroutinefunction(handler):
-                resp = await handler(request, **url_kwargs)
-            else:
-                resp = await asyncio.to_thread(handler, request, **url_kwargs)
-        except SpiderwebNetworkException as e:
-            if router.debug:
-                router.log.error(traceback.format_exc())
-                await self._send_response(
-                    send, request, debug_error_response(request, e)
-                )
-            else:
-                await self._send_error(send, request, e)
-            return
-        except SpiderwebException:
-            # framework control-flow exceptions keep propagating, as in WSGI mode
-            raise
-        except Exception as e:  # noqa: BLE001
-            router.log.error(traceback.format_exc())
-            if router.debug:
-                resp = debug_error_response(request, e)
-            else:
-                resp = router.get_error_route(500)(request)
-            await self._send_response(send, request, resp)
-            return
-
+        resp = await self._call_view(handler, request, url_kwargs)
         if resp is None:
-            # The ASGI server requires http.response.start before the connection
-            # closes. Send a 500 first, then log and return — do NOT raise here.
-            await send(
-                {
-                    "type": "http.response.start",
-                    "status": 500,
-                    "headers": [(b"content-type", b"text/plain; charset=utf-8")],
-                }
-            )
-            await send(
-                {
-                    "type": "http.response.body",
-                    "body": b"View returned None",
-                    "more_body": False,
-                }
-            )
             router.log.error(f"NoResponseError: view {handler!r} returned None")
-            return
+            return HttpResponse(
+                "View returned None",
+                status_code=500,
+                headers={"content-type": "text/plain; charset=utf-8"},
+            )
 
         if not isinstance(resp, HttpResponse):
             router.log.error(
                 f"Views must return an HttpResponse instance, got {type(resp).__name__}."
             )
-            resp = router.get_error_route(500)(request)
+            return await self._call_view(router.get_error_route(500), request, {})
+        return resp
 
-        # 6. Post-request middleware (async-aware)
-        await router.process_response_middleware_async(request, resp)
+    def _network_response(self, exc: SpiderwebNetworkException) -> HttpResponse:
+        status = (
+            exc.code if isinstance(exc.code, int) and 100 <= exc.code <= 599 else 500
+        )
+        return HttpResponse(
+            f"Something went wrong.\n\nCode: {exc.code}\n\nMsg: {exc.msg}\n\nDesc: {exc.desc}",
+            status_code=status,
+            headers={"content-type": "text/plain; charset=utf-8"},
+        )
 
-        # 7. Send ASGI response
-        await self._send_response(send, request, resp)
-
-    async def _send_response(self, send, request, resp: HttpResponse) -> None:
-        router = self._router
-        if isinstance(resp, TemplateResponse):
-            resp.set_template_loader(router.template_loader)
-            resp.set_string_loader(router.string_loader)
-        try:
-            rendered = resp.render()
-            rendered = await router.post_process_middleware_async(
-                request, resp, rendered
-            )
-            if getattr(request, "_cache_pending", None) is not None:
-                await asyncio.to_thread(router.store_cached_response, request, resp)
-        except Exception:  # noqa: BLE001
-            router.log.error(traceback.format_exc())
-            await send(
-                {
-                    "type": "http.response.start",
-                    "status": 500,
-                    "headers": [(b"content-type", b"text/plain; charset=utf-8")],
-                }
-            )
-            await send(
-                {
-                    "type": "http.response.body",
-                    "body": b"Internal Server Error",
-                    "more_body": False,
-                }
-            )
-            return
-
+    def _encode_response(self, resp: HttpResponse, rendered):
         if isinstance(rendered, str):
             body_bytes = rendered.encode(DEFAULT_ENCODING)
         elif isinstance(rendered, list):
@@ -247,8 +245,8 @@ class ASGIHandler:
         else:
             body_bytes = rendered
 
-        # Normalise headers from a *copy* — never mutate resp.headers so that
-        # the response object remains usable if _send_response is called again.
+        if not isinstance(body_bytes, bytes):
+            raise TypeError("ASGI response body must render to bytes or text")
         normalised = {k.replace("_", "-"): v for k, v in resp.headers.items()}
         cookies = normalised.pop("set-cookie", [])
         varies = normalised.pop("vary", [])
@@ -260,27 +258,4 @@ class ASGIHandler:
         for v in varies:
             raw_headers.append((b"vary", str(v).encode("latin1")))
 
-        await send(
-            {
-                "type": "http.response.start",
-                "status": resp.status_code,
-                "headers": raw_headers,
-            }
-        )
-        await send(
-            {"type": "http.response.body", "body": body_bytes, "more_body": False}
-        )
-
-    async def _send_error(self, send, request, e: SpiderwebNetworkException) -> None:
-        body = f"Something went wrong.\n\nCode: {e.code}\n\nMsg: {e.msg}\n\nDesc: {e.desc}".encode(
-            DEFAULT_ENCODING
-        )
-        status = getattr(e, "code", 500) or 500
-        await send(
-            {
-                "type": "http.response.start",
-                "status": status,
-                "headers": [(b"content-type", b"text/plain; charset=utf-8")],
-            }
-        )
-        await send({"type": "http.response.body", "body": body, "more_body": False})
+        return resp.status_code, raw_headers, body_bytes
