@@ -27,6 +27,13 @@ class Session(Base):
 
 
 class SessionMiddleware(SpiderwebMiddleware):
+    def _start_anonymous_session(self, request: Request):
+        request.SESSION = {}
+        request._session["id"] = generate_key()
+        request._session["new_session"] = True
+        request.META["SESSION"] = None
+        request.user = AnonymousUser()
+
     def process_request(self, request: Request):
         dbsession = self.server.get_db_session()
         try:
@@ -52,12 +59,7 @@ class SessionMiddleware(SpiderwebMiddleware):
                 new_session = True
 
             if new_session:
-                request.SESSION = {}
-                request._session["id"] = generate_key()
-                request._session["new_session"] = True
-                request.META["SESSION"] = None
-                request.user = AnonymousUser()
-                return
+                return self._start_anonymous_session(request)
 
             request.SESSION = json.loads(existing_session.session_data)
             request.META["SESSION"] = existing_session
@@ -66,9 +68,14 @@ class SessionMiddleware(SpiderwebMiddleware):
             user_id = request.SESSION.get("_auth_user_id")
             if user_id:
                 user = dbsession.query(User).filter(User.id == int(user_id)).first()
-                if user:
-                    dbsession.expunge(user)
-                request.user = user if user else AnonymousUser()
+                if not user or not user.is_active:
+                    dbsession.query(Session).filter(
+                        Session.session_key == existing_session.session_key
+                    ).delete(synchronize_session=False)
+                    dbsession.commit()
+                    return self._start_anonymous_session(request)
+                dbsession.expunge(user)
+                request.user = user
             else:
                 request.user = AnonymousUser()
 

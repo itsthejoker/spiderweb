@@ -35,7 +35,7 @@ def authenticate(
     db = request.server.get_db_session()
     try:
         user = db.query(User).filter(User.username == username).first()
-        if user and user.check_password(password):
+        if user and user.check_password(password) and user.is_active:
             return user
         return None
     finally:
@@ -43,6 +43,9 @@ def authenticate(
 
 
 def login(request: Request, user: User) -> None:
+    if not user.is_active:
+        return
+
     if not hasattr(request, "SESSION"):
         request.SESSION = {}
 
