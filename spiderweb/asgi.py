@@ -13,11 +13,12 @@ from spiderweb.exceptions import (
     SpiderwebException,
     SpiderwebNetworkException,
 )
+from spiderweb.request import _content_length
 from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.utils import check_request_body_size
 
 
-def build_environ_from_asgi(scope: dict, body: bytes) -> dict:
+def build_environ_from_asgi(scope: dict, body: bytes | bytearray) -> dict:
     """Convert an ASGI http scope + buffered body into a WSGI-compatible environ."""
     server = scope.get("server") or ("localhost", 8000)
     environ = {
@@ -42,6 +43,8 @@ def build_environ_from_asgi(scope: dict, body: bytes) -> dict:
         if name == "CONTENT_TYPE":
             environ["CONTENT_TYPE"] = value
         elif name == "CONTENT_LENGTH":
+            if "CONTENT_LENGTH" in environ:
+                raise BadRequest("Multiple Content-Length headers")
             environ["CONTENT_LENGTH"] = value
         else:
             key = f"HTTP_{name}"
@@ -50,6 +53,7 @@ def build_environ_from_asgi(scope: dict, body: bytes) -> dict:
                 environ[key] = environ[key] + ", " + value
             else:
                 environ[key] = value
+    environ.setdefault("CONTENT_LENGTH", str(len(body)))
     return environ
 
 
@@ -93,12 +97,14 @@ class ASGIHandler:
     async def _handle_http(self, scope, receive, send) -> None:
         router = self._router
         # 1. Buffer request body (enforcing size limit to prevent memory exhaustion)
-        body = b""
+        body = bytearray()
         while True:
             msg = await receive()
-            body += msg.get("body", b"")
+            if msg["type"] == "http.disconnect":
+                return
+            chunk = msg.get("body", b"")
             try:
-                check_request_body_size(router, len(body))
+                check_request_body_size(router, len(body) + len(chunk))
             except PayloadTooLarge:
                 await send(
                     {
@@ -118,6 +124,7 @@ class ASGIHandler:
                     }
                 )
                 return
+            body.extend(chunk)
             if not msg.get("more_body", False):
                 break
 
@@ -144,9 +151,12 @@ class ASGIHandler:
     async def _prepare_response(self, scope, body):
         router = self._router
         environ = build_environ_from_asgi(scope, body)
-        length = environ.get("CONTENT_LENGTH")
-        if length is not None and not (length.isascii() and length.isdecimal()):
-            raise BadRequest()
+        if not environ["CONTENT_LENGTH"]:
+            raise BadRequest("Invalid Content-Length")
+        length = _content_length(environ["CONTENT_LENGTH"])
+        check_request_body_size(router, length)
+        if length != len(body):
+            raise BadRequest("Request body does not match Content-Length")
         try:
             request = router.get_request(environ)
         except ValueError as exc:
