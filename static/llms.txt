@@ -260,6 +260,12 @@ Or with Hypercorn:
 hypercorn myapp:app.asgi_app
 ```
 
+## Client addresses and reverse proxies
+
+`request.META["client_address"]` uses the address your server supplies in ASGI's `scope["client"]` or WSGI's `REMOTE_ADDR`. If the server doesn't supply an address, you'll get `"unknown"`.
+
+Spiderweb no longer uses `X-Forwarded-For` directly. If you're behind a reverse proxy, configure your server to accept forwarding headers only from your trusted proxies. Otherwise, Spiderweb may see the proxy's address for every visitor. Sessions and cache entries both use the client address, so visitors may need to sign in again if that address changes.
+
 ## Async Views
 
 Views can be defined as `async def` and they will be awaited natively in ASGI mode. Sync views continue to work too -- they're dispatched via `asyncio.to_thread` so they don't block the event loop.

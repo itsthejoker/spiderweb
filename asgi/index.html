@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850686529854">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850687005686">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850686529854" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850687005686" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850686529854" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850687005686" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850686529854" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850686529854" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850687005686" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850687005686" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -229,6 +229,9 @@ if __name__ == &quot;__main__&quot;:
 <div id="production-deployment-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">hypercorn myapp:app.asgi_app</code></pre>
 </doc-codeblock></div>
+<h2 id="client-addresses-and-reverse-proxies">Client addresses and reverse proxies</h2>
+<p><code translate="no" v-pre>request.META[&quot;client_address&quot;]</code> uses the address your server supplies in ASGI&#x27;s <code translate="no" v-pre>scope[&quot;client&quot;]</code> or WSGI&#x27;s <code translate="no" v-pre>REMOTE_ADDR</code>. If the server doesn&#x27;t supply an address, you&#x27;ll get <code translate="no" v-pre>&quot;unknown&quot;</code>.</p>
+<p>Spiderweb no longer uses <code translate="no" v-pre>X-Forwarded-For</code> directly. If you&#x27;re behind a reverse proxy, configure your server to accept forwarding headers only from your trusted proxies. Otherwise, Spiderweb may see the proxy&#x27;s address for every visitor. Sessions and cache entries both use the client address, so visitors may need to sign in again if that address changes.</p>
 <h2 id="async-views">Async Views</h2>
 <p>Views can be defined as <code translate="no" v-pre>async def</code> and they will be awaited natively in ASGI mode. Sync views continue to work too -- they&#x27;re dispatched via <code translate="no" v-pre>asyncio.to_thread</code> so they don&#x27;t block the event loop.</p>
 <div id="async-views-code-1" class="codeblock-wrapper"><doc-codeblock>
