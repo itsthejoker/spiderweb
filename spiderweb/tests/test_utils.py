@@ -147,15 +147,14 @@ class TestIsSafePath:
 
 
 class TestGetClientAddress:
-    def test_uses_last_entry_in_x_forwarded_for(self):
-        environ = {"HTTP_X_FORWARDED_FOR": "10.0.0.1, 192.168.1.1"}
-        assert get_client_address(environ) == "192.168.1.1"
+    @pytest.mark.parametrize("forwarded", ["10.0.0.1", "10.0.0.1, 192.168.1.1"])
+    def test_forwarded_header_cannot_supply_or_replace_peer(self, forwarded):
+        environ = {"HTTP_X_FORWARDED_FOR": forwarded}
+        assert get_client_address(environ) == "unknown"
+        environ["REMOTE_ADDR"] = "192.0.2.1"
+        assert get_client_address(environ) == "192.0.2.1"
 
-    def test_single_ip_in_x_forwarded_for(self):
-        environ = {"HTTP_X_FORWARDED_FOR": "10.0.0.1"}
-        assert get_client_address(environ) == "10.0.0.1"
-
-    def test_falls_back_to_remote_addr(self):
+    def test_uses_remote_addr(self):
         assert get_client_address({"REMOTE_ADDR": "127.0.0.1"}) == "127.0.0.1"
 
     def test_unknown_when_both_missing(self):
