@@ -2,7 +2,7 @@ import json
 from datetime import datetime, timedelta
 
 from sqlalchemy import Column, DateTime, Integer, String, Text
-from sqlalchemy.orm import Mapped
+from sqlalchemy.orm import Mapped, joinedload
 
 from spiderweb.db import Base
 from spiderweb.middleware import SpiderwebMiddleware
@@ -67,13 +67,17 @@ class SessionMiddleware(SpiderwebMiddleware):
 
             user_id = request.SESSION.get("_auth_user_id")
             if user_id:
-                user = dbsession.query(User).filter(User.id == int(user_id)).first()
+                user = dbsession.get(
+                    User, int(user_id), options=[joinedload(User.permissions)]
+                )
                 if not user or not user.is_active:
                     dbsession.query(Session).filter(
                         Session.session_key == existing_session.session_key
                     ).delete(synchronize_session=False)
                     dbsession.commit()
                     return self._start_anonymous_session(request)
+                for permission in user.permissions:
+                    dbsession.expunge(permission)
                 dbsession.expunge(user)
                 request.user = user
             else:
