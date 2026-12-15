@@ -80,7 +80,7 @@ def test_login_rotates_session_key():
     req._session["id"] = "old-fixed-session-id"
     req._session["new_session"] = False
 
-    user = User(id=1234)
+    user = User(id=1234, is_active=True)
     login(req, user)
 
     assert req.SESSION["_auth_user_id"] == "1234"
@@ -114,7 +114,7 @@ def test_login_missing_attributes():
 
     del req.SESSION
 
-    user = User(id=999)
+    user = User(id=999, is_active=True)
     login(req, user)
 
     assert req.SESSION["_auth_user_id"] == "999"
