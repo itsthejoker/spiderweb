@@ -1,3 +1,5 @@
+from sqlalchemy.orm import joinedload
+
 from spiderweb.models import AnonymousUser, User
 from spiderweb.request import Request
 from spiderweb.utils import generate_key
@@ -34,7 +36,12 @@ def authenticate(
 
     db = request.server.get_db_session()
     try:
-        user = db.query(User).filter(User.username == username).first()
+        user = (
+            db.query(User)
+            .options(joinedload(User.permissions))
+            .filter(User.username == username)
+            .first()
+        )
         if user and user.check_password(password) and user.is_active:
             return user
         return None
