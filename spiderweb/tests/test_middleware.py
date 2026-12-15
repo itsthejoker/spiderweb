@@ -193,6 +193,7 @@ def test_csrf_middleware():
 
     # test that it raises a CSRF error on wrong token
     formdata = "name=bob&csrf_token=badtoken"
+    environ["CONTENT_LENGTH"] = len(formdata)
     b_handle = BytesIO()
     b_handle.write(formdata.encode(DEFAULT_ENCODING))
     b_handle.seek(0)
@@ -205,6 +206,7 @@ def test_csrf_middleware():
     token = app.decrypt(token).split("::")[0]
     token = app.encrypt(f"{token}::badsession").decode(DEFAULT_ENCODING)
     formdata = f"name=bob&csrf_token={token}"
+    environ["CONTENT_LENGTH"] = len(formdata)
     b_handle = BytesIO()
     b_handle.write(formdata.encode(DEFAULT_ENCODING))
     b_handle.seek(0)
@@ -280,6 +282,7 @@ def test_csrf_exempt():
     assert "bob" in resp
 
     environ["PATH_INFO"] = "/2"
+    environ["wsgi.input"].seek(0)
     resp2 = app(environ, start_response)[0].decode(DEFAULT_ENCODING)
     assert "CSRF token is invalid" in resp2
 

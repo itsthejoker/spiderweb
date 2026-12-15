@@ -17,7 +17,13 @@ async def fetch(app, **kwargs):
 
 @pytest.mark.parametrize(
     "length, body, status",
-    [("bad", b"", 400), ("-1", b"", 400), ("1", b"\xff", 400), ("20", b"", 413)],
+    [
+        ("bad", b"", 400),
+        ("-1", b"", 400),
+        ("1", b"\xff", 400),
+        ("4", b"abc", 400),
+        ("20", b"", 413),
+    ],
 )
 async def test_request_parse_failure(length, body, status):
     app = SpiderwebRouter(max_request_body_size=10)

@@ -11,8 +11,41 @@ from multipart import (
 )
 
 from spiderweb.constants import DEFAULT_ENCODING
+from spiderweb.exceptions import BadRequest
 from spiderweb.files import MediaFile
 from spiderweb.utils import Headers, check_request_body_size, get_client_address
+
+
+def _content_length(value: str | int | None) -> int:
+    if value is None or value == "":
+        return 0
+    if type(value) is int and value >= 0:
+        return value
+    if not isinstance(value, str) or not value.isascii() or not value.isdecimal():
+        raise BadRequest("Invalid Content-Length")
+    try:
+        return int(value)
+    except ValueError as exc:
+        raise BadRequest("Invalid Content-Length") from exc
+
+
+class _BodyReader:
+    def __init__(self, stream, length: int):
+        self.stream = stream
+        self.remaining = length
+
+    def read(self, size: int) -> bytes:
+        needed = min(size, self.remaining)
+        chunks = bytearray()
+        while needed > 0:
+            count = min(needed, 65536)
+            chunk = self.stream.read(count)
+            if not chunk or len(chunk) > count:
+                raise BadRequest("Request body does not match Content-Length")
+            chunks.extend(chunk)
+            needed -= len(chunk)
+            self.remaining -= len(chunk)
+        return bytes(chunks)
 
 
 class Request:
@@ -51,19 +84,24 @@ class Request:
 
         self.GET.update(parse_qs(self.environ.get("QUERY_STRING") or ""))
 
-        content_length = int(self.headers.get("content_length") or 0)
+        content_length = _content_length(environ.get("CONTENT_LENGTH"))
         check_request_body_size(self.server, content_length)
+        if not content_length:
+            return
+
+        reader = _BodyReader(environ["wsgi.input"], content_length)
         if self.is_form_request():
             if self.method == "POST":
-                # this pulls from wsgi.input, so we don't have to do it ourselves
-                self.POST, self.FILES = parse_form_data(self.environ)
-                for key, value in self.FILES.items():
-                    if isinstance(value, MultipartPart):
-                        self.FILES[key] = MediaFile(self.server, value)
-        elif content_length:
-            self.content = (
-                self.environ["wsgi.input"].read(content_length).decode(DEFAULT_ENCODING)
-            )
+                self.POST, self.FILES = parse_form_data(
+                    environ | {"wsgi.input": reader}
+                )
+            while reader.remaining:
+                reader.read(65536)
+            for key, value in self.FILES.items():
+                if isinstance(value, MultipartPart):
+                    self.FILES[key] = MediaFile(self.server, value)
+        else:
+            self.content = reader.read(content_length).decode(DEFAULT_ENCODING)
 
     def populate_headers(self) -> None:
         data = self.headers

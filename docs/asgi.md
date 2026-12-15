@@ -134,7 +134,9 @@ class TimingMiddleware(SpiderwebMiddleware):
 
 ## Request Body Size Limit
 
-By default, Spiderweb rejects request bodies larger than **10 MB** with a `413` response. You can raise or remove the limit when creating the router:
+By default, Spiderweb rejects request bodies larger than **10 MB** with a `413` response. This limit applies to both WSGI and ASGI. A malformed `Content-Length` or a body that ends before the declared length results in a `400` response. Under WSGI, Spiderweb treats a missing or empty `Content-Length` as an empty body.
+
+You can raise or remove the limit when creating the router:
 
 ```python
 app = SpiderwebRouter(

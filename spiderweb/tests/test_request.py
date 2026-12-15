@@ -74,6 +74,64 @@ def _post_environ(environ, body: bytes, content_type: str = "application/json"):
     return environ
 
 
+@pytest.mark.parametrize(
+    "length,status",
+    [("-1", 400), ("abc", 400), ("+1", 400), (" 1", 400), ("１", 400), ("5", 413)],
+)
+def test_invalid_framing_rejected_before_read(length, status):
+    app, environ, start_response = setup(max_request_body_size=4)
+    _post_environ(environ, b"unused")
+    environ["CONTENT_LENGTH"] = length
+    b"".join(app(environ, start_response))
+    assert start_response.status.startswith(str(status))
+    assert environ["wsgi.input"].tell() == 0
+
+
+@pytest.mark.parametrize(
+    "content_type",
+    [
+        "text/plain",
+        "application/x-www-form-urlencoded",
+        "multipart/form-data; boundary=x",
+    ],
+)
+def test_truncated_body_returns_400(content_type):
+    app, environ, start_response = setup(max_request_body_size=4)
+    _post_environ(environ, b"a=b", content_type)
+    environ["CONTENT_LENGTH"] = "4"
+    b"".join(app(environ, start_response))
+    assert start_response.status.startswith("400")
+
+
+@pytest.mark.parametrize(
+    "content_type", ["text/plain", "application/x-www-form-urlencoded"]
+)
+@pytest.mark.parametrize("length", [None, "", "0", "3"])
+def test_reads_stop_at_declared_length(content_type, length):
+    app, environ, start_response = setup(max_request_body_size=3)
+
+    class ShortReads(io.BytesIO):
+        def read(self, size):
+            assert 0 < size <= int(length or 0) - self.tell()
+            return super().read(1)
+
+    @app.route("/")
+    def echo(request):
+        return HttpResponse(request.content or request.POST.get("a", ""))
+
+    _post_environ(environ, b"", content_type)
+    environ["wsgi.input"] = ShortReads(b"a=bextra")
+    if length is None:
+        del environ["CONTENT_LENGTH"]
+    else:
+        environ["CONTENT_LENGTH"] = length
+    body = b"".join(app(environ, start_response))
+    assert start_response.status.startswith("200")
+    assert environ["wsgi.input"].tell() == int(length or 0)
+    expected = b"a=b" if content_type == "text/plain" else b"b"
+    assert body == (expected if length == "3" else b"")
+
+
 def test_oversized_body_returns_413():
     app, environ, start_response = setup(max_request_body_size=10)
 
