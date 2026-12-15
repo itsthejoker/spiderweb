@@ -37,6 +37,11 @@ def build_environ_from_asgi(scope: dict, body: bytes | bytearray) -> dict:
         "wsgi.url_scheme": scope.get("scheme", "http"),
         "GATEWAY_INTERFACE": "CGI/1.1",
     }
+    client = scope.get("client")
+    if client and client[0]:
+        environ["REMOTE_ADDR"] = client[0]
+        if len(client) > 1 and client[1] is not None:
+            environ["REMOTE_PORT"] = str(client[1])
     for raw_name, raw_value in scope.get("headers", []):
         name = raw_name.decode("latin1").upper().replace("-", "_")
         value = raw_value.decode("latin1")

@@ -80,12 +80,8 @@ def is_form_request(request: "Request") -> bool:
     )
 
 
-# https://stackoverflow.com/a/7839576
 def get_client_address(environ: dict) -> str:
-    try:
-        return environ["HTTP_X_FORWARDED_FOR"].split(",")[-1].strip()
-    except KeyError:
-        return environ.get("REMOTE_ADDR", "unknown")
+    return environ.get("REMOTE_ADDR") or "unknown"
 
 
 def generate_key(length=64):
