@@ -9,7 +9,6 @@ import pytest_asyncio
 
 from spiderweb import HttpResponse, SpiderwebRouter, StartupErrors
 from spiderweb.decorators import csrf_exempt
-from spiderweb.exceptions import CSRFError
 from spiderweb.tests.helpers import RequestFactory, StartResponse
 
 
@@ -287,14 +286,11 @@ async def csrf_client(csrf_app, request):
             status = int(start_response.status.split()[0])
         else:
             url = f"{scheme}://{host}{path}"
-            try:
-                response = await client.request(
-                    method, url, headers=outgoing_headers, content=body
-                )
-            except CSRFError:
-                status = 403
-            else:
-                status = response.status_code
+            response = await client.request(
+                method, url, headers=outgoing_headers, content=body
+            )
+            status = response.status_code
+            assert "x-csrf-token" in response.headers
         assert calls == ([method] if status == 200 else [])
         return status
 
