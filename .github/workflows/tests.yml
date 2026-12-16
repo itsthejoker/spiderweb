@@ -5,6 +5,45 @@ on:
   pull_request:
 
 jobs:
+  database-tests:
+    name: Database tests (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - image: mysql:8.4
+            driver: mysql+pymysql
+            health: mysqladmin ping -h localhost
+          - image: mariadb:11.4
+            driver: mariadb+pymysql
+            health: healthcheck.sh --connect --innodb_initialized
+          - image: postgres:16
+            driver: postgresql+psycopg
+            health: pg_isready -U cache_test
+    services:
+      database:
+        image: ${{ matrix.image }}
+        env:
+          MYSQL_RANDOM_ROOT_PASSWORD: yes
+          MYSQL_DATABASE: cache_test
+          MYSQL_USER: cache_test
+          MYSQL_PASSWORD: cache_test
+          POSTGRES_USER: cache_test
+          POSTGRES_PASSWORD: cache_test
+        ports:
+          - 3306:3306
+          - 5432:5432
+        options: >-
+          --health-cmd "${{ matrix.health }}"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v8.0.0
+      - name: Check cache timestamp precision and expiry
+        env:
+          SPIDERWEB_CACHE_TEST_DRIVER: ${{ matrix.driver }}
+        run: uv run --python 3.13 --with 'pymysql[rsa]' --with 'psycopg[binary]' python -m pytest -n 0 spiderweb/tests/test_cache_timestamps.py
+
   test:
     runs-on: ubuntu-latest
     strategy:

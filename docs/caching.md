@@ -200,6 +200,12 @@ The cache table is not created at startup. Configure the backend before followin
 
 Entries persist across restarts and can be shared by processes using the same database. See [databases](db.md) for the supported connection options.
 
+#### upgrading an existing MySQL or MariaDB cache
+
+If your cache table uses `FLOAT` for timestamps, short TTLs can expire too early or too late. New tables use `DOUBLE` automatically. For an existing table, run `web makemigrations -m "widen cache timestamps"`, check that the migration changes `expires_at`, `created_at`, and `updated_at` to `DOUBLE NOT NULL`, then run `web migrate`.
+
+If you manage the schema yourself, use `tools/mysql_cache_timestamps.sql` from the Spiderweb repository instead. The change keeps your entries, but it can't recover seconds already lost to rounding. Older versions of Spiderweb can use the wider columns too, so leave them in place if you roll back the app.
+
 ### redis cache
 
 Install the optional client dependency:
