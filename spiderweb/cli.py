@@ -698,6 +698,16 @@ def main(argv=None):
         )
         sys.exit(1)
 
+    original_path = sys.path
+    sys.path = [str(_find_pyproject_dir()), *original_path]
+    try:
+        _run_app_command(pre_args, remaining, pyproject)
+    finally:
+        sys.path = original_path
+
+
+def _run_app_command(pre_args, remaining, pyproject):
+    command = pre_args.command
     app = _load_app(pre_args.app)
 
     # Built-in commands (parse their own flags from *remaining*)
