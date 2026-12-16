@@ -5,7 +5,8 @@ on:
   pull_request:
 
 jobs:
-  cache-timestamps:
+  database-tests:
+    name: Database tests (${{ matrix.image }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
