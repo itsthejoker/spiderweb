@@ -302,57 +302,39 @@ class SpiderwebRouter(
 
     def fire_response(
         self, start_response, request: Request, resp: HttpResponse
-    ) -> None | list[bytes]:
+    ) -> list[bytes]:
         try:
-            try:
-                rendered_output: str = resp.render()
-                final_output: str | bytes = self.post_process_middleware(
-                    request, resp, rendered_output
-                )
-                self.store_cached_response(request, resp)
-            except Exception as e:  # noqa: BLE001
-                self.log.error("Fatal error!")
-                self.log.error(e)
-                self.log.error(traceback.format_exc())
-                if "has no attribute 'render'" in str(e):
-                    self.log.error("Did you forget to return a HttpResponse?\n")
-                return [f"Internal Server Error: {e}".encode(DEFAULT_ENCODING)]
+            rendered_output = resp.render()
+            final_output = self.post_process_middleware(request, resp, rendered_output)
 
             status = get_http_status_by_code(resp.status_code)
-            cookies = []
-            varies = []
-            resp.headers = {k.replace("_", "-"): v for k, v in resp.headers.items()}
-            if "set-cookie" in resp.headers:
-                cookies = resp.headers["set-cookie"]
-                del resp.headers["set-cookie"]
-            if "vary" in resp.headers:
-                varies = resp.headers["vary"]
-                del resp.headers["vary"]
-            resp.headers = {k: str(v) for k, v in resp.headers.items()}
-            headers = list(resp.headers.items())
-            for c in cookies:
-                headers.append(("set-cookie", str(c)))
-            for v in varies:
-                headers.append(("vary", str(v)))
+            wire_headers = {
+                key.replace("_", "-"): value for key, value in resp.headers.items()
+            }
+            cookies = wire_headers.pop("set-cookie", [])
+            varies = wire_headers.pop("vary", [])
+            headers = [(key, str(value)) for key, value in wire_headers.items()]
+            headers.extend(("set-cookie", str(cookie)) for cookie in cookies)
+            headers.extend(("vary", str(value)) for value in varies)
 
-            # Is there any situation now where it could be a list before this point?
             if not isinstance(final_output, list):
-                final_output: list[str | bytes] = [final_output]
-            encoded_resp = [
-                chunk.encode(DEFAULT_ENCODING) if isinstance(chunk, str) else chunk
-                for chunk in final_output
-            ]
-            start_response(status, headers)
-            return encoded_resp
-        except APIError:
-            raise
-        except ConnectionAbortedError as e:
-            self.log.error(f"GET {request.path} : {e}")
-        except Exception:  # noqa: BLE001
-            self.log.error(traceback.format_exc())
-            return self.fire_response(
-                start_response, request, self.get_error_route(500)(request)
-            )
+                final_output = [final_output]
+            encoded_resp = []
+            for chunk in final_output:
+                if isinstance(chunk, str):
+                    chunk = chunk.encode(DEFAULT_ENCODING)
+                if not isinstance(chunk, bytes):
+                    raise TypeError("WSGI response chunks must be bytes or text")
+                encoded_resp.append(chunk)
+            self.store_cached_response(request, resp)
+        except Exception:
+            self.log.exception("Failed to prepare WSGI response")
+            status = get_http_status_by_code(500)
+            headers = [("Content-Type", "text/plain; charset=utf-8")]
+            encoded_resp = [b"Internal Server Error"]
+
+        start_response(status, headers)
+        return encoded_resp
 
     def get_request(self, environ):
         return Request(
@@ -439,17 +421,18 @@ class SpiderwebRouter(
                 resp.set_string_loader(self.string_loader)
 
             self.process_response_middleware(request, resp)
-
-            return self.fire_response(start_response, request, resp)
-
-        except APIError:
-            raise
-
+        except APIError as exc:
+            if not self.debug:
+                return self.send_error_response(start_response, request, exc)
+            self.log.exception("Failed to process WSGI response")
+            resp = debug_error_response(request, exc)
+            resp.set_template_loader(self.template_loader)
+            resp.set_string_loader(self.string_loader)
         except Exception:  # noqa: BLE001
             self.log.error(traceback.format_exc())
-            return self.fire_response(
-                start_response, request, self.get_error_route(500)(request)
-            )
+            resp = self.get_error_route(500)(request)
+
+        return self.fire_response(start_response, request, resp)
 
     def check_valid_host(self, request) -> bool:
         return is_allowed_host(
@@ -479,21 +462,15 @@ class SpiderwebRouter(
             additional_args = {}
 
         try:
-            if handler:
-                abort_view = self.process_request_middleware(request)
-                if abort_view:
-                    return self.prepare_and_fire_response(
-                        start_response, request, abort_view
-                    )
+            if not handler:
+                raise SpiderwebNetworkException(404)
+            resp = self.process_request_middleware(request)
+            if not resp:
                 resp = handler(request, **additional_args)
                 if inspect.iscoroutine(resp):
                     resp = self._run_coroutine(resp)
                 if resp is None:
                     raise NoResponseError(f"View {handler} returned None.")
-                # run the response through the middleware and send it
-                return self.prepare_and_fire_response(start_response, request, resp)
-            else:
-                raise SpiderwebNetworkException(404)
         except SpiderwebNetworkException as e:
             if self.debug:
                 self.log.error(traceback.format_exc())
@@ -511,4 +488,5 @@ class SpiderwebRouter(
                 resp = debug_error_response(request, e)
             else:
                 resp = self.get_error_route(500)(request)
-            return self.prepare_and_fire_response(start_response, request, resp)
+
+        return self.prepare_and_fire_response(start_response, request, resp)
