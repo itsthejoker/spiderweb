@@ -100,6 +100,43 @@ async def test_json_response_hooks_run_once_in_reverse_order(
     assert len(calls) == (1 if cached else 2)
 
 
+@pytest.mark.parametrize(
+    "source, status", [("view", 200), ("abort", 403), ("error", 500)]
+)
+@pytest.mark.asyncio
+async def test_outbound_hooks_run_once_per_response(
+    app_factory, json_client, source, status
+):
+    app = app_factory()
+    events = []
+
+    class Marker(SpiderwebMiddleware):
+        def process_request(self, request):
+            if source == "abort":
+                return JsonResponse(data={}, status_code=403)
+
+        def process_response(self, request, response):
+            events.append(("response", response.status_code))
+
+        def post_process(self, request, response, rendered_response):
+            events.append(("post", response.status_code))
+            return rendered_response
+
+    app.middleware = [Marker(app)]
+
+    @app.route("/")
+    def view(request):
+        if source == "abort":
+            pytest.fail("A short-circuited request reached the view")
+        if source == "error":
+            raise RuntimeError("view failed")
+        return JsonResponse(data={})
+
+    response = await json_client(app)
+    assert response.status_code == status
+    assert events == [("response", status), ("post", status)]
+
+
 @pytest.mark.asyncio
 async def test_json_responses_persist_sessions_and_security_headers(
     app_factory, json_client, response_kind

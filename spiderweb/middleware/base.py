@@ -21,8 +21,9 @@ class SpiderwebMiddleware:
     If one of the two methods is not defined, the request or resp will be passed
     through unmodified.
 
-    If `process_request` returns a HttpResponse, the request will be short-circuited
-    and the response will be returned immediately. `process_response` will not be called.
+    If `process_request` returns an HttpResponse, Spiderweb skips the remaining
+    request hooks and the view. The response still goes through the normal
+    `process_response` and `post_process` hooks.
     """
 
     def __init__(self, server):

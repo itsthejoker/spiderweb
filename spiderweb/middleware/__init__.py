@@ -57,7 +57,7 @@ class MiddlewareMixin:
                 raise
         return asyncio.run(coro)
 
-    def process_request_middleware(self, request: Request) -> None | bool:
+    def process_request_middleware(self, request: Request) -> HttpResponse | None:
         to_remove = []
         result = None
         for middleware in list(self.middleware):
@@ -76,8 +76,6 @@ class MiddlewareMixin:
                 self.middleware.remove(m)
             except ValueError:
                 pass
-        if result:
-            self.process_response_middleware(request, result)
         return result
 
     def process_response_middleware(
