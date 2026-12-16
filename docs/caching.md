@@ -248,6 +248,8 @@ app = SpiderwebRouter(
 
 The constructor is `MemcachedCache(ttl=60, servers=None, **kwargs)`. The default server list is `["127.0.0.1"]`, and extra keyword arguments go to the `pylibmc` client. As with Redis, installing the extra doesn't install or start the service.
 
+Spiderweb reads raw bytes from Memcached and treats values with unexpected format flags as cache misses. Keep your cache server private and limit write access to trusted applications. Anyone who can write to the cache can still change what your views return.
+
 Optional dependencies are loaded only when their backend is selected. You don't need to install Redis or Memcached extras to use the memory, file, or database backends.
 
 ## using the storage directly
