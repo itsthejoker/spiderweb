@@ -60,6 +60,8 @@ if __name__ == "__main__":
 
 For production, pass `app.asgi_app` to any ASGI-compatible server. The `asgi_app` property returns the same `ASGIHandler` instance every time, so it's safe to pass once and reuse.
 
+If you use CSRF middleware, [set a persistent `SPIDERWEB_SECRET_KEY`](middleware/csrf.md#sharing-a-key-across-workers) and use the same session database on every worker before starting the server.
+
 ```shell
 uvicorn myapp:app.asgi_app --workers 4
 ```
