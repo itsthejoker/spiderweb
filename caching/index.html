@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850773564327">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850774597317">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850773564327" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850774597317" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850773564327" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850773564327" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850773564327" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850774597317" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -345,6 +345,9 @@ app = SpiderwebRouter(
 <p><code translate="no" v-pre>DatabaseCache(ttl=60, max_size=None)</code> stores entries in <code translate="no" v-pre>spiderweb_cache_entries</code> in the router&#x27;s database. There isn&#x27;t a separate database argument on this backend -- configure the router&#x27;s <code translate="no" v-pre>db</code> instead.</p>
 <p>The cache table is not created at startup. Configure the backend before following <a href="../db/#setting-up-tables">database setup</a>.</p>
 <p>Entries persist across restarts and can be shared by processes using the same database. See <a href="../db/">databases</a> for the supported connection options.</p>
+<h4 id="upgrading-an-existing-mysql-or-mariadb-cache">upgrading an existing MySQL or MariaDB cache</h4>
+<p>If your cache table uses <code translate="no" v-pre>FLOAT</code> for timestamps, short TTLs can expire too early or too late. New tables use <code translate="no" v-pre>DOUBLE</code> automatically. For an existing table, run <code translate="no" v-pre>web makemigrations -m &quot;widen cache timestamps&quot;</code>, check that the migration changes <code translate="no" v-pre>expires_at</code>, <code translate="no" v-pre>created_at</code>, and <code translate="no" v-pre>updated_at</code> to <code translate="no" v-pre>DOUBLE NOT NULL</code>, then run <code translate="no" v-pre>web migrate</code>.</p>
+<p>If you manage the schema yourself, use <code translate="no" v-pre>tools/mysql_cache_timestamps.sql</code> from the Spiderweb repository instead. The change keeps your entries, but it can&#x27;t recover seconds already lost to rounding. Older versions of Spiderweb can use the wider columns too, so leave them in place if you roll back the app.</p>
 <h3 id="redis-cache">redis cache</h3>
 <p>Install the optional client dependency:</p>
 <div id="redis-cache-code-1" class="codeblock-wrapper"><doc-codeblock>
