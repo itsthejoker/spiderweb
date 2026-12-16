@@ -7,7 +7,7 @@ class FernetMixin:
     """Cannot be called on its own. Requires context of SpiderwebRouter."""
 
     fernet: Fernet
-    secret_key: str
+    secret_key: str | bytes
 
     def init_fernet(self):
         self.fernet = Fernet(self.secret_key)

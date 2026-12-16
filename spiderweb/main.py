@@ -104,7 +104,7 @@ class SpiderwebRouter(
             Sequence[tuple[str, Callable] | tuple[str, Callable, dict]] | None
         ) = None,
         error_routes: dict[int, Callable] | None = None,
-        secret_key: str | None = None,
+        secret_key: str | bytes | None = None,
         session_max_age: int = 60 * 60 * 24 * 14,  # 2 weeks
         session_cookie_name: str = "swsession",
         session_cookie_secure: bool = False,  # should be true if serving over HTTPS
@@ -149,7 +149,9 @@ class SpiderwebRouter(
         self.media_url = media_url
         self._middleware: list[str] = middleware or []
         self.middleware: list[Callable] = []
-        self.secret_key = secret_key if secret_key else self.generate_key()
+        if secret_key is None:
+            secret_key = os.environ.get("SPIDERWEB_SECRET_KEY")
+        self.secret_key = self.generate_key() if secret_key is None else secret_key
         self._allowed_hosts = ["*"] if allowed_hosts is None else allowed_hosts
         self.allowed_hosts = compile_allowed_hosts(self._allowed_hosts)
 
@@ -202,8 +204,22 @@ class SpiderwebRouter(
         self._thread: Thread | None = None
         self._server: WSGIServer | None = None
 
-        self.init_fernet()
+        try:
+            self.init_fernet()
+        except (TypeError, ValueError):
+            raise ConfigError(
+                "secret_key must be a valid Fernet key. Use Fernet.generate_key()."
+            ) from None
         self.init_middleware()
+        if (
+            secret_key is None
+            and "spiderweb.middleware.csrf.CSRFMiddleware" in self._middleware
+        ):
+            self.log.warning(
+                "Using a temporary secret_key. CSRF tokens will not survive restarts "
+                "or work across independent workers. Set SPIDERWEB_SECRET_KEY or "
+                "pass the same persistent secret_key to every worker."
+            )
 
         # Database setup (SQLAlchemy)
         if isinstance(db, Engine):
