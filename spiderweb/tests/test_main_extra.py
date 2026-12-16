@@ -2,6 +2,7 @@
 
 import sys
 import types
+from unittest.mock import Mock
 from wsgiref.util import setup_testing_defaults
 
 import pytest
@@ -13,16 +14,6 @@ from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.tests.helpers import setup
 
 pytestmark = [pytest.mark.xdist_group(name="shared_db"), pytest.mark.usefixtures("db")]
-
-
-class StartResponse:
-    def __init__(self):
-        self.status = None
-        self.headers = []
-
-    def __call__(self, status, headers):
-        self.status = status
-        self.headers = headers
 
 
 def _get_environ(path="/"):
@@ -128,28 +119,74 @@ def test_debug_staticfiles_adds_route(tmp_path):
         app.db_engine.dispose()
 
 
-# ---------------------------------------------------------------------------
-# fire_response: exception during render → internal error bytes (lines 260-264)
-# ---------------------------------------------------------------------------
-
-
-def test_fire_response_render_exception():
-    """If resp.render() raises, fire_response returns an Internal Server Error body."""
-    app, environ, _ = setup()
-
-    class _BrokenResponse(HttpResponse):
-        def render(self):
-            raise RuntimeError("broken render")
+def test_missing_template_starts_one_generic_wsgi_error(caplog):
+    app = SpiderwebRouter()
 
     @app.route("/")
-    def broken_view(request):
-        return _BrokenResponse("irrelevant")
+    def index(request):
+        return TemplateResponse(request, "private-missing-template.html")
 
-    sr = StartResponse()
-    result = app(environ, sr)
-    # The server should catch the error and return an Internal Server Error body
-    body = b"".join(result)
-    assert b"Internal Server Error" in body
+    start_response = Mock()
+    body = b"".join(app(_get_environ(), start_response))
+    start_response.assert_called_once_with(
+        "500 Internal Server Error", [("Content-Type", "text/plain; charset=utf-8")]
+    )
+    assert body == b"Internal Server Error"
+    assert "private-missing-template.html" in caplog.text
+
+
+def test_post_process_failure_discards_original_wsgi_response(caplog):
+    app = SpiderwebRouter()
+
+    class BrokenMiddleware(SpiderwebMiddleware):
+        def post_process(self, request, response, rendered_response):
+            raise RuntimeError("private middleware detail")
+
+    app.middleware.append(BrokenMiddleware(app))
+
+    @app.route("/")
+    def index(request):
+        return HttpResponse("private body", headers={"X-Private": "private header"})
+
+    start_response = Mock()
+    body = b"".join(app(_get_environ(), start_response))
+    start_response.assert_called_once_with(
+        "500 Internal Server Error", [("Content-Type", "text/plain; charset=utf-8")]
+    )
+    assert body == b"Internal Server Error"
+    assert "private middleware detail" in caplog.text
+
+
+def test_invalid_rendered_chunk_starts_generic_wsgi_error():
+    app = SpiderwebRouter()
+
+    class BrokenResponse(HttpResponse):
+        def render(self):
+            return [b"partial body", None]
+
+    @app.route("/")
+    def index(request):
+        return BrokenResponse("unused")
+
+    start_response = Mock()
+    result = app(_get_environ(), start_response)
+    start_response.assert_called_once_with(
+        "500 Internal Server Error", [("Content-Type", "text/plain; charset=utf-8")]
+    )
+    assert b"".join(result) == b"Internal Server Error"
+
+
+def test_wsgi_start_failure_does_not_retry_render_error():
+    app = SpiderwebRouter()
+
+    @app.route("/")
+    def index(request):
+        return TemplateResponse(request, "missing.html")
+
+    start_response = Mock(side_effect=RuntimeError("transport failed"))
+    with pytest.raises(RuntimeError, match="transport failed"):
+        app(_get_environ(), start_response)
+    start_response.assert_called_once()
 
 
 # ---------------------------------------------------------------------------
