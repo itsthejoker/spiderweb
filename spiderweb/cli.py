@@ -293,10 +293,8 @@ def _make_alembic_config(app, migrations_dir: pathlib.Path):
 
     cfg = Config()
     cfg.set_main_option("script_location", str(migrations_dir))
-    cfg.set_main_option(
-        "sqlalchemy.url",
-        app.db_engine.url.render_as_string(hide_password=False),
-    )
+    url = app.db_engine.url.render_as_string(hide_password=False)
+    cfg.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
     # Pass the live engine so env.py doesn't have to re-create one.
     cfg.attributes["engine"] = app.db_engine
     return cfg
