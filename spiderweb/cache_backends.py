@@ -459,7 +459,17 @@ class MemcachedCache(_ServerCache):
                 "MemcachedCache requires pylibmc. Install it with "
                 "pip install 'spiderweb-framework[memcached]'."
             ) from exc
-        self.client = pylibmc.Client(servers or ["127.0.0.1"], binary=True, **kwargs)
+
+        class BytesClient(pylibmc.Client):
+            def serialize(self, value):
+                return _copy_bytes(value), 0
+
+            def deserialize(self, value, flags):
+                if flags != 0 or not isinstance(value, bytes):
+                    raise pylibmc.CacheMiss
+                return value
+
+        self.client = BytesClient(servers or ["127.0.0.1"], binary=True, **kwargs)
         self._lock = threading.RLock()
 
     def _generation(self):
