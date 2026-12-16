@@ -16,6 +16,34 @@ Cross-site request forgery, put simply, is a method for attackers to make legiti
 > [!TIP]
 > Notice that in the example above, SessionMiddleware is also included in the middleware list. The CSRF middleware requires the SessionMiddleware to function, and SessionMiddleware must be placed above it in the middleware list.
 
+## Sharing a key across workers
+
+Before deploying, give every worker for your app the same session database and
+**one persistent Fernet key**. Otherwise a form served by one worker can fail
+when another worker handles the submission, or after you restart the server.
+
+Generate a key once in a private Python session:
+
+```python
+from cryptography.fernet import Fernet
+
+key = Fernet.generate_key().decode("ascii")
+```
+
+Store the value of `key` in your deployment's secret manager and supply it as
+`SPIDERWEB_SECRET_KEY` to every worker. Don't commit it, log it, or generate a
+new one at startup. Use a separate key for each app and environment.
+
+Spiderweb reads `SPIDERWEB_SECRET_KEY` when you create the router. Passing
+`secret_key` directly as a string or bytes takes precedence. To make a missing
+variable stop startup instead of falling back to a temporary key, use
+`secret_key=os.environ["SPIDERWEB_SECRET_KEY"]` after importing `os`.
+An empty or invalid key raises `ConfigError`.
+
+If you omit both settings, Spiderweb generates a temporary key for local use
+and logs a warning when CSRF middleware is enabled. Changing keys invalidates
+outstanding tokens. Update all workers together and reload any open forms.
+
 ## Which requests need a token?
 
 `GET`, `HEAD`, `OPTIONS`, and `TRACE` skip CSRF checks. Every other method,

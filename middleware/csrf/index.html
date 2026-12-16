@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850772429560">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850773564327">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850772429560" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850773564327" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850772429560" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850773564327" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850772429560" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850772429560" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850773564327" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850773564327" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -203,6 +203,27 @@ app = SpiderwebRouter(
         </div>
     </div>
 </div>
+<h2 id="sharing-a-key-across-workers">Sharing a key across workers</h2>
+<p>Before deploying, give every worker for your app the same session database and
+<strong>one persistent Fernet key</strong>. Otherwise a form served by one worker can fail
+when another worker handles the submission, or after you restart the server.</p>
+<p>Generate a key once in a private Python session:</p>
+<div id="sharing-a-key-across-workers-code-1" class="codeblock-wrapper"><doc-codeblock>
+<pre translate="no" class="language-python"><code v-pre class="language-python">from cryptography.fernet import Fernet
+
+key = Fernet.generate_key().decode(&quot;ascii&quot;)</code></pre>
+</doc-codeblock></div>
+<p>Store the value of <code translate="no" v-pre>key</code> in your deployment&#x27;s secret manager and supply it as
+<code translate="no" v-pre>SPIDERWEB_SECRET_KEY</code> to every worker. Don&#x27;t commit it, log it, or generate a
+new one at startup. Use a separate key for each app and environment.</p>
+<p>Spiderweb reads <code translate="no" v-pre>SPIDERWEB_SECRET_KEY</code> when you create the router. Passing
+<code translate="no" v-pre>secret_key</code> directly as a string or bytes takes precedence. To make a missing
+variable stop startup instead of falling back to a temporary key, use
+<code translate="no" v-pre>secret_key=os.environ[&quot;SPIDERWEB_SECRET_KEY&quot;]</code> after importing <code translate="no" v-pre>os</code>.
+An empty or invalid key raises <code translate="no" v-pre>ConfigError</code>.</p>
+<p>If you omit both settings, Spiderweb generates a temporary key for local use
+and logs a warning when CSRF middleware is enabled. Changing keys invalidates
+outstanding tokens. Update all workers together and reload any open forms.</p>
 <h2 id="which-requests-need-a-token">Which requests need a token?</h2>
 <p><code translate="no" v-pre>GET</code>, <code translate="no" v-pre>HEAD</code>, <code translate="no" v-pre>OPTIONS</code>, and <code translate="no" v-pre>TRACE</code> skip CSRF checks. Every other method,
 including <code translate="no" v-pre>POST</code>, <code translate="no" v-pre>PUT</code>, <code translate="no" v-pre>PATCH</code>, <code translate="no" v-pre>DELETE</code>, and custom methods, needs a valid
@@ -399,6 +420,17 @@ def form(request):
     <h2>See also</h2>
 <div class="card-compact-group">
 <div class="card-compact-container">
+    <a href="/spiderweb/asgi/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-icon inline-flex shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="presentation" fill="currentColor"><!--icon--><path d="M7.72 21.78a.75.75 0 0 0 1.06-1.06L5.56 17.5h14.69a.75.75 0 0 0 0-1.5H5.56l3.22-3.22a.75.75 0 1 0-1.06-1.06l-4.5 4.5a.75.75 0 0 0 0 1.06l4.5 4.5Zm8.56-9.5a.75.75 0 1 1-1.06-1.06L18.44 8H3.75a.75.75 0 0 1 0-1.5h14.69l-3.22-3.22a.75.75 0 0 1 1.06-1.06l4.5 4.5a.75.75 0 0 1 0 1.06l-4.5 4.5Z"/></svg></span>
+                <span class="card-compact-title">asgi</span>
+            </div>
+            <p class="card-compact-description">New in 2.3.0!</p>
+        </div>
+    </a>
+</div>
+<div class="card-compact-container">
     <a href="/spiderweb/authentication/" class="group card-compact no-link">
         <div class="card-compact-body">
             <div class="card-compact-header">
@@ -428,6 +460,17 @@ def form(request):
                 <span class="card-compact-title">handling file uploads</span>
             </div>
             <p class="card-compact-description">New in 2.2.0!</p>
+        </div>
+    </a>
+</div>
+<div class="card-compact-container">
+    <a href="/spiderweb/quickstart/" class="group card-compact no-link">
+        <div class="card-compact-body">
+            <div class="card-compact-header">
+                <span class="card-compact-icon inline-flex shrink-0"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" role="presentation" fill="currentColor"><!--icon--><path d="M12 8.25a.75.75 0 0 1 .75.75v2.25H15a.75.75 0 0 1 0 1.5h-2.25V15a.75.75 0 0 1-1.5 0v-2.25H9a.75.75 0 0 1 0-1.5h2.25V9a.75.75 0 0 1 .75-.75Z"/><path d="M3 3a2 2 0 0 1 2-2h9.982a2 2 0 0 1 1.414.586l4.018 4.018A2 2 0 0 1 21 7.018V21a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3Zm2-.5a.5.5 0 0 0-.5.5v18a.5.5 0 0 0 .5.5h14a.5.5 0 0 0 .5-.5V7.018a.5.5 0 0 0-.146-.354l-4.018-4.018a.5.5 0 0 0-.354-.146H5Z"/></svg></span>
+                <span class="card-compact-title">quickstart</span>
+            </div>
+            <p class="card-compact-description">Start by installing the package with your favorite package manager:</p>
         </div>
     </a>
 </div>

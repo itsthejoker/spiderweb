@@ -87,6 +87,8 @@ Once you finish setting up your app, it's time to start it! You can start the de
 > [!WARNING]
 > The dev server is just that: for development. Do not use for production.
 
+Using CSRF middleware? Before starting Gunicorn, [set a persistent `SPIDERWEB_SECRET_KEY`](middleware/csrf.md#sharing-a-key-across-workers) and point all workers at the same session database.
+
 Now that your app is done, you can also run it with Gunicorn by running `gunicorn --workers=2 {yourfile}:app` in your terminal. This will start a Gunicorn server on `localhost:8000` that you can access in your browser and is a bit more robust than the dev server.
 
 ## application paths
