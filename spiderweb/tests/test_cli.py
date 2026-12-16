@@ -613,6 +613,25 @@ class TestMakeAlembicConfig:
         assert url is not None
         assert "sqlite" in url
 
+    def test_preserves_percent_in_sqlite_path(self, tmp_path):
+        app = _make_app(db=str(tmp_path / "100% complete%20.db"))
+        cfg = _make_alembic_config(app, tmp_path / "migrations")
+        assert cfg.get_main_option("sqlalchemy.url") == str(app.db_engine.url)
+
+    def test_preserves_encoded_password_without_logging(self, tmp_path, caplog, capsys):
+        from sqlalchemy.engine import URL, make_url
+
+        url = URL.create(
+            "postgresql", username="test", password="fixture@/:%", host="db"
+        )
+        app = _make_app()
+        with patch.object(app.db_engine, "url", url):
+            cfg = _make_alembic_config(app, tmp_path / "migrations")
+
+        assert make_url(cfg.get_main_option("sqlalchemy.url")) == url
+        captured = capsys.readouterr()
+        assert "fixture" not in captured.out + captured.err + caplog.text
+
 
 # ---------------------------------------------------------------------------
 # makemigrations command
