@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850774597317">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850775419018">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850774597317" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850775419018" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850775419018" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850774597317" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850775419018" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850775419018" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -378,6 +378,7 @@ app = SpiderwebRouter(
 )</code></pre>
 </doc-codeblock></div>
 <p>The constructor is <code translate="no" v-pre>MemcachedCache(ttl=60, servers=None, **kwargs)</code>. The default server list is <code translate="no" v-pre>[&quot;127.0.0.1&quot;]</code>, and extra keyword arguments go to the <code translate="no" v-pre>pylibmc</code> client. As with Redis, installing the extra doesn&#x27;t install or start the service.</p>
+<p>Spiderweb reads raw bytes from Memcached and treats values with unexpected format flags as cache misses. Keep your cache server private and limit write access to trusted applications. Anyone who can write to the cache can still change what your views return.</p>
 <p>Optional dependencies are loaded only when their backend is selected. You don&#x27;t need to install Redis or Memcached extras to use the memory, file, or database backends.</p>
 <h2 id="using-the-storage-directly">using the storage directly</h2>
 <p>Need to store a small piece of data rather than a whole response? The backend has a bytes-based API:</p>

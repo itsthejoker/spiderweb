@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850774597317">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850775419018">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.850774597317" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.850775419018" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.850775419018" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850774597317" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850774597317" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.850775419018" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.850775419018" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -177,7 +177,7 @@
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">web --help</code></pre>
 </doc-codeblock></div>
 <h2 id="pointing-the-cli-at-your-app">pointing the CLI at your app</h2>
-<p>All commands (except <code translate="no" v-pre>version</code>) need to know which <code translate="no" v-pre>SpiderwebRouter</code> instance to work with. There are three ways to tell them, in order of priority:</p>
+<p>All commands except <code translate="no" v-pre>version</code> and <code translate="no" v-pre>new</code> need to know which <code translate="no" v-pre>SpiderwebRouter</code> instance to work with. There are three ways to tell them, in order of priority:</p>
 <p><strong>1. The <code translate="no" v-pre>--app</code> flag</strong></p>
 <p>Pass the app location directly on the command line as <code translate="no" v-pre>module:attribute</code>:</p>
 <div id="pointing-the-cli-at-your-app-code-1" class="codeblock-wrapper"><doc-codeblock>
@@ -195,6 +195,7 @@ web serve</code></pre>
 <pre translate="no" class="language-toml"><code v-pre class="language-toml">[tool.spiderweb]
 app = &quot;myapp:app&quot;</code></pre>
 </doc-codeblock></div>
+<p>The CLI looks for local modules next to the nearest <code translate="no" v-pre>pyproject.toml</code>, or in the current directory if it can&#x27;t find one. You can run <code translate="no" v-pre>web routes</code> from a new project&#x27;s root or any subdirectory without installing your app or setting <code translate="no" v-pre>PYTHONPATH</code>. This doesn&#x27;t change your working directory, so keep <a href="../quickstart/#application-paths">application paths</a> in mind.</p>
 <p>With that in place you can use any command bare, with no flags at all:</p>
 <div id="pointing-the-cli-at-your-app-code-4" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-bash"><code v-pre class="language-bash">web serve</code></pre>
@@ -502,14 +503,13 @@ def seed_database(app, args, extra):
 </div>
 <p>You can register as many custom commands as you like. Pick meaningful names; they&#x27;ll show up in the error message if someone types an unrecognised command, so short and descriptive is best.</p>
 <h3 id="running-the-authentication-examples">running the authentication examples</h3>
-<p>The repository&#x27;s authentication and profile examples register a <code translate="no" v-pre>seed</code> command rather than writing data when imported. From the <code translate="no" v-pre>examples</code> directory, set up a disposable database once, then seed and serve it:</p>
+<p>The repository&#x27;s authentication and profile examples register a <code translate="no" v-pre>seed</code> command rather than writing data when imported. From the repository root, set up a disposable database once, then seed and serve it:</p>
 <div id="running-the-authentication-examples-code-1" class="codeblock-wrapper"><doc-codeblock>
-<pre translate="no" class="language-bash"><code v-pre class="language-bash">export PYTHONPATH=.
-web --app example_auth:app initdb
-web --app example_auth:app seed
-web --app example_auth:app serve</code></pre>
+<pre translate="no" class="language-bash"><code v-pre class="language-bash">web --app examples.example_auth:app initdb
+web --app examples.example_auth:app seed
+web --app examples.example_auth:app serve</code></pre>
 </doc-codeblock></div>
-<p>Use <code translate="no" v-pre>example_profile:app</code> in all three commands for the profile example. For a migration-managed database, use <code translate="no" v-pre>makemigrations</code> and <code translate="no" v-pre>migrate</code> instead of <code translate="no" v-pre>initdb</code>, then run <code translate="no" v-pre>seed</code> before <code translate="no" v-pre>serve</code>. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.</p>
+<p>Use <code translate="no" v-pre>examples.example_profile:app</code> in all three commands for the profile example. For a migration-managed database, use <code translate="no" v-pre>makemigrations</code> and <code translate="no" v-pre>migrate</code> instead of <code translate="no" v-pre>initdb</code>, then run <code translate="no" v-pre>seed</code> before <code translate="no" v-pre>serve</code>. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.</p>
 <h2 id="configuration-reference">configuration reference</h2>
 <retype-table copy-text="| Option | Description |
 |---|---|

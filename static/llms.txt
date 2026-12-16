@@ -771,6 +771,8 @@ app = SpiderwebRouter(
 
 The constructor is `MemcachedCache(ttl=60, servers=None, **kwargs)`. The default server list is `["127.0.0.1"]`, and extra keyword arguments go to the `pylibmc` client. As with Redis, installing the extra doesn't install or start the service.
 
+Spiderweb reads raw bytes from Memcached and treats values with unexpected format flags as cache misses. Keep your cache server private and limit write access to trusted applications. Anyone who can write to the cache can still change what your views return.
+
 Optional dependencies are loaded only when their backend is selected. You don't need to install Redis or Memcached extras to use the memory, file, or database backends.
 
 ## using the storage directly
@@ -1161,7 +1163,7 @@ web --help
 
 ## pointing the CLI at your app
 
-All commands (except `version`) need to know which `SpiderwebRouter` instance to work with. There are three ways to tell them, in order of priority:
+All commands except `version` and `new` need to know which `SpiderwebRouter` instance to work with. There are three ways to tell them, in order of priority:
 
 **1. The `--app` flag**
 
@@ -1188,6 +1190,8 @@ Add a `[tool.spiderweb]` section to your project's `pyproject.toml`. The CLI wal
 [tool.spiderweb]
 app = "myapp:app"
 ```
+
+The CLI looks for local modules next to the nearest `pyproject.toml`, or in the current directory if it can't find one. You can run `web routes` from a new project's root or any subdirectory without installing your app or setting `PYTHONPATH`. This doesn't change your working directory, so keep [application paths](https://itsthejoker.github.io/spiderweb/quickstart.md#application-paths) in mind.
 
 With that in place you can use any command bare, with no flags at all:
 
@@ -1471,16 +1475,15 @@ You can register as many custom commands as you like. Pick meaningful names; the
 
 ### running the authentication examples
 
-The repository's authentication and profile examples register a `seed` command rather than writing data when imported. From the `examples` directory, set up a disposable database once, then seed and serve it:
+The repository's authentication and profile examples register a `seed` command rather than writing data when imported. From the repository root, set up a disposable database once, then seed and serve it:
 
 ```shell
-export PYTHONPATH=.
-web --app example_auth:app initdb
-web --app example_auth:app seed
-web --app example_auth:app serve
+web --app examples.example_auth:app initdb
+web --app examples.example_auth:app seed
+web --app examples.example_auth:app serve
 ```
 
-Use `example_profile:app` in all three commands for the profile example. For a migration-managed database, use `makemigrations` and `migrate` instead of `initdb`, then run `seed` before `serve`. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.
+Use `examples.example_profile:app` in all three commands for the profile example. For a migration-managed database, use `makemigrations` and `migrate` instead of `initdb`, then run `seed` before `serve`. Other examples that use sessions also need their database set up once before serving; examples without database features need no schema setup.
 
 ## configuration reference
 
