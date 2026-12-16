@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850757448287">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.850757682306">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../../resources/css/retype.css?v=4.6.0.850757448287" rel="stylesheet">
+    <link href="../../resources/css/retype.css?v=4.6.0.850757682306" rel="stylesheet">
 
-    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850757448287" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../../resources/js/config.js?v=4.6.0.850757682306" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850757448287" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850757448287" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../../resources/js/lunr.js?v=4.6.0.850757682306" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../../resources/js/prism.js?v=4.6.0.850757682306" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -198,7 +198,7 @@ class TestMiddleware(SpiderwebMiddleware):
         if hasattr(request, &quot;spiderweb&quot;):
             response.headers[&quot;X-Spiderweb&quot;] = &quot;true&quot;</code></pre>
 </doc-codeblock></div>
-<p>Middleware is run twice: once for the incoming request and once for the outgoing response. You only need to include whichever function is required for the functionality you need.</p>
+<p>Spiderweb calls <code translate="no" v-pre>process_request</code> in the order you listed your middleware. On the way out, it calls <code translate="no" v-pre>process_response</code> in reverse order, renders the response, then calls <code translate="no" v-pre>post_process</code> in reverse order. You only need to implement the hooks you want to use.</p>
 <h2 id="process_requestself-request-request---optionalhttpresponse">process_request(self, request: Request) -&gt; Optional[HttpResponse]:</h2>
 <p><code translate="no" v-pre>process_request</code> is called before the view is reached in the execution order. You will receive the assembled Request object, and any middleware declared above this one will have already run. Because the request is the single instantiation of a class, you can modify it in-place without returning anything and your changes will stick.</p>
 <p>This function also has a special ability; it can stop execution before the view is called by returning a response. If a response is returned, Spiderweb will immediately skip to applying the response middleware and sending the response back to the client. Here&#x27;s an example of what that might look like:</p>
@@ -214,7 +214,7 @@ class TestMiddleware(SpiderwebMiddleware):
 </doc-codeblock></div>
 <p>In this case, if the user John tries to access any route that starts with &quot;/admin&quot;, he&#x27;ll immediately get denied and the view will never be called. If the request does not have a user attached to it (or the user is not John), then the middleware will return None and Spiderweb will continue processing.</p>
 <h2 id="process_responseself-request-request-response-httpresponse---none">process_response(self, request: Request, response: HttpResponse) -&gt; None:</h2>
-<p>This function is called after the view has run and returned a response. You will receive the request object and the response object; like with the request object, the response is also a single instantiation of a class, so any changes you make will stick automatically.</p>
+<p>Whether the view or a <code translate="no" v-pre>process_request</code> hook returns the response, Spiderweb calls <code translate="no" v-pre>process_response</code> once on each active middleware. That includes middleware whose <code translate="no" v-pre>process_request</code> was skipped, so check for any attributes you expected it to set.</p>
 <p>Unlike <code translate="no" v-pre>process_request</code>, returning a value here doesn&#x27;t change anything. We&#x27;re already processing a request, and there are opportunities to turn away requests / change the response at both the <code translate="no" v-pre>process_request</code> layer and the view layer, so Spiderweb assumes that whatever it is working on here is what you mean to return to the user. The response object that you receive in the middleware is still prerendered, so any changes you make to it will take effect after it finishes the middleware and renders the response.</p>
 <h2 id="on_errorself-request-request-triggered_exception-exception---optionalhttpresponse">on_error(self, request: Request, triggered_exception: Exception) -&gt; Optional[HttpResponse]:</h2>
 <p>This is a helper function that is available for you to override; it&#x27;s not often used by middleware, but there are some (<a href="../pydantic/">like the pydantic middleware</a>) that call <code translate="no" v-pre>on_error</code> when there is a validation failure.</p>

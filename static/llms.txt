@@ -1974,7 +1974,7 @@ class TestMiddleware(SpiderwebMiddleware):
             response.headers["X-Spiderweb"] = "true"
 ```
 
-Middleware is run twice: once for the incoming request and once for the outgoing response. You only need to include whichever function is required for the functionality you need.
+Spiderweb calls `process_request` in the order you listed your middleware. On the way out, it calls `process_response` in reverse order, renders the response, then calls `post_process` in reverse order. You only need to implement the hooks you want to use.
 
 ## process_request(self, request: Request) -> Optional[HttpResponse]:
 
@@ -1997,7 +1997,7 @@ In this case, if the user John tries to access any route that starts with "/admi
 
 ## process_response(self, request: Request, response: HttpResponse) -> None:
 
-This function is called after the view has run and returned a response. You will receive the request object and the response object; like with the request object, the response is also a single instantiation of a class, so any changes you make will stick automatically.
+Whether the view or a `process_request` hook returns the response, Spiderweb calls `process_response` once on each active middleware. That includes middleware whose `process_request` was skipped, so check for any attributes you expected it to set.
 
 Unlike `process_request`, returning a value here doesn't change anything. We're already processing a request, and there are opportunities to turn away requests / change the response at both the `process_request` layer and the view layer, so Spiderweb assumes that whatever it is working on here is what you mean to return to the user. The response object that you receive in the middleware is still prerendered, so any changes you make to it will take effect after it finishes the middleware and renders the response.
 
