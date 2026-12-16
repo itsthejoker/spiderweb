@@ -28,3 +28,14 @@ jobs:
 
       - name: Run tests
         run: uv run python -m pytest -n auto
+
+      - name: Check application isolation with the installed wheel
+        if: matrix.python-version == '3.13'
+        env:
+          UV_PROJECT_ENVIRONMENT: ${{ runner.temp }}/wheel-env
+        run: |
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheels"
+          uv sync --locked --no-dev --no-install-project --python ${{ matrix.python-version }}
+          python_bin="$UV_PROJECT_ENVIRONMENT/bin/python"
+          uv pip install --python "$python_bin" --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          "$python_bin" -I tools/check_wheel_paths.py
