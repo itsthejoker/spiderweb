@@ -4,6 +4,8 @@ Possibly the most important part of a view, a Response allows you to send inform
 
 There are five different types of response in Spiderweb, and each one has a slightly different function.
 
+Spiderweb sends no body for `HEAD`, `204 No Content`, or `304 Not Modified` responses, even if your view returns one. You still need to allow `HEAD` explicitly on your route. For `HEAD` and `304`, you can include representation headers such as `ETag` or a `Content-Length` that describes the corresponding `GET` response.
+
 ## HttpResponse
 
 ```python
