@@ -35,6 +35,7 @@ class SessionMiddleware(SpiderwebMiddleware):
         request.user = AnonymousUser()
 
     def process_request(self, request: Request):
+        user_agent = request.headers.get("HTTP_USER_AGENT") or ""
         dbsession = self.server.get_db_session()
         try:
             existing_session = (
@@ -43,7 +44,7 @@ class SessionMiddleware(SpiderwebMiddleware):
                     Session.session_key
                     == request.COOKIES.get(self.server.session_cookie_name),
                     Session.ip_address == request.META.get("client_address"),
-                    Session.user_agent == request.headers.get("HTTP_USER_AGENT"),
+                    Session.user_agent == user_agent,
                 )
                 .order_by(Session.id.desc())
                 .first()
@@ -91,19 +92,21 @@ class SessionMiddleware(SpiderwebMiddleware):
             dbsession.close()
 
     def process_response(self, request: Request, response: HttpResponse):
+        session_key = request._session["id"]
+        if session_key is None:
+            return
+
         cookie_settings = {
             "max_age": self.server.session_max_age,
             "same_site": self.server.session_cookie_same_site,
             "http_only": self.server.session_cookie_http_only,
             "secure": self.server.session_cookie_secure
-            or request.META.get("HTTPS", False),
+            or request.environ.get("wsgi.url_scheme") == "https",
             "path": self.server.session_cookie_path,
         }
 
         # if a new session has been requested, ignore everything else and make that happen
         if request._session["new_session"] is True:
-            # we generated a new one earlier, so we can use it now
-            session_key = request._session["id"]
             response.set_cookie(
                 self.server.session_cookie_name,
                 session_key,
@@ -120,7 +123,7 @@ class SessionMiddleware(SpiderwebMiddleware):
                     created_at=datetime.now(),
                     last_active=datetime.now(),
                     ip_address=request.META.get("client_address"),
-                    user_agent=request.headers.get("HTTP_USER_AGENT"),
+                    user_agent=request.headers.get("HTTP_USER_AGENT") or "",
                 )
                 dbsession.add(session)
                 dbsession.commit()
@@ -129,8 +132,6 @@ class SessionMiddleware(SpiderwebMiddleware):
             return
 
         # Otherwise, we can save the one we already have.
-        # Use the cached session id to avoid touching a detached SQLAlchemy instance.
-        session_key = request._session["id"]
         # update the session expiration time
         response.set_cookie(
             self.server.session_cookie_name,

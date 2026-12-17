@@ -148,7 +148,6 @@ class CorsMiddleware(SpiderwebMiddleware):
                 status_code=200,
                 headers={"content-type": "text/plain", "content-length": 0},
             )
-            self.add_response_headers(request, resp)
             return resp
 
     def process_response(self, request: Request, response: HttpResponse) -> None:
