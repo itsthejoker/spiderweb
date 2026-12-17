@@ -70,7 +70,7 @@ Any valid cookie name is acceptable here; the default is `swsession`. You can [r
 
 ### session_cookie_secure
 
-This marks that the cookie will only be sent back to the server with a valid HTTPS session. By default, this is set to `False`, but should be manually set to `True` if the server is deployed.
+Spiderweb marks the session cookie `Secure` whenever the WSGI or ASGI server reports an HTTPS request. Set `session_cookie_secure=True` to require HTTPS cookies even when your reverse proxy terminates TLS and your app server sees HTTP.
 
 ### session_cookie_http_only
 
@@ -82,7 +82,7 @@ There are three valid values for this: "strict", "lax", and "none".
 
 - `strict`: the browser will only send the cookie when the user performs a request on the same site that sent the cookie, and notably not on the first request to the server when navigating to the site from a different origin.
 - `lax`: the browser will send the cookie when the user performs a request on the same site that sent the cookie, and also on the first request to the server when navigating to the site from a different origin. This is the default setting.
-- `none`: the browser will send the cookie regardless of the origin of the request. However, you must also set `session_cookie_secure` to `True` if you want to use this setting, otherwise the browser will refuse to send it.
+- `none`: the cookie can be sent on cross-site requests. Browsers require `Secure` for this setting, so serve the app over HTTPS and set `session_cookie_secure=True` if your app server does not see the HTTPS scheme.
 
 ### session_cookie_path
 
