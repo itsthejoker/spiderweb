@@ -73,6 +73,14 @@ def get_http_status_by_code(code: int) -> str | None:
     return None
 
 
+def permits_content_length(status: int) -> bool:
+    return not (100 <= status < 200 or status == 204)
+
+
+def permits_response_body(method: str, status: int) -> bool:
+    return method != "HEAD" and status != 304 and permits_content_length(status)
+
+
 def is_form_request(request: "Request") -> bool:
     return (
         "Content-Type" in request.headers

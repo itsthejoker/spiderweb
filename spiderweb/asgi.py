@@ -15,7 +15,11 @@ from spiderweb.exceptions import (
 )
 from spiderweb.request import _content_length
 from spiderweb.response import HttpResponse, TemplateResponse
-from spiderweb.utils import check_request_body_size
+from spiderweb.utils import (
+    check_request_body_size,
+    permits_content_length,
+    permits_response_body,
+)
 
 
 def build_environ_from_asgi(scope: dict, body: bytes | bytearray) -> dict:
@@ -111,22 +115,15 @@ class ASGIHandler:
             try:
                 check_request_body_size(router, len(body) + len(chunk))
             except PayloadTooLarge:
-                await send(
-                    {
-                        "type": "http.response.start",
-                        "status": 413,
-                        "headers": [
-                            (b"content-type", b"text/plain; charset=utf-8"),
-                            (b"connection", b"close"),
-                        ],
-                    }
-                )
-                await send(
-                    {
-                        "type": "http.response.body",
-                        "body": b"Request body too large",
-                        "more_body": False,
-                    }
+                await self._send_response(
+                    send,
+                    scope["method"].upper(),
+                    413,
+                    [
+                        (b"content-type", b"text/plain; charset=utf-8"),
+                        (b"connection", b"close"),
+                    ],
+                    b"Request body too large",
                 )
                 return
             body.extend(chunk)
@@ -148,6 +145,16 @@ class ASGIHandler:
             headers = [(b"content-type", b"text/plain; charset=utf-8")]
             content = b"Internal Server Error"
 
+        await self._send_response(
+            send, scope["method"].upper(), status, headers, content
+        )
+
+    @staticmethod
+    async def _send_response(send, method, status, headers, content):
+        if not permits_content_length(status):
+            headers = [header for header in headers if header[0] != b"content-length"]
+        if not permits_response_body(method, status):
+            content = b""
         await send(
             {"type": "http.response.start", "status": status, "headers": headers}
         )
