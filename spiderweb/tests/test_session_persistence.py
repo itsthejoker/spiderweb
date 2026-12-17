@@ -1,12 +1,90 @@
 from datetime import datetime
 
+import httpx
 import pytest
+import pytest_asyncio
 
+from spiderweb import SpiderwebRouter
 from spiderweb.authentication import login, logout
 from spiderweb.middleware.sessions import SessionMiddleware
 from spiderweb.models import User
 from spiderweb.response import HttpResponse
 from spiderweb.tests.helpers import setup
+
+
+@pytest_asyncio.fixture(params=["wsgi", "asgi"])
+async def session_client(request, tmp_path):
+    app = SpiderwebRouter(
+        db=str(tmp_path / "sessions.db"),
+        middleware=[
+            "spiderweb.middleware.cors.CorsMiddleware",
+            "spiderweb.middleware.sessions.SessionMiddleware",
+        ],
+        cors_allowed_origins=["https://client.example"],
+        cors_allow_credentials=True,
+    )
+
+    @app.route("/session")
+    def session_view(request):
+        request.SESSION["visits"] = request.SESSION.get("visits", 0) + 1
+        return HttpResponse(str(request.SESSION["visits"]))
+
+    if request.param == "asgi":
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app.asgi_app)
+        ) as client:
+            yield app, client.send, client.build_request
+    else:
+        with httpx.Client(transport=httpx.WSGITransport(app=app)) as client:
+
+            async def send(request):
+                return client.send(request)
+
+            yield app, send, client.build_request
+
+
+@pytest.mark.asyncio
+async def test_cors_preflight_does_not_initialize_session(session_client, monkeypatch):
+    app, send, build_request = session_client
+
+    def unexpected_session_access():
+        pytest.fail("preflight must not touch the session database")
+
+    monkeypatch.setattr(app, "get_db_session", unexpected_session_access)
+    response = await send(
+        build_request(
+            "OPTIONS",
+            "https://api.example/session",
+            headers={
+                "Origin": "https://client.example",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+    )
+
+    assert response.status_code == 200
+    assert response.content == b""
+    assert response.headers["access-control-allow-origin"] == "https://client.example"
+    assert response.headers["access-control-allow-credentials"] == "true"
+    assert response.headers.get_list("vary") == ["origin"]
+    assert "set-cookie" not in response.headers
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scheme", ["https", "http"])
+async def test_session_without_user_agent(session_client, scheme):
+    app, send, build_request = session_client
+    app.create_tables()
+    url = f"{scheme}://api.example/session"
+
+    for visits in ("1", "2"):
+        request = build_request("GET", url)
+        del request.headers["user-agent"]
+        response = await send(request)
+        assert response.status_code == 200
+        assert response.text == visits
+        cookie_attrs = response.headers["set-cookie"].lower().split("; ")[1:]
+        assert ("secure" in cookie_attrs) == (scheme == "https")
 
 
 @pytest.mark.xdist_group(name="shared_db")
