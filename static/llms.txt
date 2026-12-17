@@ -282,7 +282,7 @@ async def async_view(request):
     return HttpResponse("I'm async")
 ```
 
-Both of the above work under both WSGI and ASGI. There's no need to pick one or the other.
+Both of the above work under WSGI and ASGI. You can also use `async def` for HTTP methods such as `get()` on a `View` subclass, or for `__call__()` on a callable instance registered as a view.
 
 ## Lifespan Callbacks
 
