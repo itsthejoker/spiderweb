@@ -5,6 +5,8 @@ from unittest.mock import patch
 import pytest
 
 from spiderweb.cli import (
+    _build_makemigrations_parser,
+    _build_migrate_parser,
     _build_serve_parser,
     _cmd_makemigrations,
     _cmd_migrate,
@@ -642,7 +644,9 @@ class TestMakeMigrationsCommand:
     def _run(self, app, extra, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         with patch("alembic.command.revision") as mock_revision:
-            _cmd_makemigrations(app, None, extra)
+            _cmd_makemigrations(
+                app, _build_makemigrations_parser().parse_args(extra), []
+            )
             return mock_revision
 
     def test_calls_alembic_revision_autogenerate(self, tmp_path, monkeypatch):
@@ -668,7 +672,7 @@ class TestMakeMigrationsCommand:
         app = _make_app()
         monkeypatch.chdir(tmp_path)
         with patch("alembic.command.revision"):
-            _cmd_makemigrations(app, None, [])
+            _cmd_makemigrations(app, _build_makemigrations_parser().parse_args([]), [])
         assert (tmp_path / "migrations" / "env.py").exists()
 
     def test_cli_dispatches_makemigrations(self, tmp_path, monkeypatch):
@@ -695,7 +699,7 @@ class TestMigrateCommand:
             patch("alembic.command.downgrade") as mock_downgrade,
             patch("alembic.command.stamp") as mock_stamp,
         ):
-            _cmd_migrate(app, None, extra)
+            _cmd_migrate(app, _build_migrate_parser().parse_args(extra), [])
             return mock_upgrade, mock_downgrade, mock_stamp
 
     def test_defaults_to_upgrade_head(self, tmp_path, monkeypatch):
@@ -744,7 +748,7 @@ class TestMigrateCommand:
         app = _make_app()
         monkeypatch.chdir(tmp_path)
         with pytest.raises(SystemExit) as exc:
-            _cmd_migrate(app, None, [])
+            _cmd_migrate(app, _build_migrate_parser().parse_args([]), [])
         assert exc.value.code == 1
         assert "makemigrations" in capsys.readouterr().err
 
@@ -756,3 +760,36 @@ class TestMigrateCommand:
         with patch("alembic.command.upgrade") as mock_upgrade:
             main(["--app", "fake:app", "migrate"])
         mock_upgrade.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("command", "options", "exit_code", "expected"),
+    [
+        ("migrate", ["--help"], 0, "--fake"),
+        ("migrate", ["-h"], 0, "REVISION"),
+        ("migrate", ["head", "--fkae"], 2, "--fkae"),
+        ("migrate", ["--fak"], 2, "--fak"),
+        ("makemigrations", ["--help"], 0, "--empty"),
+        ("makemigrations", ["--emtpy"], 2, "--emtpy"),
+        ("makemigrations", ["--message"], 2, "expected one argument"),
+    ],
+)
+@pytest.mark.parametrize("app_args", [[], ["--app", "fake:app"]])
+def test_migration_options_validate_before_loading_app(
+    command, options, exit_code, expected, app_args, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("SPIDERWEB_APP", raising=False)
+    with (
+        patch("spiderweb.cli._load_app") as load_app,
+        patch("spiderweb.cli._make_alembic_config") as make_config,
+        pytest.raises(SystemExit) as exc,
+    ):
+        main([*app_args, command, *options])
+
+    assert exc.value.code == exit_code
+    captured = capsys.readouterr()
+    assert expected in (captured.out if exit_code == 0 else captured.err)
+    load_app.assert_not_called()
+    make_config.assert_not_called()
+    assert not (tmp_path / "migrations").exists()
