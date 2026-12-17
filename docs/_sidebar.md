@@ -1,5 +1,6 @@
 - [home](README.md)
 - [quickstart](quickstart.md)
+- [upgrading to v3](upgrading.md)
 - [responses](responses.md)
 - [routes](routes.md)
 - [caching](caching.md)
