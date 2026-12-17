@@ -198,8 +198,12 @@ class ASGIHandler:
 
     async def _call_view(self, handler, request, url_kwargs):
         if inspect.iscoroutinefunction(handler):
-            return await handler(request, **url_kwargs)
-        return await asyncio.to_thread(handler, request, **url_kwargs)
+            result = handler(request, **url_kwargs)
+        else:
+            result = await asyncio.to_thread(handler, request, **url_kwargs)
+        if inspect.isawaitable(result):
+            return await result
+        return result
 
     async def _dispatch(self, request) -> HttpResponse:
         router = self._router
