@@ -51,7 +51,11 @@ from spiderweb.request import Request
 from spiderweb.response import HttpResponse, TemplateResponse
 from spiderweb.routes import RoutesMixin
 from spiderweb.secrets import FernetMixin
-from spiderweb.utils import get_http_status_by_code
+from spiderweb.utils import (
+    get_http_status_by_code,
+    permits_content_length,
+    permits_response_body,
+)
 
 console_logger = logging.getLogger(__name__)
 # Configure only our own logger — never call logging.basicConfig(), which
@@ -323,10 +327,13 @@ class SpiderwebRouter(
             rendered_output = resp.render()
             final_output = self.post_process_middleware(request, resp, rendered_output)
 
-            status = get_http_status_by_code(resp.status_code)
+            status_code = resp.status_code
+            status = get_http_status_by_code(status_code)
             wire_headers = {
                 key.replace("_", "-"): value for key, value in resp.headers.items()
             }
+            if not permits_content_length(status_code):
+                wire_headers.pop("content-length", None)
             cookies = wire_headers.pop("set-cookie", [])
             varies = wire_headers.pop("vary", [])
             headers = [(key, str(value)) for key, value in wire_headers.items()]
@@ -345,12 +352,15 @@ class SpiderwebRouter(
             self.store_cached_response(request, resp)
         except Exception:
             self.log.exception("Failed to prepare WSGI response")
-            status = get_http_status_by_code(500)
+            status_code = 500
+            status = get_http_status_by_code(status_code)
             headers = [("Content-Type", "text/plain; charset=utf-8")]
             encoded_resp = [b"Internal Server Error"]
 
         start_response(status, headers)
-        return encoded_resp
+        return (
+            encoded_resp if permits_response_body(request.method, status_code) else []
+        )
 
     def get_request(self, environ):
         return Request(
@@ -399,17 +409,28 @@ class SpiderwebRouter(
         return decorator
 
     def send_error_response(
-        self, start_response, request: Request | None, e: SpiderwebNetworkException
+        self,
+        start_response,
+        request: Request | None,
+        e: SpiderwebNetworkException,
+        *,
+        method: str = "",
     ):
         try:
+            status_code = e.code or 500
             try:
-                status = get_http_status_by_code(e.code or 500)
+                status = get_http_status_by_code(status_code)
             except ValueError:
                 # e.code isn't a valid HTTP status (e.g. a custom message)
-                status = get_http_status_by_code(500)
+                status_code = 500
+                status = get_http_status_by_code(status_code)
             headers = [("Content-Type", "text/plain; charset=utf-8")]
 
             start_response(status, headers)
+            if not permits_response_body(
+                request.method if request else method, status_code
+            ):
+                return []
 
             resp = [
                 f"Something went wrong.\n\nCode: {e.code}\n\nMsg: {e.msg}\n\nDesc: {e.desc}".encode(
@@ -460,7 +481,9 @@ class SpiderwebRouter(
         try:
             request = self.get_request(environ)
         except SpiderwebNetworkException as e:
-            return self.send_error_response(start_response, None, e)
+            return self.send_error_response(
+                start_response, None, e, method=environ.get("REQUEST_METHOD", "")
+            )
         try:
             handler, additional_args, allowed_methods = self.get_route(request.path)
         except NotFound:
