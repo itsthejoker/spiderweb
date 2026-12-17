@@ -497,17 +497,13 @@ class MemcachedCache(_ServerCache):
 
     def get(self, key) -> bytes | None:
         with self._lock:
-            key = self._key(key)
-            value = self.client.get(key)
+            value = self.client.get(self._key(key))
             if value is None:
                 return None
             try:
-                result = _unpack(value, time.time())
+                return _unpack(value, time.time())
             except (ValueError, TypeError, KeyError, OverflowError):
-                result = None
-            if result is None:
-                self.client.delete(key)
-            return result
+                return None
 
     def set(self, key, value: bytes, ttl=None, max_size=None) -> None:
         self.validate_max_size(max_size)

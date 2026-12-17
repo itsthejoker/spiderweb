@@ -721,12 +721,12 @@ def test_memcached_envelope_expiry_rounding_and_corruption(remote_modules, clock
     clock[0] += 0.1
     assert cache.client.get(key) == payload
     assert cache.get("key") is None
-    assert key not in cache.client.data
-    cache.set("key", b"value")
-    key = cache.client.calls[-1][0]
+    assert cache.client.get(key) == payload
+    clock[0] += 1
+    assert cache.client.get(key) is None
     cache.client.set(key, b"invalid")
     assert cache.get("key") is None
-    assert key not in cache.client.data
+    assert cache.client.get(key) == b"invalid"
     cache.set("huge", b"value", ttl=1e12)
     assert cache.client.calls[-1][2] == 0
     assert cache.get("huge") == b"value"
@@ -739,7 +739,33 @@ def test_memcached_non_object_envelopes_are_misses(remote_modules, payload):
     key = cache.client.calls[-1][0]
     cache.client.set(key, payload)
     assert cache.get("key") is None
-    assert key not in cache.client.data
+    assert cache.client.get(key) == payload
+
+
+@pytest.mark.parametrize("scenario", ["expired", "corrupt"])
+def test_memcached_stale_read_preserves_concurrent_refresh(
+    remote_modules, clock, monkeypatch, scenario
+):
+    reader = MemcachedCache()
+    writer = MemcachedCache()
+    writer.set("key", b"old", ttl=0.5)
+    entry_key = writer.client.calls[-1][0]
+    if scenario == "expired":
+        clock[0] += 0.5
+    else:
+        writer.client.set(entry_key, b"invalid")
+    original_get = reader.client.get
+
+    def interleaved_get(key):
+        snapshot = original_get(key)
+        if key == entry_key:
+            assert snapshot is not None
+            writer.set("key", b"fresh")
+        return snapshot
+
+    monkeypatch.setattr(reader.client, "get", interleaved_get)
+    assert reader.get("key") is None
+    assert writer.get("key") == b"fresh"
 
 
 @pytest.mark.parametrize("kind", [RedisCache, MemcachedCache])
