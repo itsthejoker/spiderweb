@@ -183,6 +183,27 @@ def _seed_legacy_table(database):
     )
 
 
+def test_autogenerate_refuses_to_drop_unregistered_table(migration_project):
+    project = migration_project
+    project.cli("makemigrations", "-m", "initial schema")
+    project.cli("migrate")
+    _execute(project.database, "CREATE TABLE unrelated (value TEXT)")
+    _execute(project.database, "INSERT INTO unrelated VALUES ('keep this row')")
+    revisions = project.revisions()
+
+    result = project.cli("makemigrations", evolved=True, success=False)
+
+    assert "unrelated" in result.stderr
+    assert "--empty" in result.stderr
+    assert project.revisions() == revisions
+    assert _rows(project.database, "SELECT value FROM unrelated") == [
+        ("keep this row",)
+    ]
+
+    project.cli("makemigrations", "--empty", "-m", "reviewed change", evolved=True)
+    assert len(project.revisions()) == len(revisions) + 1
+
+
 def test_real_migrations_generate_evolve_replay_and_roll_back(migration_project):
     project = migration_project
     database = project.database
