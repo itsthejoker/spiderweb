@@ -14,8 +14,10 @@ app = SpiderwebRouter(
 @app.cache
 def cached(request):
     import time
+
     time.sleep(5)
     return HttpResponse(body="Hello, world!")
+
 
 if __name__ == "__main__":
     app.start()
