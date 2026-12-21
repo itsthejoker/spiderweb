@@ -508,48 +508,125 @@ def test_bootstrap_refuses_any_alembic_version_table(
     ]
 
 
-def test_legacy_bootstrap_can_be_explicitly_stamped_without_losing_data(
-    migration_project,
-):
+def _revision_operations(source, direction):
+    function = next(
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.FunctionDef) and node.name == direction
+    )
+    return [
+        statement
+        for statement in function.body
+        if isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Call)
+        and isinstance(statement.value.func, ast.Attribute)
+        and isinstance(statement.value.func.value, ast.Name)
+        and statement.value.func.value.id == "op"
+    ]
+
+
+def test_populated_2_8_1_database_can_adopt_and_upgrade_to_3(migration_project):
     project = migration_project
     legacy_database = project.database
-    project.bootstrap("api")
+    fixture = Path(__file__).with_name("spiderweb_2_8_1.sqlite.sql")
+    with closing(sqlite3.connect(legacy_database)) as connection:
+        connection.executescript(fixture.read_text())
     legacy_schema = _schema(legacy_database)
-    assert set(legacy_schema) == APPLICATION_TABLES
-    _execute(
-        legacy_database,
-        "INSERT INTO migration_records (id, name) VALUES (?, ?)",
-        (1, "keep this row"),
-    )
+    cache_table = "spiderweb_cache_entries"
+    assert set(legacy_schema) == APPLICATION_TABLES - {cache_table}
 
-    baseline_database = project.directory / "baseline.sqlite3"
-    project.cli("makemigrations", "-m", "legacy baseline", database=baseline_database)
-    revisions = project.revisions()
-    assert len(revisions) == 1
-    initial_revision, (parent, revision_path) = next(iter(revisions.items()))
+    def legacy_rows():
+        return {
+            table: _rows(legacy_database, f'SELECT * FROM "{table}" ORDER BY rowid')
+            for table in legacy_schema
+        }
+
+    original_rows = legacy_rows()
+    assert all(original_rows.values())
+
+    scratch = project.directory / "baseline.sqlite3"
+    project.cli("makemigrations", "-m", "2.8.1 baseline", database=scratch)
+    ((baseline, (parent, path)),) = project.revisions().items()
     assert parent is None
-    assert _created_tables(revision_path) == APPLICATION_TABLES
-    assert set(_schema(baseline_database)) <= {"alembic_version"}
-    assert _schema(legacy_database) == legacy_schema
+    assert _created_tables(path) == APPLICATION_TABLES
+    source = path.read_text()
+    lines = source.splitlines(keepends=True)
+    cache_operations = [
+        operation
+        for direction in ("upgrade", "downgrade")
+        for operation in _revision_operations(source, direction)
+        if repr(cache_table) in ast.get_source_segment(source, operation)
+    ]
+    assert [operation.value.func.attr for operation in cache_operations] == [
+        "create_table",
+        "create_index",
+        "drop_index",
+        "drop_table",
+    ]
+    for operation in sorted(
+        cache_operations, key=lambda node: node.lineno, reverse=True
+    ):
+        del lines[operation.lineno - 1 : operation.end_lineno]
+    path.write_text("".join(lines))
 
-    project.cli("migrate", initial_revision, "--fake")
+    project.cli("migrate", baseline, database=scratch)
+    scratch_schema = _schema(scratch)
+    assert scratch_schema.pop("alembic_version")
+    assert scratch_schema == legacy_schema
+
+    project.cli("makemigrations", "-m", "add Spiderweb 3 cache table", database=scratch)
+    upgrade, (parent, path) = next(
+        item for item in project.revisions().items() if item[0] != baseline
+    )
+    assert parent == baseline
+    assert _created_tables(path) == {cache_table}
+    source = path.read_text()
+    assert [op.value.func.attr for op in _revision_operations(source, "upgrade")] == [
+        "create_table",
+        "create_index",
+    ]
+    assert [op.value.func.attr for op in _revision_operations(source, "downgrade")] == [
+        "drop_index",
+        "drop_table",
+    ]
+    project.cli("migrate", database=scratch)
+    upgraded_schema = _schema(scratch)
+    assert {
+        tuple(column[2] for column in columns)
+        for _, columns in upgraded_schema[cache_table]["indexes"]
+    } == {("expires_at",), ("key",)}
+    assert {
+        table: schema
+        for table, schema in upgraded_schema.items()
+        if table not in {cache_table, "alembic_version"}
+    } == legacy_schema
+
+    project.cli("migrate", baseline, "--fake")
     stamped_schema = _schema(legacy_database)
     assert stamped_schema.pop("alembic_version")
     assert stamped_schema == legacy_schema
-    assert _rows(legacy_database, "SELECT version_num FROM alembic_version") == [
-        (initial_revision,)
-    ]
-    assert _rows(legacy_database, "SELECT id, name FROM migration_records") == [
-        (1, "keep this row")
-    ]
+    version_query = "SELECT version_num FROM alembic_version"
+    assert _rows(legacy_database, version_query) == [(baseline,)]
+    assert legacy_rows() == original_rows
 
-    project.cli("migrate", database=baseline_database)
-    assert _schema(baseline_database) == _schema(legacy_database)
     project.cli("migrate")
-    assert (
-        _schema(legacy_database)["migration_records"]
-        == legacy_schema["migration_records"]
-    )
-    assert _rows(legacy_database, "SELECT id, name FROM migration_records") == [
-        (1, "keep this row")
-    ]
+    assert _schema(legacy_database) == upgraded_schema
+    assert _rows(legacy_database, version_query) == [(upgrade,)]
+    assert legacy_rows() == original_rows
+
+    fresh = project.directory / "fresh.sqlite3"
+    project.cli("migrate", database=fresh)
+    assert _schema(fresh) == upgraded_schema
+    assert _rows(fresh, version_query) == [(upgrade,)]
+
+    project.cli("migrate", "-1")
+    assert _rows(legacy_database, version_query) == [(baseline,)]
+    rolled_back_schema = _schema(legacy_database)
+    assert rolled_back_schema.pop("alembic_version")
+    assert rolled_back_schema == legacy_schema
+    assert legacy_rows() == original_rows
+    project.cli("migrate")
+    project.cli("migrate")
+    assert _schema(legacy_database) == upgraded_schema
+    assert _rows(legacy_database, version_query) == [(upgrade,)]
+    assert legacy_rows() == original_rows

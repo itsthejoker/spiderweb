@@ -14,7 +14,9 @@ from spiderweb.response import (
 )
 
 app = SpiderwebRouter(
-    base_dir=Path(__file__).resolve().parent,  # not actually required but could be useful
+    base_dir=Path(__file__)
+    .resolve()
+    .parent,  # not actually required but could be useful
     templates_dirs=["templates"],
     middleware=[
         "spiderweb.middleware.gzip.GzipMiddleware",
@@ -34,7 +36,7 @@ app = SpiderwebRouter(
     media_dir="media",
     debug=True,
     case_transform_middleware_type="spongebob",
-    port=8010
+    port=8010,
 )
 
 

@@ -122,10 +122,35 @@ class BaseCache:
 
 
 class InMemoryCache(BaseCache):
-    def __init__(self, ttl=60, max_size=None):
+    _expiry_batch_size = 16
+
+    def __init__(self, ttl=60, max_size=1024, *, max_bytes=16 * 1024 * 1024):
         super().__init__(ttl=ttl, max_size=max_size)
+        if max_bytes is not None and (
+            isinstance(max_bytes, bool)
+            or not isinstance(max_bytes, int)
+            or max_bytes <= 0
+        ):
+            raise ConfigError("Cache max_bytes must be a positive integer or None.")
+        self.max_bytes = max_bytes
         self._entries = OrderedDict()
+        self._expiry_queue = OrderedDict()
+        self._stored_bytes = 0
         self._lock = threading.RLock()
+
+    def _remove(self, key):
+        entry = self._entries.pop(key, None)
+        if entry is not None:
+            del self._expiry_queue[key]
+            self._stored_bytes -= len(entry[1])
+
+    def _prune_expired(self, now):
+        for _ in range(min(self._expiry_batch_size, len(self._expiry_queue))):
+            key = next(iter(self._expiry_queue))
+            if self._entries[key][0] <= now:
+                self._remove(key)
+            else:
+                self._expiry_queue.move_to_end(key)
 
     def get(self, key) -> bytes | None:
         key = _hash_key(key)
@@ -135,37 +160,41 @@ class InMemoryCache(BaseCache):
                 return None
             expires_at, value = entry
             if expires_at <= time.time():
-                del self._entries[key]
+                self._remove(key)
                 return None
             self._entries.move_to_end(key)
-            return bytes(value)
+            return value
 
     def set(self, key, value: bytes, ttl=None, max_size=None) -> None:
         key = _hash_key(key)
         value = _copy_bytes(value)
         ttl = self.resolve_ttl(ttl)
         limit = self.max_size if max_size is None else self.validate_max_size(max_size)
+        value_size = len(value)
         with self._lock:
             now = time.time()
-            for old_key, (expires_at, _) in list(self._entries.items()):
-                if expires_at <= now:
-                    del self._entries[old_key]
-            if ttl == 0:
-                self._entries.pop(key, None)
+            self._remove(key)
+            self._prune_expired(now)
+            if ttl == 0 or (self.max_bytes is not None and value_size > self.max_bytes):
                 return
             self._entries[key] = (now + ttl, value)
-            self._entries.move_to_end(key)
-            if limit is not None:
-                while len(self._entries) > limit:
-                    self._entries.popitem(last=False)
+            self._expiry_queue[key] = None
+            self._stored_bytes += value_size
+            while (limit is not None and len(self._entries) > limit) or (
+                self.max_bytes is not None and self._stored_bytes > self.max_bytes
+            ):
+                self._remove(next(iter(self._entries)))
 
     def delete(self, key) -> None:
+        key = _hash_key(key)
         with self._lock:
-            self._entries.pop(_hash_key(key), None)
+            self._remove(key)
 
     def clear(self) -> None:
         with self._lock:
             self._entries.clear()
+            self._expiry_queue.clear()
+            self._stored_bytes = 0
 
 
 _file_locks = weakref.WeakValueDictionary()

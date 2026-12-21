@@ -23,7 +23,7 @@ def index(request):
     return HttpResponse("HELLO, WORLD!")
 ```
 
-When using the `@app.cache` decorator, Spiderweb defaults to an `InMemoryCache` with a time-to-live (TTL) of 60 seconds. (`@app.cache()` works too.) To change the settings for a particular view, pass them to the decorator:
+Spiderweb defaults to an `InMemoryCache` with a time-to-live (TTL) of 60 seconds, up to 1,024 entries and 16 MiB of cached response data per router. (`@app.cache()` works too.) To change the TTL or entry limit for a particular view, pass them to the decorator:
 
 ```python
 @app.route("/news")
@@ -94,7 +94,7 @@ Query strings aren't normalized. `/search?a=1&b=2` and `/search?b=2&a=1` can hav
 
 ### middleware still runs
 
-Caching skips the view, not the middleware. Request middleware still runs, and response middleware and post-processing run again for each request, including cache hits.
+Caching skips the view, but does not the middleware. Request middleware still runs, and response middleware and post-processing run again for each request, including cache hits.
 
 Spiderweb takes a snapshot of the response **before response middleware changes it**, and only stores that snapshot after rendering succeeds and the final response passes the cache eligibility checks. Middleware-generated cookies, CSRF values, and gzip output aren't stored and shared between requests. A response that becomes private, sets a cookie, or stops being a 200 during response processing isn't stored.
 
@@ -144,9 +144,9 @@ Here, decorated views use 90 seconds unless they override it, and `news` uses 12
 
 `max_size` is an entry count, not a byte limit. It must be a positive integer or `None` for no configured limit. For the memory, file, and database backends, it caps the **whole backend**, not just one view. A decorator's `max_size` override applies when that route writes an entry, so it can evict entries written by other routes too.
 
-- `InMemoryCache` evicts the least recently used entry (LRU).
+- `InMemoryCache` evicts least recently used (LRU) entries to stay within both the entry and byte limits. A decorator can override the entry limit, but not the byte limit.
 - `FileCache` and `DatabaseCache` evict the oldest-written entries.
-- Expired entries are cleaned up lazily during cache operations, not by a background worker.
+- Expired entries are cleaned up lazily during cache operations, not by a background worker. The in-memory cache checks entries in batches on writes and never returns an expired hit.
 - Redis and Memcached manage their own eviction. Their backends reject `max_size`, including a decorator override; configure limits in the external service instead.
 
 > [!NOTE]
@@ -165,7 +165,9 @@ from spiderweb.cache import InMemoryCache
 app = SpiderwebRouter(cache=InMemoryCache(ttl=60, max_size=100))
 ```
 
-`InMemoryCache(ttl=60, max_size=None)` needs no extra dependencies and is the default. Entries live in this router's process and disappear when it stops. Separate routers and separate server workers don't share their default in-memory caches.
+`InMemoryCache()` needs no extra dependencies and is the default. Entries live in this router's process and disappear when it stops. Separate routers and server workers each have their own limits.
+
+Set `max_size` to change the entry limit and `max_bytes` to change the total size of stored payloads. The byte limit does not include Python object overhead. A response larger than the byte budget is still served, but isn't cached. You can explicitly pass `None` for either limit to disable it; keep both limits enabled if you want to bound memory use.
 
 For multiple workers that need to share entries, choose a shared file location, the same database, Redis, or Memcached instead.
 

@@ -241,6 +241,59 @@ def test_memory_lru_bound_and_expired_cleanup(clock):
     assert cache.get("only") == b"only"
 
 
+def test_memory_write_prunes_expired_entries_in_batches(clock):
+    cache = InMemoryCache(max_size=None)
+    cache.set("live", b"keep")
+    for number in range(100):
+        cache.set(f"expired-{number}", b"old", ttl=1)
+    clock[0] += 1
+
+    cache.set("fresh", b"new")
+    assert 2 < len(cache._entries) < 101
+    assert cache.get("expired-99") is None
+    assert cache.get("live") == b"keep"
+    for _ in range(100):
+        cache.set("fresh", b"new")
+    assert len(cache._entries) == 2
+
+
+def test_memory_byte_budget_tracks_replacement_and_removal(clock):
+    cache = InMemoryCache(max_size=None, max_bytes=5)
+    cache.set("one", b"111")
+    cache.set("two", b"22", ttl=1)
+    cache.set("one", b"1")
+    cache.set("three", b"33")
+    assert cache.get("two") == b"22"
+    clock[0] += 1
+    assert cache.get("two") is None
+    cache.set("four", b"44")
+    cache.delete("three")
+    cache.set("five", b"55")
+    assert cache.get("one") == b"1"
+    assert cache.get("four") == b"44"
+    assert cache.get("five") == b"55"
+
+    cache.set("five", b"oversized")
+    assert cache.get("five") is None
+    assert cache.get("one") == b"1"
+    assert cache.get("four") == b"44"
+    cache.set("six", b"666")
+    assert cache.get("one") is None
+    assert cache.get("four") == b"44"
+    cache.set("six", b"", ttl=0)
+    cache.set("seven", b"777")
+    assert cache.get("four") == b"44"
+    cache.clear()
+    cache.set("full", b"12345")
+    assert cache.get("full") == b"12345"
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, 1.5, "5"])
+def test_invalid_memory_byte_budget(value):
+    with pytest.raises(ConfigError, match="max_bytes"):
+        InMemoryCache(max_bytes=value)
+
+
 def test_memory_thread_safety():
     cache = InMemoryCache(max_size=20)
 
