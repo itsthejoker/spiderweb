@@ -2,6 +2,7 @@ import inspect
 import re
 from collections.abc import Callable, Sequence
 from typing import Any
+from urllib.parse import quote
 
 from spiderweb.constants import DEFAULT_ALLOWED_METHODS
 from spiderweb.converters import *
@@ -132,11 +133,11 @@ def convert_match_to_dict(match: dict, extra_converters: dict | None = None):
 
 
 class DummyRedirectRoute:
-    def __init__(self, location):
-        self.location = location
-
-    def __call__(self, request):
-        return RedirectResponse(self.location)
+    def __call__(self, request, /, **_url_kwargs):
+        location = quote(request.path + "/")
+        if location.startswith("//"):
+            location = "/%2F" + location[2:]
+        return RedirectResponse(location)
 
 
 class RoutesMixin:
@@ -333,10 +334,8 @@ class RoutesMixin:
             updated_path = path + "/"
             self.check_for_route_duplicates(updated_path)
             self.check_for_route_duplicates(path)
-            self._routes[self.convert_path(path)] = get_packet(
-                DummyRedirectRoute(updated_path)
-            )
             self._routes[self.convert_path(updated_path)] = get_packet(method)
+            self._routes[self.convert_path(path)] = get_packet(DummyRedirectRoute())
         else:
             self.check_for_route_duplicates(path)
             self._routes[self.convert_path(path)] = get_packet(method)
