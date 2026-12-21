@@ -132,6 +132,8 @@ still follows SQLAlchemy's working-directory-relative behavior.
 
 ### upgrading existing applications
 
+[!card](upgrading-to-v3.md)
+
 Prior to **2.8.2**, earlier versions kinda worked by accident because I messed up
 the path routing. Paths now consistently use the application root.
 
