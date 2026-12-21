@@ -242,6 +242,9 @@ web migrate zero              # roll back every migration (equivalent to `base`)
 
 #### adopting an existing database
 
+> [!NOTE]
+> Upgrading a populated Spiderweb 2.8.1 database? Follow the [2.8.1 baseline steps](upgrading-to-v3.md) first. An initial migration generated from the 3.0 models includes a cache table that wasn't in 2.8.1.
+
 If your database already has tables but no migration history:
 
 1. Back up the existing database before making changes.
