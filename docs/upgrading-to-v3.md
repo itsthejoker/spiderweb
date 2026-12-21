@@ -43,8 +43,10 @@ can skip the setup.
 For an existing database you want to keep, first rehearse on a restored copy
 using the same database backend. The only new built-in table is
 `spiderweb_cache_entries`, with an index on `expires_at`. The built-in user,
-permission, and session schemas are the same as they were. View caching is [opt-in](caching.md),
-but you'll still see a migration for it.
+permission (including user assignments), and session schemas are unchanged from
+2.8.1. View caching is [opt-in](caching.md), but you'll still see a migration for it.
+The steps below were tested on SQLite using a populated database created by the
+published 2.8.1 package. Rehearse them on your own backend before deploying.
 
 ### already using Alembic?
 
@@ -120,6 +122,13 @@ running the real migration. For a managed database, just apply the pending
 revisions. Run `web check`, then try your app with real routes, a login, a form
 submission, and an upload if you use them. `web check` alone doesn't verify the
 schema or data.
+
+To undo just the cache migration, stop the workers and run `web migrate -1`
+with 3.0 still installed, but only if the cache revision is the current revision.
+This removes the cache table and its contents, leaving your existing tables and
+rows in place. Never roll back the baseline on a populated database: its
+`downgrade()` drops the tables you adopted. Keep the pre-upgrade backup until
+verification is complete.
 
 ## check your views and templates
 
