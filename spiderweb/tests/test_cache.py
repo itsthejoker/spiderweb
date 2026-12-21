@@ -401,6 +401,26 @@ def test_invalid_backend_rejected(tmp_path):
         SpiderwebRouter(cache="memory", db=str(tmp_path / "invalid.db"))
 
 
+def test_router_default_cache_limits_entries_and_payload_bytes(app):
+    cache = app.cache_backend
+    assert cache.max_size == 1024
+    assert cache.max_bytes == 16 * 1024 * 1024
+    for number in range(cache.max_size + 1):
+        cache.set(str(number), b"entry")
+    assert cache.get("0") is None
+    assert cache.get("1") == b"entry"
+    assert cache.get(str(cache.max_size)) == b"entry"
+
+    payload = bytes(cache.max_bytes // 2)
+    cache.set("one", payload)
+    cache.set("two", payload)
+    assert cache.get("1") is None
+    cache.set("three", payload)
+    assert cache.get("one") is None
+    assert cache.get("two") == payload
+    assert cache.get("three") == payload
+
+
 def test_ttl_precedence(tmp_path):
     backend = InMemoryCache(ttl=120)
     app = SpiderwebRouter(
