@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851200297528">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851204070826">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.851200297528" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.851204070826" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.851200297528" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.851204070826" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.851200297528" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.851200297528" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.851204070826" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.851204070826" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -182,7 +182,7 @@ app = SpiderwebRouter()
 def index(request):
     return HttpResponse(&quot;HELLO, WORLD!&quot;)</code></pre>
 </doc-codeblock></div>
-<p>When using the <code translate="no" v-pre>@app.cache</code> decorator, Spiderweb defaults to an <code translate="no" v-pre>InMemoryCache</code> with a time-to-live (TTL) of 60 seconds. (<code translate="no" v-pre>@app.cache()</code> works too.) To change the settings for a particular view, pass them to the decorator:</p>
+<p>Spiderweb defaults to an <code translate="no" v-pre>InMemoryCache</code> with a time-to-live (TTL) of 60 seconds, up to 1,024 entries and 16 MiB of cached response data per router. (<code translate="no" v-pre>@app.cache()</code> works too.) To change the TTL or entry limit for a particular view, pass them to the decorator:</p>
 <div id="getting-started-code-2" class="codeblock-wrapper"><doc-codeblock>
 <pre translate="no" class="language-python"><code v-pre class="language-python">@app.route(&quot;/news&quot;)
 @app.cache(ttl=120, max_size=100)
@@ -248,7 +248,7 @@ def status(request):
 <p>A cache key includes the view&#x27;s identity, HTTP method, scheme, host, path, raw query string, URL arguments, script prefix (<code translate="no" v-pre>SCRIPT_NAME</code>), client address (<code translate="no" v-pre>REMOTE_ADDR</code>), and <strong>all incoming HTTP headers</strong> from <code translate="no" v-pre>request.headers</code> and the HTTP environment. This deliberately keeps different clients, mount points, and header values apart, including headers named by a response&#x27;s <code translate="no" v-pre>Vary</code> header. It&#x27;s safer, but means fewer hits if your clients send frequently changing headers.</p>
 <p>Query strings aren&#x27;t normalized. <code translate="no" v-pre>/search?a=1&amp;b=2</code> and <code translate="no" v-pre>/search?b=2&amp;a=1</code> can have separate entries, even if your view treats them as the same request.</p>
 <h3 id="middleware-still-runs">middleware still runs</h3>
-<p>Caching skips the view, not the middleware. Request middleware still runs, and response middleware and post-processing run again for each request, including cache hits.</p>
+<p>Caching skips the view, but does not the middleware. Request middleware still runs, and response middleware and post-processing run again for each request, including cache hits.</p>
 <p>Spiderweb takes a snapshot of the response <strong>before response middleware changes it</strong>, and only stores that snapshot after rendering succeeds and the final response passes the cache eligibility checks. Middleware-generated cookies, CSRF values, and gzip output aren&#x27;t stored and shared between requests. A response that becomes private, sets a cookie, or stops being a 200 during response processing isn&#x27;t stored.</p>
 <h3 id="templates-are-a-bit-different">templates are a bit different</h3>
 <p>For a <code translate="no" v-pre>TemplateResponse</code>, Spiderweb caches the template definition and the view-provided context, not the final rendered page. On a hit, it creates a new template response with the current request and renders again. Request-specific and middleware-provided template context stays fresh.</p>
@@ -289,9 +289,9 @@ def news(request):
 <p>Here, decorated views use 90 seconds unless they override it, and <code translate="no" v-pre>news</code> uses 120 seconds.</p>
 <p><code translate="no" v-pre>max_size</code> is an entry count, not a byte limit. It must be a positive integer or <code translate="no" v-pre>None</code> for no configured limit. For the memory, file, and database backends, it caps the <strong>whole backend</strong>, not just one view. A decorator&#x27;s <code translate="no" v-pre>max_size</code> override applies when that route writes an entry, so it can evict entries written by other routes too.</p>
 <ul>
-<li><code translate="no" v-pre>InMemoryCache</code> evicts the least recently used entry (LRU).</li>
+<li><code translate="no" v-pre>InMemoryCache</code> evicts least recently used (LRU) entries to stay within both the entry and byte limits. A decorator can override the entry limit, but not the byte limit.</li>
 <li><code translate="no" v-pre>FileCache</code> and <code translate="no" v-pre>DatabaseCache</code> evict the oldest-written entries.</li>
-<li>Expired entries are cleaned up lazily during cache operations, not by a background worker.</li>
+<li>Expired entries are cleaned up lazily during cache operations, not by a background worker. The in-memory cache checks entries in batches on writes and never returns an expired hit.</li>
 <li>Redis and Memcached manage their own eviction. Their backends reject <code translate="no" v-pre>max_size</code>, including a decorator override; configure limits in the external service instead.</li>
 </ul>
 <div class="flex mb-6">
@@ -321,7 +321,8 @@ from spiderweb.cache import InMemoryCache
 
 app = SpiderwebRouter(cache=InMemoryCache(ttl=60, max_size=100))</code></pre>
 </doc-codeblock></div>
-<p><code translate="no" v-pre>InMemoryCache(ttl=60, max_size=None)</code> needs no extra dependencies and is the default. Entries live in this router&#x27;s process and disappear when it stops. Separate routers and separate server workers don&#x27;t share their default in-memory caches.</p>
+<p><code translate="no" v-pre>InMemoryCache()</code> needs no extra dependencies and is the default. Entries live in this router&#x27;s process and disappear when it stops. Separate routers and server workers each have their own limits.</p>
+<p>Set <code translate="no" v-pre>max_size</code> to change the entry limit and <code translate="no" v-pre>max_bytes</code> to change the total size of stored payloads. The byte limit does not include Python object overhead. A response larger than the byte budget is still served, but isn&#x27;t cached. You can explicitly pass <code translate="no" v-pre>None</code> for either limit to disable it; keep both limits enabled if you want to bound memory use.</p>
 <p>For multiple workers that need to share entries, choose a shared file location, the same database, Redis, or Memcached instead.</p>
 <h3 id="file-cache">file cache</h3>
 <div id="file-cache-code-1" class="codeblock-wrapper"><doc-codeblock>

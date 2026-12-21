@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="turbo-root" content="/spiderweb">
-    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851200297528">
+    <meta name="turbo-cache-control" content="no-cache" data-turbo-track="reload" data-track-token="4.6.0.851204070826">
 
     <!-- See retype.com -->
     <meta name="generator" content="Retype 4.6.0">
@@ -38,12 +38,12 @@
 
     <script data-cfasync="false">(function(){var cl=document.documentElement.classList,ls=localStorage.getItem("retype_scheme"),hd=cl.contains("dark"),hl=cl.contains("light"),wm=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;if(ls==="dark"||(!ls&&wm&&!hd&&!hl)){cl.remove("light");cl.add("dark")}else if(ls==="light"||(!ls&&!wm&&!hd&&!hl)){cl.remove("dark");cl.add("light")}})();</script>
 
-    <link href="../resources/css/retype.css?v=4.6.0.851200297528" rel="stylesheet">
+    <link href="../resources/css/retype.css?v=4.6.0.851204070826" rel="stylesheet">
 
-    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.851200297528" data-turbo-eval="false" defer></script>
+    <script data-cfasync="false" src="../resources/js/config.js?v=4.6.0.851204070826" data-turbo-eval="false" defer></script>
     <script data-cfasync="false" src="../resources/js/retype.js?v=4.6.0" data-turbo-eval="false" defer></script>
-    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.851200297528" data-turbo-eval="false" defer></script>
-    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.851200297528" defer></script>
+    <script id="lunr-js" data-cfasync="false" src="../resources/js/lunr.js?v=4.6.0.851204070826" data-turbo-eval="false" defer></script>
+    <script id="prism-js" data-cfasync="false" src="../resources/js/prism.js?v=4.6.0.851204070826" defer></script>
 </head>
 <body>
     <div id="retype-app" class="relative text-base antialiased text-base-text bg-base-bg font-body">
@@ -213,8 +213,10 @@ can skip the setup.</p>
 <p>For an existing database you want to keep, first rehearse on a restored copy
 using the same database backend. The only new built-in table is
 <code translate="no" v-pre>spiderweb_cache_entries</code>, with an index on <code translate="no" v-pre>expires_at</code>. The built-in user,
-permission, and session schemas are the same as they were. View caching is <a href="../caching/">opt-in</a>,
-but you&#x27;ll still see a migration for it.</p>
+permission (including user assignments), and session schemas are unchanged from
+2.8.1. View caching is <a href="../caching/">opt-in</a>, but you&#x27;ll still see a migration for it.
+The steps below were tested on SQLite using a populated database created by the
+published 2.8.1 package. Rehearse them on your own backend before deploying.</p>
 <h3 id="already-using-alembic">already using Alembic?</h3>
 <p>Keep your migration files and revision history. Confirm that the copied database
 matches its recorded revision and bring it up to your app&#x27;s existing head if
@@ -303,6 +305,12 @@ running the real migration. For a managed database, just apply the pending
 revisions. Run <code translate="no" v-pre>web check</code>, then try your app with real routes, a login, a form
 submission, and an upload if you use them. <code translate="no" v-pre>web check</code> alone doesn&#x27;t verify the
 schema or data.</p>
+<p>To undo just the cache migration, stop the workers and run <code translate="no" v-pre>web migrate -1</code>
+with 3.0 still installed, but only if the cache revision is the current revision.
+This removes the cache table and its contents, leaving your existing tables and
+rows in place. Never roll back the baseline on a populated database: its
+<code translate="no" v-pre>downgrade()</code> drops the tables you adopted. Keep the pre-upgrade backup until
+verification is complete.</p>
 <h2 id="check-your-views-and-templates">check your views and templates</h2>
 <h3 id="let-jinja-escape-text">let Jinja escape text</h3>
 <p>Both file and string templates now escape values by default. If you were escaping
